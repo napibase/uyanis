@@ -1,6 +1,6 @@
 // Hayvanlar: uzaklık alanından yontulmuş kendi modellerimiz, sürü tek çizimde gelir.
 // Nerede oldukları saatten hesaplanır, herkes aynı koyunu aynı yerde görür. Ürkünce kaçar, sevilince peşinden gelirler.
-import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=80688b48';
+import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=bf549b69';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 let J = null, BIN = null;
@@ -14,6 +14,7 @@ export const HAYVAN = {
   kopek: { ad: 'Karabaş', oz: [.10, 0, 0, .55], tip: 1, ton: '#c8a878', tonE: 2, tuy: [1.7, .7], hiz: 1.4, adim: .82, per: [20, 10], kac: null },
   kedi: { ad: 'Tekir', oz: [.05, 0, 0, .6], tip: 1, ton: '#8a7a68', tonE: 2, tuy: [6, .3], hiz: .7, adim: .30, per: [20, 10], kac: null },
   esek: { ad: 'Boz eşek', oz: [.42, .5, 0, .4], tip: 0, ton: '#8a7a68', tonE: 2, tuy: [1.2, .5], hiz: .8, adim: .95, per: [30, 20], kac: null },
+  kurt: { ad: 'Kurt', oz: [.26, 0, 0, .58], tip: 1, ton: '#6e6a66', tonE: 2, tuy: [1.9, .9], hiz: 2, adim: .95, per: [20, 10], kac: null },
 };
 const HV = P4 + N4 + `
 attribute vec4 renk,iA,iB,iC; uniform vec3 uBas,uOn,uArk,uKuy,uTon; uniform vec4 uOz; uniform vec2 uTip; varying vec3 vP,vN,vO,vC; varying float vZ,vG;
@@ -44,7 +45,7 @@ void main(){
 #endif
 }`;
 const v3 = a => new THREE.Vector3(...a), rn = h => { const c = parseInt(h.slice(1), 16); return new THREE.Vector3((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255); };
-class Suru { // bir türün bütün hayvanları tek çizimde
+export class Suru { // bir türün bütün hayvanları tek çizimde
   constructor(sahne, golgeS, ad, en) {
     const j = J[ad], T = HAYVAN[ad], [o, n] = j.v, g = this.g = new THREE.InstancedBufferGeometry(), at = (a, D, of) => { const b = D.BYTES_PER_ELEMENT; g.setAttribute(a, new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new D(BIN, o, n * 16 / b), 16 / b), 4, of / b, true)); }; at('pos4', Int16Array, 0); at('nor4', Int8Array, 8); at('renk', Uint8Array, 12); g.setIndex(new THREE.BufferAttribute(new Uint16Array(BIN, j.i[0], j.i[1]), 1)); this.en = en; this.n = 0; this.D = ['iA', 'iB', 'iC'].map(a => { const d = new Float32Array(en * 4), q = new THREE.InstancedBufferAttribute(d, 4); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, q); return [d, q]; }); g.instanceCount = 0;
     const oz = [...T.oz]; if (T.tip) oz[1] = Math.sin(.62) * (j.on[2] - j.ark[2]) + (j.on[1] - j.ark[1]) * (Math.cos(.62) - 1); const ek = { uBas: { value: v3(j.bas) }, uOn: { value: v3(j.on) }, uArk: { value: v3(j.ark) }, uKuy: { value: v3(j.kuy) }, uTon: { value: rn(T.ton) }, uOz: { value: new THREE.Vector4(...oz) }, uTip: { value: new THREE.Vector2(T.tip, T.tonE) }, uTuy: { value: new THREE.Vector2(...T.tuy) } };

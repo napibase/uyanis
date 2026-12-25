@@ -1,5 +1,5 @@
 // Arazi, deniz, gök, bulut, sis, ağaç, ot ve yer izleri. Hepsi küçük gezegenin eğriliğine uyar.
-import { THREE, U, SISV, SISF, DB, YARICAP, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda } from './temel.js?v=80688b48';
+import { THREE, U, SISV, SISF, DB, YARICAP, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda } from './temel.js?v=bf549b69';
 
 // ---------- arazi ----------
 // Sisin altında karanın boyu gizlenir, kıyı çizgisi uzaklık alanından gelir: seyrek ağda basamak yapmaz

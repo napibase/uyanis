@@ -11,14 +11,17 @@ export function icSesKur(o, A) {
   const SOZ = [
     ['duman', 2, S => !S.koy && `Üşüyorsun. ${yan(...o.W.koy)} duman var. Duman varsa ateş de vardır.`],
     ['el', 45, S => { const q = yok(['tasbalta', 'balta']) && !S.ist.y_tasbalta && yerde(['tas'], 30); return q && `Avucun boş. ${yan(q[1], q[2])} sert bir taş var, yontulursa balta olur.`; }],
-    ['agac', 60, S => !yok(['tasbalta', 'balta']) && !(S.ist.k_odun > 0) && 'Kolların ısındı, baltanın sapı avucuna oturdu. Bir ağaca dokunsan yeter.'],
-    ['su', 150, S => { const k = S.can.su < 79 && su(); return k && `Boğazın kurudu. ${yan(...k)} su sesi var.`; }],
+    ['agac', 60, S => !yok(['tasbalta', 'balta']) && !(S.ist.k_odun > 0) && 'Kolların ısındı, baltanın sapı avucuna oturdu. Bir ağacın dibine varsan yeter.'],
+    ['su', 150, S => { const k = S.can.su < 72 && su(); return k && `Boğazın kurudu. ${yan(...k)} su sesi var.`; }],
+    ['ham', 200, S => S.env.hamsu > 0 && 'Kabındaki su bulanık. Kızgın taş atılıp kaynatılsa için rahat ederdi.'],
     ['ac', 260, S => { const q = S.can.tok < 81.7 && yok(['ekmek', 'kozbalik', 'corba']) && yerde(['bogurtlen', 'mantar'], 34); return q && `Karnın guruldadı. ${yan(q[1], q[2])} ${q[0] === 'mantar' ? 'gölgede mantar' : 'dallarda böğürtlen'} var.`; }],
     ['konus', 100, S => { const p = S.koy && !Object.keys(S.tan).length && kisi(); return p && uz(p.x, p.z) < 30 && `Kendi sesini unutmuşsun. ${yan(p.x, p.z)} biri var, bir selam versen açılır.`; }],
     ['gece', 60, () => { const h = o.saat(); return (h > 20 || h < 4) && yok(['mesale']) && 'Gözün artık seçmiyor. İki kuru dal, biraz lif: meşale olur, yolunu açar.'; }],
     ['yagmur', 60, () => o.hava.r > .6 && 'Yağmur sırtına işledi. Bir dam altı ya da ateş başı arıyorsun.'],
     ['yuk', 60, () => o.kg() > 20 && 'Omuzların sızladı. Heybende bırakabileceğin bir şey vardır.'],
-    ['yorgun', 200, S => S.can.din < 55 && 'Bacakların ağırlaştı. Biraz durup soluklansan geçer.'],
+    ['yorgun', 120, S => S.can.din < 45 && 'Bacakların ağırlaştı. Biraz durup soluklansan geçer.'],
+    ['uyku', 600, S => S.can.uyku < 40 && (S.yapi.some(q => o.BD.EV[q.t]) ? 'Göz kapakların düşüyor. Yatağın seni bekliyor.' : 'Göz kapakların düşüyor. Başını sokacak bir çadırın olsa.')],
+    ['usu', 60, S => S.bed.us > .5 && 'Dişlerin birbirine vuruyor. Bir ateş, bir kürk arıyorsun.'],
   ];
   /** Çeyrek saniyede bir. sus: ekranda başka söz ya da pencere var */
   return sus => {
