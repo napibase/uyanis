@@ -1,0 +1,22 @@
+Uyanış Adası: kullanılan açık kaynaklar
+
+Her kaynak oyuna girmeden önce değiştirildi: yeniden boyandı, yeniden biçimlendirildi, birleştirildi ya da yeniden hesaplandı.
+
+- İnsan bedeni: MakeHuman temel ağı, CC0 1.0. https://static.makehumancommunity.org
+  Kadın ve erkek bedeni, giysiler, saçlar, sakallar ve başlıklar bu tabanın üstüne bizim için üretildi.
+- Zemin ve kaya yüzeyleri: ambientCG (eski adı CC0 Textures), CC0 1.0. https://ambientcg.com
+  Renkleri, dokuları ve kabartmaları yeniden hesaplandı. Dünyadaki yapı, kumaş ve kilim yüzeyleri sıfırdan üretildi.
+- Ağaçlar: ez-tree, Dan Greenheck, MIT. https://github.com/dgreenheck/ez-tree
+  Üreteç kendi tür ayarlarımızla çalıştırıldı, kabuk ve yaprak resimleri yeniden boyandı.
+- Hareketler: CMU Graphics Lab Motion Capture Database. http://mocap.cs.cmu.edu
+  The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+  Hareketler kendi iskeletimize aktarıldı, kesildi, döngüye alındı ve düzeltildi.
+- Çizim motoru: three.js r180, MIT. https://threejs.org
+- Eşya ve yapı resimleri: kendi kalıplarımız, Poly Haven (https://polyhaven.com) ve ambientCG yüzeyleriyle çizildi. Taş, sepet, balta ve çekiç Poly Haven taramalarından. Hepsi CC0 1.0.
+- Küçük simgeler: game-icons.net, CC BY 3.0. https://game-icons.net https://creativecommons.org/licenses/by/3.0/
+  Çizenler: Lorc (heybe, alet, terazi, harita, dürbün, el, dişli, güneş, ay ve benzerleri), Delapouite (ev, köy, kişi, yol, tabak ve benzerleri), Skoll (konuşma), Sbed (su damlası), Pierre Leducq (kayık).
+  Değiştirildi: boyları eşitlendi, ince yerleri dolduruldu, köşeleri yumuşatıldı, çizgileri yeniden çıkarıldı. Oklar ve işaretler bizim.
+- Yazı tipleri: El Messiri ve Commissioner, SIL Open Font License 1.1. Metinleri yazitipi klasöründe. Kullanılmayan harfler çıkarıldı.
+
+MIT lisansı metni:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
