@@ -1,15 +1,15 @@
 // Oyun pencereleri: heybe, künye, üretim, kur, köy, takas, defter, kişiler, hareketler, ayarlar ve küçük kartlar.
-import { s, e, varE, kac, sayi, uzakY, kuc, den, ye, iye } from './simge.js';
-import { sureY, onceY, isSureY, saatYaz, sirasi, GUN, YIL } from './takvim.js';
-import { cagYolu, yaklasanlar } from './cagyolu.js';
-import { ESYA, TUR, ZANAAT, TARIF, YER_AD, KURULUM, CAG, NISAN, SAKIN, HAREKET, BERBER_UCRET, TERZI_UCRET, ALET, SART, YERDE_NE } from './veri.js';
-import { IMECE, IMB } from './imece.js';
-import { SIR } from './sir.js';
-import { MASAL } from './gun.js';
-import { HAZIR, SIKAYET } from './soz.js';
-import { YAR_IS, YAR_N, YAR_SN, yarSn } from './yardimci.js';
+import { s, e, varE, kac, sayi, uzakY, kuc, den, ye, iye } from './simge.js?v=80688b48';
+import { sureY, onceY, isSureY, saatYaz, sirasi, GUN, YIL } from './takvim.js?v=80688b48';
+import { cagYolu, yaklasanlar } from './cagyolu.js?v=80688b48';
+import { ESYA, TUR, ZANAAT, TARIF, YER_AD, KURULUM, CAG, NISAN, SAKIN, HAREKET, BERBER_UCRET, TERZI_UCRET, ALET, SART, YERDE_NE } from './veri.js?v=80688b48';
+import { IMECE, IMB } from './imece.js?v=80688b48';
+import { SIR } from './sir.js?v=80688b48';
+import { MASAL } from './gun.js?v=80688b48';
+import { HAZIR, SIKAYET } from './soz.js?v=80688b48';
+import { YAR_IS, YAR_N, YAR_SN, yarSn } from './yardimci.js?v=80688b48';
 const yarSure = (y, G, t) => yarSn(y, G, t, Date.now());
-import { SECENEK, GIYSI, SAC_R, TEMEL_RENK, OZEL_DESEN, OZEL_RENK } from './insan.js';
+import { SECENEK, GIYSI, SAC_R, TEMEL_RENK, OZEL_DESEN, OZEL_RENK } from './insan.js?v=80688b48';
 const sayT = v => String(v).replace('.', ',');
 const ZAN_E = { oduncu: 'balta', tasci: 'tas', madenci: 'kazma', balikci: 'olta', ciftci: 'bugday', marangoz: 'kereste', comlekci: 'tas_testi', demirci: 'kulce', asci: 'corba', kasif: 'harita', tuccar: 'altin' };
 const HUNER = ['Ahşap', 'Resim', 'Müzik', 'Dikiş', 'Yemek', 'Kod', 'Fotoğraf', 'Yazı', 'Onarım', 'Tarım', 'Başka'];

@@ -1,5 +1,5 @@
 // İşçi iplik: dünyayı arka planda kurar, yükleme ekranı akıcı kalır. Kurulan dünya bu tarayıcıda saklanır, sonraki açılışta hazır gelir.
-import { bantKur, dunyaKur, dunyaIz } from './dunya.js';
+import { bantKur, dunyaKur, dunyaIz } from './dunya.js?v=80688b48';
 const DIZI = ['H', 'T', 'D', 'Q1', 'Q2', 'Y1', 'Y2'], tampon = w => [...DIZI.map(a => w[a].buffer), ...w.AG.map(a => a.buffer)];
 /** Bozuk ya da yarım kayıt oyuna girmesin: dizilerden seyrek bir toplam */
 const topla = w => { let t = 0; for (const a of DIZI) { const q = w[a]; for (let i = 7; i < q.length; i += 4099) t = (t * 31 + Math.round(q[i] * 64)) % 1e9; t = (t * 31 + q.length) % 1e9; } for (const q of w.AG) t = (t * 31 + q.length + Math.round((q[q.length >> 1] || 0) * 64)) % 1e9; return t; };

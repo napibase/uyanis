@@ -1,18 +1,18 @@
 // Arayüz: yükleme, uyanış, karakter tasarımı, oyun ekranı, pencereler, harita kipi. Telefon, tablet ve bilgisayar aynı kodla çalışır.
-import { EK } from './temel.js';
-import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js';
-import { sureY, isSureY, saatYaz } from './takvim.js';
-import { cagYolu } from './cagyolu.js';
-import { icSesKur } from './icses.js';
-import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js';
-import { IMB } from './imece.js';
-import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js';
+import { EK } from './temel.js?v=80688b48';
+import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=80688b48';
+import { sureY, isSureY, saatYaz } from './takvim.js?v=80688b48';
+import { cagYolu } from './cagyolu.js?v=80688b48';
+import { icSesKur } from './icses.js?v=80688b48';
+import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=80688b48';
+import { IMB } from './imece.js?v=80688b48';
+import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=80688b48';
 const GIYSI = GIYSI_.slice(0, TEMEL_RENK), SAC_T = SAC_R.slice(0, 8);
-import { haritaKur } from './haritaUI.js';
-import { penKur } from './pencereler.js';
-import { rehberKur } from './rehber.js';
-import { ses } from './ses.js';
-import { sozBak, adBak, SOZ_NE } from './soz.js';
+import { haritaKur } from './haritaUI.js?v=80688b48';
+import { penKur } from './pencereler.js?v=80688b48';
+import { rehberKur } from './rehber.js?v=80688b48';
+import { ses } from './ses.js?v=80688b48';
+import { sozBak, adBak, SOZ_NE } from './soz.js?v=80688b48';
 const $ = q => document.querySelector(q), kis = (x, a, b) => x < a ? a : x > b ? b : x, yap = (h, ek) => { const d = document.createElement('div'); d.innerHTML = h; const c = d.firstElementChild; ek?.append(c); return c; }, rast = L => L[Math.floor(Math.random() * L.length)];
 const IPUCU = ['Ayak izin kırk dakika sonra silinir. İz bırakmadan kimse yürüyemez.', 'Yardımcına iş sırası ver, sonra çık. Sen yokken de çalışır.', 'Sis, ancak senin ayağın bastığı yerden kalkar.', 'Ay yirmi gündür, yıl on iki ay. Zaman sen yokken de akar.', 'Zanaatların yalnız ikisinde ustalaşırsın. Gerisi için komşu gerek.', 'Çok uzaklaşınca bütün adalar bir küre olur.', 'Burada savaş yok, parayla alınan güç de yok.', 'Yüz kişi bir ömür çalışsa elektriğe varamaz. Acele yok.', 'Tarif menüden açılmaz. Bilen birine selam ver, dost ol, öğren.', 'Baltasız ağaç kesilmez, kazmasız kaya kırılmaz. Önce aletini yap.', 'Köy ortak işlerle büyür. Verdiğin her taş yapıyı biraz daha yükseltir.', 'Burada görev yok. Çağ yolu, bir sonraki çağa ne kaldığını söyler.', 'Uzağa azıkla gidilir: biraz yemek, bir testi su.', 'Koyunun yünü bir buçuk ayda yeniden uzar.', 'Eğilirken yürürsen eşya yerinde kalır.', 'Adını bilmediğin kişi Yabancı görünür. Selam ver, tanış.', 'Pazara astığın mal sen uyurken bile alıcı bulabilir.', 'Tohumu ektikten sonra sula, beş gün erken biçersin.'];
 
@@ -165,7 +165,7 @@ export function arayuzKur(o) {
   { let q = null; document.addEventListener('pointerdown', v => { const p = v.target.closest?.('.pen'); if (p) p.style.zIndex = ++zz; const h = v.target.closest?.('.pen>header') || (v.target.classList?.contains('pen') ? v.target.querySelector('header') : null); if (h && !v.target.closest('button') && A.genis) { const k = h.parentNode.dataset.p, r = ACIK.get(k); q = { r, dx: v.clientX - r.x, dy: v.clientY - r.y }; h.setPointerCapture(v.pointerId); } }); document.addEventListener('pointermove', v => { if (q) { q.r.x = v.clientX - q.dx; q.r.y = v.clientY - q.dy; yerles(q.r); } }); document.addEventListener('pointerup', () => { q = null; }); }
   /** Takvimin taş çemberi: ayın resmi, üstüne geçen günlerin altın taşları */
   const ayR = {}; A.takvimCiz = (c, ay, gun) => {
-    const im = ayR[ay] ??= Object.assign(new Image(), { src: `./gorsel/ay-${ay}.webp` }), ciz = () => { if (!c.isConnected) return; const g = c.getContext('2d'), B_ = c.width, r = .0225 * B_ / 2; g.clearRect(0, 0, B_, B_); g.drawImage(im, 0, 0, B_, B_); for (let i = 0; i < gun; i++) { const t = (i + .5) / 20 * 2 * Math.PI, x = B_ / 2 + .408 * B_ / 2 * Math.sin(t), y = B_ / 2 - .408 * B_ / 2 * Math.cos(t), son = i === gun - 1, p = g.createRadialGradient(x, y, r * .6, x, y, r * (son ? 4.4 : 3)); p.addColorStop(0, son ? '#ffd98099' : '#ffcf6a55'); p.addColorStop(1, '#ffcf6a00'); g.fillStyle = p; g.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); const q = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); q.addColorStop(0, '#fff3c4'); q.addColorStop(.45, son ? '#ffe08c' : '#f0c266'); q.addColorStop(1, '#8a5f22'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } };
+    const im = ayR[ay] ??= Object.assign(new Image(), { src: (window.yol || (q => q))(`./gorsel/ay-${ay}.webp`) }), ciz = () => { if (!c.isConnected) return; const g = c.getContext('2d'), B_ = c.width, r = .0225 * B_ / 2; g.clearRect(0, 0, B_, B_); g.drawImage(im, 0, 0, B_, B_); for (let i = 0; i < gun; i++) { const t = (i + .5) / 20 * 2 * Math.PI, x = B_ / 2 + .408 * B_ / 2 * Math.sin(t), y = B_ / 2 - .408 * B_ / 2 * Math.cos(t), son = i === gun - 1, p = g.createRadialGradient(x, y, r * .6, x, y, r * (son ? 4.4 : 3)); p.addColorStop(0, son ? '#ffd98099' : '#ffcf6a55'); p.addColorStop(1, '#ffcf6a00'); g.fillStyle = p; g.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); const q = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); q.addColorStop(0, '#fff3c4'); q.addColorStop(.45, son ? '#ffe08c' : '#f0c266'); q.addColorStop(1, '#8a5f22'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } };
     if (im.complete && im.naturalWidth) ciz(); else im.addEventListener('load', ciz, { once: true });
   };
   // yüz resimleri: karede en çok iki tane çekilir

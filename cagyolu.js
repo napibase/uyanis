@@ -1,6 +1,6 @@
 // Çağ yolu: bir sonraki çağa ne kaldığı. Dört başlık vardır: nüfus, bilgi, eser, sınav. Görev listesinin yerini tutar; ödülü eşya değil, çağın kendisidir.
-import { TARIF, KURULUM } from './veri.js';
-import { MASAL } from './gun.js';
+import { TARIF, KURULUM } from './veri.js?v=80688b48';
+import { MASAL } from './gun.js?v=80688b48';
 /** On bir çağ ve istedikleri nüfus. Ayrıntısı hazır olmayan çağ açılmaz */
 export const CAGLAR = ['Göçebe', 'Dikilitaş', 'Çömlek', 'Bakır', 'Tunç', 'Demir', 'Antik', 'Kervan', 'Liman', 'Işık', 'Gözlemevi'], CAG_NUFUS = [1, 5, 15, 30, 60, 100, 200, 300, 500, 750, 1000];
 const tarif = al => TARIF.find(t => t.al === al).ver, yapi = id => KURULUM.find(k => k.id === id).ver;

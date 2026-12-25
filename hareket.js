@@ -1,8 +1,8 @@
 // Hareket defteri: heybeye giren ve heybeden çıkan her mal bir harekettir.
 // Bir hareket: [ne, ayrıntı, heybedeki değişiklik, saat]. Oyun her hareketi yazar, sunucu aynı sırayla kendi defterinde işler.
 // Kazanç yalnız kuralı tutarsa sayılır: işin süresi, tarifin malzemesi, sakinin malı, günün isteği burada denetlenir. Harcamak serbesttir.
-import { ESYA, TARIF, KURULUM, SAKIN, ALET, SART, EL_HIZ, IS, YERDE, basamak } from './veri.js';
-import { SIR } from './sir.js'; import { gemiNe, gunNo, istekL, sakinIlanL, MASAL } from './gun.js'; import { IMB } from './imece.js'; import { YAR_SN, GARIP_B } from './yardimci.js';
+import { ESYA, TARIF, KURULUM, SAKIN, ALET, SART, EL_HIZ, IS, YERDE, basamak } from './veri.js?v=80688b48';
+import { SIR } from './sir.js?v=80688b48'; import { gemiNe, gunNo, istekL, sakinIlanL, MASAL } from './gun.js?v=80688b48'; import { IMB } from './imece.js?v=80688b48'; import { YAR_SN, GARIP_B } from './yardimci.js?v=80688b48';
 const DK = 6e4, SA = 36e5, YAPI = Object.fromEntries(KURULUM.map(k => [k.id, k])), YARI_GUN = 432e5;
 /** Heybeyi değiştirmese de yazılan hareketler: işin başı, vuruş, emek, tezgâha koyma */
 export const HEP = new Set(['is+', 'ims', 'ur+', 'el+', 'el', 'yar+']);
