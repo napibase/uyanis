@@ -60,6 +60,7 @@ const Y = {
   onay: 'M9.4 19.8L2.6 13L4.4 11.2L9.4 16.2L19.6 5L21.4 6.8Z',
   arti: 'M10.8 3.600H13.2V10.8H20.4V13.2H13.2V20.4H10.8V13.2H3.600V10.8H10.8Z',
   eksi: 'M3.6 10.8H20.4V13.2H3.6Z',
+  cag: 'M4.4 3.1L19.6 2.700V8L15.3 8.900V21.300H8.700V8.900L4.4 8.300ZM8.700 10.900L12 13.400L15.3 10.900V12.200L12 14.800L8.700 12.200ZM8.700 17.300V18.500H15.300V17.300Z',
   menu: 'M3.4 5.2H20.6V7.4H3.4ZM3.4 10.9H20.6V13.1H3.4ZM3.4 16.6H20.6V18.8H3.4Z',
   dur: 'M5.5 5.5H18.5V18.5H5.5Z',
   tam: 'M13.5 3.5H20.5V10.5H18.2V7.4L14.1 11.5L12.5 9.9L16.6 5.8H13.5ZM10.5 20.5H3.5V13.5H5.8V16.6L9.9 12.5L11.5 14.1L7.4 18.2H10.5Z',
@@ -70,7 +71,7 @@ export const s = (ad, ek = '') => `<svg class="g ${ek}" viewBox="0 0 24 24" aria
 export const varS = ad => !!Y[ad]; export const yolS = ad => Y[ad];
 /** Ortak işlerin resimleri simge sayfasının sonunda durur */
 export const IKON_EK = ['degirmen', 'hamam', 'mektep'];
-const SIRA = Object.fromEntries([...IKON, ...KURULUM.map(k => 'y_' + k.id), ...IKON_EK.map(k => 'y_' + k)].map((a, i) => [a, i])), SATIR = Math.ceil(Object.keys(SIRA).length / 8);
+const SIRA = Object.fromEntries([...IKON, ...KURULUM.map(k => 'y_' + k.id), ...IKON_EK.map(k => 'y_' + k), 'bohca'].map((a, i) => [a, i])), SATIR = Math.ceil(Object.keys(SIRA).length / 8);
 export const e = (id, ek = '') => { const n = SIRA[id] ?? 0; return `<i class="e ${ek}" style="background-position:${(n % 8) / 7 * 100}% ${(Math.floor(n / 8) / (SATIR - 1) * 100).toFixed(3)}%"></i>`; };
 /** Eşya sayfasında resmin yeri: [x, y, boy]. en: sayfanın piksel eni */
 export const ikonYer = (id, en) => { const n = SIRA[id] ?? 0, k = en / 8; return [n % 8 * k, Math.floor(n / 8) * k, k]; };
@@ -79,7 +80,8 @@ export const varE = id => id in SIRA;
 export const ne = k => s(k);
 export const kac = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const sayi = (n, k = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: k, minimumFractionDigits: 0 });
-export const sureY = ms => { let t = Math.max(0, Math.round(ms / 1000)); const g = Math.floor(t / 86400); t %= 86400; const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), q = t % 60; return g ? `${g} gün${h ? ` ${h} sa` : ''}` : h ? `${h} sa${m ? ` ${m} dk` : ''}` : m ? `${m} dk${m < 5 && q ? ` ${q} sn` : ''}` : `${q} sn`; };
+/** Süreler oyunun takvimiyle yazılır */
+export { sureY, onceY, isSureY } from './takvim.js';
 /** Özel adın iyelik eki: Ayşe'nin, Sefa'nın, Musa'nın, Gül'ün */
 export const iye = ad => { const t = String(ad).toLocaleLowerCase('tr'), u = [...t].reverse().find(c => 'aıoueiöü'.includes(c)); if (!u || !/[a-zçğıöşü]$/.test(t)) return ad; return `${ad}'${'aıoueiöü'.includes(t.at(-1)) ? 'n' : ''}${{ a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[u]}n`; };
 /** Türkçe küçük harf: İp -> ip, Işık -> ışık */

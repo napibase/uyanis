@@ -151,8 +151,24 @@ void main(){ int z=int(vZ+.5); vec4 tl=vec4(1.); if(z==6){ tl=texture2D(uYuz,vec
 let ortakM = null, ortakG = null; // bütün insanlar iki malzemeyi paylaşır, kişiye özel değerler çizimden hemen önce yazılır
 function malzemeler() { if (ortakM) return; const ek = () => ({ uK: { value: null }, uMk: { value: null }, uTen: { value: null }, uSac: { value: null }, uDes: { value: null }, uGozR: { value: null }, uAy: { value: null }, uYz: { value: null } }); ortakM = mal(IV, IF, ek(), { side: THREE.DoubleSide }); ortakG = golgeMal(IV, IF, ek()); }
 
+// ---------- uzanıp alma: kayıtta olmayan hareket, eklemler hesaplanır ----------
+const cevirX = (q, k, x) => { const s = Math.sin(x / 2), c = Math.cos(x / 2), a = k * 4, X = q[a], Y = q[a + 1], Z = q[a + 2], W = q[a + 3]; q[a] = c * X + s * W; q[a + 1] = c * Y - s * Z; q[a + 2] = c * Z + s * Y; q[a + 3] = c * W - s * X; }, cevirV = (q, k, a, b) => { _q1.setFromUnitVectors(a, b); _q2.set(q[k * 4], q[k * 4 + 1], q[k * 4 + 2], q[k * 4 + 3]).premultiply(_q1); q[k * 4] = _q2.x; q[k * 4 + 1] = _q2.y; q[k * 4 + 2] = _q2.z; q[k * 4 + 3] = _q2.w; };
+const nk = (P, k, o) => o.set(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]), BCK = [[13, 14, 15, 1], [16, 17, 18, -1]].map(L => ({ L, bi: new THREE.Vector3(), u: [0, 0], y1: new THREE.Vector3(), y2: new THREE.Vector3() }));
+/** Ayaklar yerinden oynamaz: dizler bükülür, gövde öne iner, sağ el verilen yüksekliğe değer. w: hareketin neresinde (0 dik, 1 el değdi), y: alınan şeyin yerden yüksekliği, z: gövdeden uzaklığı (metre) */
+function uzanAl(q, c, P, w, y, z) {
+  const k = w * kis((1.30 - y) / 1.18, 0, 1), O = c === 'k' ? .92 : 1; for (const b of BCK) { nk(P, b.L[0], _v3); nk(P, b.L[1], _v4); nk(P, b.L[2], b.bi); b.y1.subVectors(_v4, _v3); b.y2.subVectors(b.bi, _v4); b.u[0] = b.y1.length(); b.u[1] = b.y2.length(); b.y1.divideScalar(b.u[0]); b.y2.divideScalar(b.u[1]); }
+  if (k > .001) {
+    q[85] -= .43 * k; q[86] -= .17 * k; for (const [e, a] of [[0, .42], [1, .74], [2, .98], [5, .98], [9, .98], [3, .52], [4, .30]]) cevirX(q, e, a * k); fk(q, c, P);
+    for (const b of BCK) { const [d, e, f, s] = b.L; nk(P, d, _v3); _v4.subVectors(b.bi, _v3); const u = Math.min(_v4.length(), (b.u[0] + b.u[1]) * .999); _v4.normalize(); const a = (b.u[0] ** 2 - b.u[1] ** 2 + u * u) / (2 * u), h = Math.sqrt(Math.max(0, b.u[0] ** 2 - a * a)); _v5.set(.42 * s, 0, 1); _v5.addScaledVector(_v4, -_v5.dot(_v4)).normalize(); _v6.copy(_v3).addScaledVector(_v4, a).addScaledVector(_v5, h); _v5.subVectors(_v6, _v3).normalize(); cevirV(q, d, b.y1, _v5); _v5.subVectors(b.bi, _v6).normalize(); cevirV(q, e, b.y2, _v5); }
+    fk(q, c, P);
+  }
+  const e = w * w * (3 - 2 * w), ust = 1 - kis((1.30 - y) / .3, 0, 1); kol(q, c, P, 'R', -.05 * O, y + .05, z, -1, ust ? -.6 : .15, -.45, e); if (ust > .01) kol(q, c, P, 'L', .13 * O, y - .10, z - .04, 1, -.6, -.3, e * ust * .9); else kol(q, c, P, 'L', P[42] + .03, P[43] + .11, P[44] - .02, 1, .1, -.5, e * .95); fk(q, c, P);
+}
+/** Uzanmanın gidişatı. an: elin değdiği saniye, sn: bütün hareket */
+const alEgri = (t, an, sn) => { const a = kis(t / an, 0, 1), b = kis((t - an - .10) / Math.max(.2, sn - an - .10), 0, 1); return a * a * (3 - 2 * a) * (1 - b * b * (3 - 2 * b)); };
+
 // duruş adı -> klip ve ek kol hareketi
-const DUR = { dur: 'dur', vur: 'balta', kaz: 'kaz', topla: 'topla', olta: 'olta', cekic: 'cekic', ver: 'ver', otur: 'otur', saz: 'kemence', yogur: 'yogur', sevin: 'sevin', gul: 'gul', ic: 'ic', dik: 'dik', ye: 'ye', supur: 'supur', el: 'dur', selam: 'dur', isaret: 'dur', kurek: 'otur', kova: 'dur' };
+const DUR = { dur: 'dur', al: 'dur', vur: 'balta', kaz: 'kaz', topla: 'topla', olta: 'olta', cekic: 'cekic', ver: 'ver', otur: 'otur', saz: 'kemence', yogur: 'yogur', sevin: 'sevin', gul: 'gul', ic: 'ic', dik: 'dik', ye: 'ye', supur: 'supur', el: 'dur', selam: 'dur', isaret: 'dur', kurek: 'otur', kova: 'dur' };
 const _p1 = new Float32Array(NK * 4 + 3), _p2 = new Float32Array(NK * 4 + 3), _P = new Float32Array(NK * 3);
 export class Insan {
   static golgeIyi = false; // gölgeyi sade modelle düşür: göz fark etmez, yük yarıya iner
@@ -176,7 +192,9 @@ export class Insan {
     if (ad === 'git') { const f = this.faz / 6.28318, v = this.hiz, a = this.alet === 'kova' ? 'tasi' : 'yuru'; const wk = kis(v / 1.0, 0, 1), wj = kis((v - 2.3) / 1.4, 0, 1), wr = kis((v - 4.6) / 2.4, 0, 1); ornekle(KLIP.dur, (t + this.t0) / 3.4, q); ornekle(KLIP[a], f + KLIP[a].faz, _p1); karistir(q, _p1, wk); if (wj > 0) { ornekle(KLIP.tempo, f + KLIP.tempo.faz, _p1); karistir(q, _p1, wj); } if (wr > 0) { ornekle(KLIP.kos, f + KLIP.kos.faz, _p1); karistir(q, _p1, wr); } }
     else if (ad === 'kalk') ornekle(KLIP.kalk, this.kalk, q); else { const k = KLIP[ad]; ornekle(k, (ad === 'dur' || ad === 'otur' ? t + this.t0 : this.kt) * k.fps / k.n * (this.hizK || 1), q); }
     if (this.er < 1) { const e = this.er * this.er * (3 - 2 * this.er); _p2.set(q); q.set(this.esk); karistir(q, _p2, e); }
-    fk(q, c, this.P); const P = this.P, H = P[4 * 3 + 1]; const el = this.poz === 'el' ? 1 : 0, sl = this.poz === 'selam' ? 1 : 0, is = this.poz === 'isaret' ? 1 : 0; this.kw = this.kw + ((el || sl || is ? 1 : 0) - this.kw) * Math.min(1, dt * 7); if (el || sl || is) this.kp = this.poz; const Ts = TASI[this.alet], Tk = Ts || this.tsSon; if (Ts) this.tsSon = Ts;
+    fk(q, c, this.P); if (this.poz !== this.pozE) { if (this.poz === 'al') { this.alT = 0; this.alN ??= [.52, 1.15, .06, .55]; } this.pozE = this.poz; }
+    if (this.poz === 'al' && this.kalk >= 1 && !this.binek) { this.alT += dt; this.alW = alEgri(this.alT, this.alN[0], this.alN[1]); } else if (this.alW) this.alW = kos || this.alW < .01 ? 0 : this.alW * Math.exp(-dt * 11); if (this.alW > .002) uzanAl(q, c, this.P, this.alW, this.alN[2], this.alN[3]);
+    const P = this.P, H = P[4 * 3 + 1]; const el = this.poz === 'el' ? 1 : 0, sl = this.poz === 'selam' ? 1 : 0, is = this.poz === 'isaret' ? 1 : 0; this.kw = this.kw + ((el || sl || is ? 1 : 0) - this.kw) * Math.min(1, dt * 7); if (el || sl || is) this.kp = this.poz; const Ts = TASI[this.alet], Tk = Ts || this.tsSon; if (Ts) this.tsSon = Ts;
     if (this.kw > .01) { const w = this.kw, m = Ts ? -1 : 1, yn = Ts ? 'L' : 'R', o = (Ts ? 6 : 10) * 3; if (this.kp === 'el') kol(q, c, P, yn, P[o] - (.16 + .10 * Math.sin(t * 8.5)) * m, P[o + 1] + .42, P[o + 2] + .10, -m, -.4, -.2, w); else if (this.kp === 'selam') kol(q, c, P, yn, P[6] + .07 * m, P[o + 1] - .13, P[8] + .17, -m, -.5, .1, w); else kol(q, c, P, yn, P[o] - .05 * m, P[o + 1] + .04, P[o + 2] + .62, -m, -.6, 0, w); fk(q, c, P); }
     // elde taşınan alet: meşale ve asa dik, uzun saplılar omuzda
     { const v = this.hiz, on = Ts && !this.binek && (ad === 'dur' || ad === 'git') ? (Ts.kos ? 1 : 1 - kis((v - 2.4) / 1.6, 0, 1)) : 0; this.tw = (this.tw ?? on) + (on - (this.tw ?? on)) * Math.min(1, dt * 8);

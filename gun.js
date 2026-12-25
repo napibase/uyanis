@@ -2,7 +2,7 @@
 import { ESYA, SAKIN, ISTEK, hash } from './veri.js';
 const zar = t => { let s = (t * 7919 + 13) % 2147483647 || 1; for (let i = 0; i < 4; i++) s = s * 16807 % 2147483647; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 
-// ---- gezgin gemi: dört saatte bir gelir, bir saat kalır. Saatler herkeste aynıdır
+// ---- gezgin gemi: on oyun gününde bir gelir (gerçekte dört saat), iki buçuk gün kalır. Saatler herkeste aynıdır
 export const GEMI_ARA = 144e5, GEMI_KAL = 36e5;
 const GEMI = ['Poyraz', 'Turna', 'Ak Martı', 'Sabır', 'Yakamoz', 'Lodos', 'Kısmet', 'Nazar'], KAPTAN = ['Rıza', 'Nuri', 'İdris', 'Halit', 'Şakir'], SOZ = ['Altı ada gezdim, hepsi odun soruyor.', 'Rüzgâr dönerse beklemem, çabuk karar ver.', 'Bu bezler uzaktan. Nereden, deme.', 'Demiri sizin dağdan alıp size satıyorlar, haberiniz yok.', 'Geçen sefer burada kuyu yoktu. Maşallah.', 'Pazarlık yaparım ama iki kere yapmam.'];
 // getirdikleri: burada zor bulunan mal. İstedikleri: burada bol olan mal
