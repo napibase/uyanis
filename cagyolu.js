@@ -1,12 +1,12 @@
 // Çağ yolu: bir sonraki çağa ne kaldığı. Dört başlık vardır: nüfus, bilgi, eser, sınav. Görev listesinin yerini tutar; ödülü eşya değil, çağın kendisidir.
-import { TARIF, KURULUM } from './veri.js?v=bf549b69';
-import { MASAL } from './gun.js?v=bf549b69';
+import { TARIF, KURULUM } from './veri.js?v=75cfa4f4';
+import { MASAL } from './gun.js?v=75cfa4f4';
 /** On bir çağ ve istedikleri nüfus. Ayrıntısı hazır olmayan çağ açılmaz */
 export const CAGLAR = ['Göçebe', 'Dikilitaş', 'Çömlek', 'Bakır', 'Tunç', 'Demir', 'Antik', 'Kervan', 'Liman', 'Işık', 'Gözlemevi'], CAG_NUFUS = [1, 5, 15, 30, 60, 100, 200, 300, 500, 750, 1000];
 const tarif = al => TARIF.find(t => t.al === al).ver, yapi = id => KURULUM.find(k => k.id === id).ver;
 /** Göçebe'den Dikilitaş'a: obada bir kişinin bilmesi yeter. v: [var, gerek], nasil: satıra dokununca açılan, izle: adım adım gösterilecek iş */
 const BILGI = [
-  { id: 'ates', ik: 'ates', ad: 'Ateşi sürterek yakmak', ac: 'Kendi ateş yerini kur', nasil: 'Taşları çember diz, ortasına odunu koy. Kuru dalı kuru dala, köz düşene kadar sürt.', ver: yapi('ocak'), izle: 'kur:ocak:1', v: S => [S.yapi.some(q => q.t === 'ocak') ? 1 : 0, 1] },
+  { id: 'ates', ik: 'ates', ad: 'Ateşi sürterek yakmak', ac: 'Kendi ateş yerini kur', nasil: 'Taşları çember diz, ortasına odunu koy. Kuru dalı kuru dala, köz düşene kadar sürt.', ver: yapi('ocak'), izle: 'kur:ocak:1', v: S => [S.yapi.some(q => q.t === 'ocak' && q.p === undefined) ? 1 : 0, 1] },
   { id: 'yont', ik: 'uret', ad: 'Taş yontmak', ac: 'İlk taş baltanı yap', nasil: 'Sert taşı ötekine vura vura keskinleştir, sonra dala lifle bağla.', ver: tarif('tasbalta'), izle: 'yap:tasbalta:1', v: S => [S.ist.y_tasbalta || S.ist.y_taskazma || S.env.tasbalta || S.env.balta || S.env.taskazma || S.env.kazma ? 1 : 0, 1] },
   { id: 'kayna', ik: 'kup', ad: 'Kızgın taşla su kaynatmak', ac: 'Ateşin başında çorba pişir', nasil: 'Taşı ateşte kızdır, suyun içine at: su fokurdar, içindeki hastalık ölür. Çorba da böyle pişer.', ver: tarif('corba'), izle: 'yap:corba:1', v: S => [S.ist.y_corba ? 1 : 0, 1] },
   { id: 'tahil', ik: 'tok', ad: 'Yabani tahılı tanımak', ac: 'Sarı öbeklerden on başak biç', nasil: 'Köyün çevresindeki sarı öbekler yabani buğdaydır. Tanesini avucunda ufala, rüzgâra tut: kabuğu uçar, buğday kalır.', ver: { bugday: 10 }, izle: 'elde:bugday:10', v: S => [Math.min(10, S.ist.k_bugday || 0), 10] },
@@ -25,7 +25,7 @@ export function cagYolu(o) {
 /** Takvimin altındaki "Yaklaşanlar": vakti gelecek her şey, en yakını önce. Döner: [[ad, açıklama, kalan ms]] */
 export function yaklasanlar(o) {
   const S = o.S, n = Date.now(), L = [], ek = (ad, ac, kal) => { if (kal > 0) L.push([ad, ac, kal]); }, SA = 36e5;
-  for (const q of S.yapi) { if (!o.yapiBitti(q)) ek(o.kurB[q.t].ad, 'Yapımı bitecek', q.bas + q.dk * 6e4 - n); else if (q.t === 'tarla') { const h = o.tarlaHal(q); if (h.d === 'buyur') ek('Tarlan', q.su ? 'Ekin olgunlaşacak, suyunu içti' : 'Ekin olgunlaşacak, sularsan beş gün erken', h.kal); } }
+  for (const q of S.yapi) { if (o.yapiBitti(q) && q.t === 'tarla') { const h = o.tarlaHal(q); if (h.d === 'buyur') ek('Tarlan', q.su ? 'Ekin olgunlaşacak, suyunu içti' : 'Ekin olgunlaşacak, sularsan beş gün erken', h.kal); } }
   const g = o.gemi(); ek(g.ad, o.kaptanVar() ? 'Gezgin gemi iskelede, sonra demir alır' : 'Gezgin gemi iskeleye yanaşacak', o.kaptanVar() ? g.kal : g.gelecek);
   if (o.tanisMi(10) && S.masal[0] < MASAL.length) ek("Nene'nin masalı", 'Yeni bir masal anlatacak', o.masalKal());
   const z = Object.entries(S.alinan).filter(([k]) => k[0] === 'z').map(([, a]) => (a + 6) * SA - n).filter(k => k > 0).sort((a, b) => a - b); if (z.length) ek(z.length > 1 ? `Meyvesini topladığın ${z.length} zeytin` : 'Meyvesini topladığın zeytin', z.length > 1 ? 'İlki yine meyve verecek' : 'Yine meyve verecek', z[0]);

@@ -1,6 +1,6 @@
 // Köyün ve kırın ayrıntısı: çamaşır ipi, kuruyan biber, kovan, bostan, balık ağı, saksılar; yerde gelincik, papatya, eğreltiotu, çakıl, kuru yaprak.
-import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=bf549b69';
-import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=bf549b69';
+import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=75cfa4f4';
+import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=75cfa4f4';
 const AH = (r = '#8a6a4a', o = .8) => ({ k: KAT.tahta, r, o }), DAL = (r = '#b8a488', o = .5) => ({ k: KAT.mesekabuk, r, o }), BEZ = (r, o = .7) => ({ k: KAT.dokuma, r, o }), TOP = (r, o = .6) => ({ k: KAT.siva, r, o, yum: 1 }), YES = (r = '#7f9c4e', o = .5) => ({ k: KAT.kece, r, o, yk: 1 }), CIC = (r, o = .2) => ({ k: KAT.kece, r, o, yk: 1 }), DUZ = (r, o = .3) => ({ k: KAT.kece, r, o });
 const SAP = (w, h) => new THREE.PlaneGeometry(w * 1.3, h), daire = (r, n = 6) => new THREE.CircleGeometry(r, n), YAT = -Math.PI / 2;
 

@@ -80,7 +80,7 @@ export const vurGuc = b => 1 + .15 * b.oz.guc, elHiz = b => 1 + .20 * b.oz.el, g
 /** Suyun yeri ve hasta etme ihtimali */
 export const SU_YER = { kaynamis: [0, 'Kaynamış su'], yagmur: [0, 'Yağmur suyu'], kuyu: [0, 'Kuyu suyu'], irmak: [.25, 'Irmak suyu'], gol: [.6, 'Göl suyu'], durgun: [.9, 'Durgun su'], deniz: [1, 'Deniz suyu'] };
 /** Kaplar: kaç ölçek su alır, ağzı açık mı. Açık tas koşarken dökülür */
-export const KAP = { kabuktas: { n: 1, acik: 1 }, ahsaptas: { n: 2, acik: 1 }, tas_testi: { n: 4 }, tulum: { n: 6 } };
+export const KAP = { kabuktas: { n: 1, acik: 1 }, ahsaptas: { n: 2, acik: 1 }, sukabagi: { n: 3 }, tas_testi: { n: 4 }, kova: { n: 5, acik: 1 }, tulum: { n: 6 } };
 /** Üstündeki kaplar ve içlerindeki su. env.su: temiz, env.hamsu: temizlenmemiş */
 export function kapNe(env) { let n = 0, kapali = 0; for (const k in KAP) { const m = env[k] || 0; n += m * KAP[k].n; if (!KAP[k].acik) kapali += m * KAP[k].n; } const dolu = (env.su || 0) + (env.hamsu || 0); return { n, kapali, dolu, bos: Math.max(0, n - dolu), acikta: Math.max(0, Math.min(dolu, n) - kapali) }; }
 export const OLCEK_SU = 30, AVUC_SU = 12;

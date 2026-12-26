@@ -1,8 +1,8 @@
 // Gövde: beden kurallarının (beden.js) oyundaki işleyişi. Yorulma ve yorgun düşme, soluk, üşüme, yara, mide, su içme ve doldurma, uyku, uyanma, ev sandığı.
-import * as BD from './beden.js?v=bf549b69';
-import { ESYA } from './veri.js?v=bf549b69';
-import { DUS, dusEgri } from './insan.js?v=bf549b69';
-import { kuc } from './simge.js?v=bf549b69';
+import * as BD from './beden.js?v=75cfa4f4';
+import { ESYA } from './veri.js?v=75cfa4f4';
+import { DUS, dusEgri } from './insan.js?v=75cfa4f4';
+import { kuc } from './simge.js?v=75cfa4f4';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
 export function govdeKur(o, A, ses) {
@@ -16,20 +16,20 @@ export function govdeKur(o, A, ses) {
   function cevre(dt) {
     if ((G.cz -= dt) > 0) return; G.cz = .25; const b = o.ben, k = o.dugum(b.x, b.z), W = o.W, yol = W.Q2[k * 4 + 2] > 100, kar = W.Q1[k * 4 + 2] > 128, gec = U.uN.value, yag = o.hava.r;
     G.zemH = o.guverte(b.x, b.z) ? 1 : kar ? .75 : yol ? 1.15 : W.H[k] < 1.6 ? .88 : yag > .5 ? .9 : 1; G.ates = 1e9; for (const q of o.istasyonlar()) if (q[0] === 'ates' || q[0] === 'demirci') G.ates = Math.min(G.ates, Math.hypot(q[1] - b.x, q[2] - b.z));
-    G.sicak = G.ates < 7 ? 1 : 0; let s = kar ? 3 + 2 * gec : yag > .5 && gec > .5 ? 2.4 : W.H[k] > 70 && gec > .5 ? 2 : 0; if (s) { const K = S().kus; s -= K.bas === 'kalpak' ? 1.6 : K.bas && K.bas !== 'hasir' ? .6 : 0; if (K.el === 'mesale' && o.mesYan > .4) s -= .8; if (evYakin(4)) s = 0; } G.soguk = G.sicak ? 0 : Math.max(0, s);
+    G.sicak = G.ates < 7 ? 1 : 0; let s = kar ? 3 + 2 * gec : yag > .5 && gec > .5 ? 2.4 : W.H[k] > 70 && gec > .5 ? 2 : 0; if (s) { const K = S().kus; s -= K.bas === 'kalpak' ? 1.6 : K.bas && K.bas !== 'hasir' ? .6 : 0; if (K.el === 'mesale' && o.mesYan > .4) s -= .8; if (evYakin(4)) s = 0; else if (s) { const sp = o.gs.siper(b.x, b.z); if (sp.dam && !kar && yag > .5) s *= .4; if (sp.duvar) s *= .45; } } G.soguk = G.sicak ? 0 : Math.max(0, s);
   }
   /** Yürüyüşe zeminin, hastalığın ve yorgunluğun etkisi */
-  G.hizK = () => { const c = can(), b = bed(); return G.zem * (b.mide > 0 ? .65 : 1) * (b.us > BD.USUR ? .92 : 1) * (c.din < BD.TITRE ? .9 : 1) * (G.sen ? .5 : 1) * (G.ogur > 0 ? .15 : 1); };
+  G.hizK = () => { const c = can(), b = bed(); return G.zem * (b.mide > 0 ? .65 : 1) * (b.us > BD.USUR ? .92 : 1) * (c.din < BD.TITRE ? .9 : 1) * (G.sen ? .5 : 1) * (G.ogur > 0 ? .15 : 1) * (o.gs?.hizK() ?? 1); };
   G.isK = () => (bed().mide > 0 ? .6 : 1) * (can().tok < 25 ? .8 : 1);
   /** Koşamaz: mide bozukken, 42 kilonun üstünde, sendelerken */
-  G.kosmaz = () => bed().mide > 0 || o.yukK.i >= 3 || !!G.sen;
+  G.kosmaz = () => bed().mide > 0 || !!S().omuz || o.yukK.i >= 3 || !!G.sen;
   G.kilitli = () => !!(G.dus || G.uyk || G.soru); G.mesgul = () => G.kilitli();
 
   // ---------- her adımda ----------
   G.adim = (dt, t) => {
     const s = S(), c = s.can, b = s.bed, ben = o.ben; cevre(dt); G.zem += (G.zemH - G.zem) * Math.min(1, dt * 3); if (G.uyk) return uykuAdim(dt); if (G.soru) return;
     const gid = ben.hiz > .3 && !G.dus, y = o.yukK; let m, gd = false; if (G.dus) m = BD.MET.otur; else if (ben.binek) m = ben.hiz > .5 ? BD.MET.kurek : BD.MET.otur; else if (gid) { m = BD.metHiz(Math.max(G.ist, 1)); gd = true; } else if (G.calis) m = BD.MET[G.calis] || 3; else if (o.elIs) m = BD.MET.topla; else m = ben.poz === 'otur' || o.uretCalisir ? BD.MET.otur : BD.MET.dur;
-    const din0 = c.din; BD.bedenAdim(c, b, { m: BD.efor(m, y.t, gd), ks: y.su, soguk: G.soguk, sicak: G.sicak, yorul: G.calis && b.nef <= 0 ? 1.35 : 1 }, dt); if (G.ates < .95 && !G.dus && !ben.binek) { c.din = Math.max(0, c.din - BD.ATES_SN * dt); uyar('yan', 'Ateş yakıyor, geri çekil.', 6); }
+    const din0 = c.din; BD.bedenAdim(c, b, { m: BD.efor(m, y.t, gd), ks: y.su, soguk: G.soguk, sicak: G.sicak, yorul: (G.calis && b.nef <= 0 ? 1.35 : 1) * (o.dst?.yorul() || 1) }, dt); if (G.ates < .95 && !G.dus && !ben.binek) { c.din = Math.max(0, c.din - BD.ATES_SN * dt); uyar('yan', 'Ateş yakıyor, geri çekil.', 6); }
     if ((G.oz += dt) > 1) { const dk = G.oz / 60; G.oz = 0; if (gid) { BD.ozGelis(b, 'day', dk * (m > 5 ? 2 : 1)); BD.ozGelis(b, 'dik', dk * .7); if (y.t > 20) BD.ozGelis(b, 'guc', dk * .6); } if (G.calis && G.calis !== 'el') { BD.ozGelis(b, 'guc', dk * (m > 5 ? 1 : .3)); BD.ozGelis(b, 'day', dk * .5); } if (G.calis === 'el' || G.calis === 'imece') BD.ozGelis(b, 'el', dk); }
     belirti(c, b, ben, dt, t, gid, y); mideAdim(c, b, ben, dt, t); if (G.dus) return dusAdim(dt, t); dokul(dt, ben, gid);
     if (G.sen) { G.sen.t += dt; G.sap = Math.sin(t * 3.1) * .55; if (ben.poz === 'otur' && c.din > 0) G.sen = null; else if (G.sen.t >= G.sen.sn) { G.sen = null; dusBasla(); } } else { G.sap = 0; if (c.din <= 0 && din0 >= 0 && !ben.at && !ben.binek && ben.poz !== 'otur') { const sn = BD.dusmeSn(); if (sn) { G.sen = { t: 0, sn }; o.elIptal(); if (s.is) o.isiBirak(true); A.titre?.([30, 60, 30]); } else dusBasla(); } }
@@ -46,10 +46,10 @@ export function govdeKur(o, A, ses) {
   function dok(hepsi) {
     const s = S(), ust = ustunde(), L = Object.keys(s.env).filter(k => ESYA[k] && (hepsi ? !ust.has(k) : ESYA[k].t === 'malzeme' && kg(k) * s.env[k] >= 1.5)); if (!L.length) return null; const m = {}; for (const k of L) m[k] = s.env[k]; return o.bohcala(m, hepsi);
   }
-  const ustunde = () => { const s = S(), L = [...Object.values(s.kus), ...s.kusak, 'sandal'].filter(Boolean); return new Set(L.includes('su') || L.includes('hamsu') ? [...L, ...Object.keys(BD.KAP)] : L); };
+  const ustunde = () => { const s = S(), L = [...Object.values(s.kus), ...s.kusak, 'sandal', 'kayik'].filter(Boolean); return new Set(L.includes('su') || L.includes('hamsu') ? [...L, ...Object.keys(BD.KAP)] : L); };
   G.dusur = () => { if (!G.dus) { G.sen = null; dusBasla(); } };
   function dusBasla() {
-    const s = S(), c = s.can, b = s.bed, ben = o.ben; o.elIptal(); if (s.is) o.isiBirak(); o.durt(ben); o.tusBirak(true); ben.hiz = 0; o.pozVer('dur'); A.kapat(true, 1); const kalkmaz = b.ust <= BD.TAV_EN + .6, dost = !kalkmaz && o.dostYakin?.(16), su = (s.env.su || 0) > 0 || !!dost, k = dost ? .42 : 1;
+    const s = S(), c = s.can, b = s.bed, ben = o.ben; o.elIptal(); o.gs.birak(1); if (s.is) o.isiBirak(); o.durt(ben); o.tusBirak(true); ben.hiz = 0; o.pozVer('dur'); A.kapat(true, 1); const kalkmaz = b.ust <= BD.TAV_EN + .6, dost = !kalkmaz && o.dostYakin?.(16), su = (s.env.su || 0) > 0 || !!dost, k = dost ? .42 : 1;
     const B = [[2.2, 4.2], [su ? 3.9 * k : 4.4, DUS.yat2], [2.4, DUS.otur], [(su ? 4.6 : 5.6) * k, DUS.otur + .01], [2 * k, DUS.otur + .02], [su ? 3.8 : 1.6, DUS.otur + .03], [3, DUS.son]], bas = []; let a = 0; for (const q of B) { bas.push(a); a += q[0]; }
     G.dus = { t: 0, B, bas, son: a, kalkmaz, dost, su, dok: 0, ic: 0, zh: C.zh }; ben.dusF = 0; ben.alet && ben.tut(null);
     C.sabit = { y: 1.15, asagi: 0 }; C.zh = kis(C.zh, 4.4, 6.2); c.din = 0; s.ist.dus = (s.ist.dus || 0) + 1; A.dusEkran?.(1, 'Yorgun düştün', kalkmaz ? 'Gözün kararıyor.' : 'Soluklan. Kalkınca yarı dinçsin.'); A.titre?.(90); ses.dus?.(); if (dost) dostGel(dost); o.gunluk('Yorgun düştün.');
@@ -96,8 +96,8 @@ export function govdeKur(o, A, ses) {
   G.sar = () => { const b = bed(); if (!b.yara) return A.bildir('Sarılacak yaran yok.'); o.elIsi({ poz: 'dik', sn: 3.4, an: 3.1, al: 'kumas', f: () => { if (!o.harca({ sargi: 1 })) return; b.yara = 0; A.bildir('Yaranı sardın.'); A.tazele(); o.kaydet(); } }); };
 
   // ---------- ev, sandık, uyku ----------
-  const evler = G.evler = () => S().yapi.filter(q => BD.EV[q.t] && o.yapiBitti(q)), evYakin = G.evYakin = m => evler().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.kurB[q.t].r + m) || null;
-  const sandiklar = () => S().yapi.filter(q => BD.SANDIK[q.t] && o.yapiBitti(q)), evNo = q => `${q.x}:${q.z}`; G.sandikYakin = m => sandiklar().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.kurB[q.t].r + m) || null;
+  const evler = G.evler = () => S().yapi.filter(q => BD.EV[q.t] && o.yapiBitti(q)), evYakin = G.evYakin = m => evler().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.yapB(q).r + m) || null;
+  const sandiklar = () => S().yapi.filter(q => BD.SANDIK[q.t] && o.yapiBitti(q)), evNo = q => `${q.x}:${q.z}`; G.sandikYakin = m => sandiklar().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.yapB(q).r + m) || null;
   G.sanKg = q => BD.kilo(q.san || {}, kg); G.sanEn = q => BD.SANDIK[q.t];
   /** Sandığa koyar, sandıktan alır. zorla: sığmasa da koyar (uyanırken heybe hiç kaybolmaz) */
   G.sanKoy = (q, id, n, zorla) => { const s = S(); n = Math.min(n, s.env[id] || 0); if (!zorla) { const yer = G.sanEn(q) - G.sanKg(q), en = kg(id) ? Math.floor(yer / kg(id) + 1e-6) : n; if (en < 1) { A.bildir('Sandık doldu.'); return 0; } n = Math.min(n, en); } if (n < 1 || !o.hareket('snk', [evNo(q)], () => o.harca({ [id]: n }))) return 0; const e = q.san ??= {}; e[id] = (e[id] || 0) + n; return n; };
@@ -118,7 +118,7 @@ export function govdeKur(o, A, ses) {
   G.uyanSor = uyanSor;
   /** Seçilen yerde uyanır. Üstündekiler ve kuşağı yanında gelir, heybe uyunan evin sandığında kalır */
   function bit(w, d) {
-    const s = S(), q = d?.q, c = s.can; if (w.yer) { if (!q) { A.uyandi?.(w, null); return; } } if (q && q !== w.ev) { const ust = ustunde(); if (!w.kalk) { const san = w.ev || sandiklar().find(y => Math.hypot(y.x - o.ben.x, y.z - o.ben.z) < o.kurB[y.t].r + 9); if (san) { for (const k of Object.keys(s.env)) if (ESYA[k] && !ust.has(k)) G.sanKoy(san, k, s.env[k], 1); } else dok(1); s.uyZ = Date.now(); } o.eveIsinla(q); }
+    const s = S(), q = d?.q, c = s.can; if (w.yer) { if (!q) { A.uyandi?.(w, null); return; } } if (q && q !== w.ev) { const ust = ustunde(); if (!w.kalk) { const san = w.ev || sandiklar().find(y => Math.hypot(y.x - o.ben.x, y.z - o.ben.z) < o.yapB(y).r + 9); if (san) { for (const k of Object.keys(s.env)) if (ESYA[k] && !ust.has(k)) G.sanKoy(san, k, s.env[k], 1); } else dok(1); s.uyZ = Date.now(); } o.eveIsinla(q); }
     if (w.kalk) { BD.uyan(c, s.bed, q ? q.t : 'cadir'); c.su = Math.max(c.su, 35); c.tok = Math.max(c.tok, 35); c.tav = Math.max(c.tav, 55); s.bed.ust = BD.tavanNe(c, s.bed); c.din = s.bed.ust; } o.elAyar(); o.kaydet(true); A.tazele(); A.uyandi?.(w, q);
   }
   /** Kalkamadı: gözü kararır, evlerinden birinde uyanır. Yükü düştüğü yerde bohçada kalır, bir gerçek gün yalnız onundur */

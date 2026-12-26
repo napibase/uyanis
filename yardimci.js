@@ -1,5 +1,5 @@
 // Yanında çalışanlar: geçim derdindeki insanlar, hikâyeleri, iş sırası. Sayılar ve hesap burada; istemci de sunucu da bu dosyayı kullanır.
-import { ESYA, IS, ALET, SART } from './veri.js?v=bf549b69';
+import { ESYA, IS, ALET, SART } from './veri.js?v=75cfa4f4';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 
 /** Bir yardımcının bir parçayı kaç saniyede çıkardığı. Oyuncu elle bunun altı katı hızlıdır, ama yardımcı sen yokken de çalışır */
@@ -7,7 +7,7 @@ export const YAR_SN = { odun: 24, tas: 30, kil: 28, dal: 14, lif: 12, saz: 10, b
 export const YAR_IS = Object.keys(YAR_SN), YAR_N = [10, 25, 50, 100, 200, 400], YAR_SIRA = 8;
 /** Önünde ne yapar, hangi kaynağın başında durur */
 export const YAR_YER = { dal: 'odun', mantar: 'odun', lif: 'bugday', saz: 'balik' };
-const FIIL = { dal: 'Dal topluyor', lif: 'Lif topluyor', saz: 'Saz kesiyor', mantar: 'Mantar topluyor' };
+const FIIL = { yapi: 'Yapında çalışıyor', dal: 'Dal topluyor', lif: 'Lif topluyor', saz: 'Saz kesiyor', mantar: 'Mantar topluyor' };
 export const yarFiil = t => IS[t]?.fiil || FIIL[t] || 'Çalışıyor';
 
 // sel: ilk söz, hal: hikâyesi, is: çalışır mısın sorusuna cevabı, sart: başlamak için neye muhtaç, kab: anlaşınca, guc: eli yatkın olduğu işler
@@ -50,7 +50,7 @@ export const LOKMA = [['ekmek', 1], ['kozbalik', 1], ['omlet', 1], ['peynir', 1]
 
 export const yarYeni = () => ({ tan: 0, duy: 0, q: [], z: 0, tokB: 0, al: {}, top: {}, sa: 0, bs: 0, bit: [] });
 /** Kayıttan gelen yardımcıyı temizler */
-export const yarTemiz = y => { const r = yarYeni(); if (!y || typeof y !== 'object') return r; for (const k of ['tan', 'duy', 'z', 'tokB', 'sa', 'bs']) if (Number.isFinite(+y[k])) r[k] = +y[k]; r.tan = kis(Math.floor(r.tan), 0, 3); if (Array.isArray(y.q)) r.q = y.q.filter(q => Array.isArray(q) && YAR_SN[q[0]] && q[1] > 0).slice(0, YAR_SIRA).map(q => [q[0], kis(Math.floor(q[1]), 1, 999), kis(Math.floor(q[2]) || 0, 0, 999)]); for (const k in y.al || {}) if (ESYA[k]?.day && y.al[k] > 0) r.al[k] = Math.min(ESYA[k].day * 1.5, +y.al[k]); for (const k in y.top || {}) if (ESYA[k] && y.top[k] > 0) r.top[k] = Math.floor(y.top[k]); if (Array.isArray(y.bit)) r.bit = y.bit.filter(q => Array.isArray(q) && ESYA[q[0]]).slice(-6); return r; };
+export const yarTemiz = y => { const r = yarYeni(); if (!y || typeof y !== 'object') return r; for (const k of ['tan', 'duy', 'z', 'tokB', 'sa', 'bs']) if (Number.isFinite(+y[k])) r[k] = +y[k]; r.tan = kis(Math.floor(r.tan), 0, 3); if (Array.isArray(y.q)) r.q = y.q.filter(q => Array.isArray(q) && (YAR_SN[q[0]] || q[0] === 'yapi') && q[1] > 0).slice(0, YAR_SIRA).map(q => [q[0], kis(Math.floor(q[1]), 1, 999), kis(Math.floor(q[2]) || 0, 0, 999)]); for (const k in y.al || {}) if (ESYA[k]?.day && y.al[k] > 0) r.al[k] = Math.min(ESYA[k].day * 1.5, +y.al[k]); for (const k in y.top || {}) if (ESYA[k] && y.top[k] > 0) r.top[k] = Math.floor(y.top[k]); if (Array.isArray(y.bit)) r.bit = y.bit.filter(q => Array.isArray(q) && ESYA[q[0]]).slice(-6); return r; };
 /** İşe yarayan aleti: en iyisi. Alet istemeyen işte null */
 export const yarAlet = (y, t) => (ALET[t] || []).filter(a => y.al[a] > 0).pop() || null;
 export const aletsiz = (y, t) => !!SART[t] && !yarAlet(y, t);
@@ -63,6 +63,7 @@ const YOL_MS = 25e3; // iki iş arasında yürüdüğü süre
  */
 export function yarIsle(y, G, simdi) {
   const r = { gel: {}, bit: [], kir: [], dur: null }; if (y.tan < 3) return r; if (!y.q.length) { y.z = simdi; return r; } if (!(y.z > 0) || y.z > simdi + 6e4) y.z = simdi;
+  if (y.q[0][0] === 'yapi') { r.sn = Math.min(72 * 3600, (simdi - y.z) / 1000); y.sa = +(y.sa + r.sn / 3600).toFixed(4); y.z = simdi; return r; } // parça taşıyor: hesabı şantiyededir
   for (let tur = 0; tur < 60 && y.q.length; tur++) {
     const q = y.q[0], [t, n] = q; if (aletsiz(y, t)) { y.z = simdi; r.dur = 'alet'; break; } const sn = yarSn(y, G, t, y.z) * 1000, tok = y.tokB > y.z; let k = Math.floor((simdi - y.z) / sn); if (k <= 0) break; if (tok) k = Math.min(k, Math.max(1, Math.ceil((y.tokB - y.z) / sn))); k = Math.min(k, n - q[2]);
     const a = yarAlet(y, t); if (a) { const pay = 1 / (IS[t].hiz * ESYA[a].g), en = Math.max(1, Math.floor(y.al[a] / pay + 1e-6)); k = Math.min(k, en); y.al[a] -= k * pay; if (y.al[a] < pay * .5) { delete y.al[a]; r.kir.push(a); } }
@@ -71,6 +72,6 @@ export function yarIsle(y, G, simdi) {
   return r;
 }
 /** Süren işin yüzdesi ve kalan süresi: çizgi parça parça değil, akarak dolar */
-export const yarDurum = (y, G, simdi) => { const q = y.q[0]; if (!q || y.tan < 3) return null; const sn = yarSn(y, G, q[0], simdi), f = aletsiz(y, q[0]) ? 0 : kis((simdi - y.z) / 1000 / sn, 0, 1), v = simdi < y.z; return { t: q[0], n: q[1], y: q[2], yol: v, oran: kis((q[2] + (v ? 0 : f)) / q[1], 0, 1), kal: Math.max(0, (q[1] - q[2]) * sn * 1000 - Math.max(0, simdi - y.z)) }; };
+export const yarDurum = (y, G, simdi) => { const q = y.q[0]; if (!q || y.tan < 3) return null; if (q[0] === 'yapi') return { t: 'yapi', n: 1, y: 0, yol: false, oran: 0, kal: 0 }; const sn = yarSn(y, G, q[0], simdi), f = aletsiz(y, q[0]) ? 0 : kis((simdi - y.z) / 1000 / sn, 0, 1), v = simdi < y.z; return { t: q[0], n: q[1], y: q[2], yol: v, oran: kis((q[2] + (v ? 0 : f)) / q[1], 0, 1), kal: Math.max(0, (q[1] - q[2]) * sn * 1000 - Math.max(0, simdi - y.z)) }; };
 /** Kaç kişi çalıştırabilir: başta bir, dam altına girdikçe artar */
 export const yarHak = yapi => { const v = t => yapi.some(q => q.t === t); return 1 + (v('cadir') || v('kulube') ? 1 : 0) + (v('ev') || v('konak') ? 1 : 0) + (v('konak') ? 1 : 0); };

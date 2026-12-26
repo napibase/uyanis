@@ -1,11 +1,16 @@
 // Hareket defteri: heybeye giren ve heybeden çıkan her mal bir harekettir.
 // Bir hareket: [ne, ayrıntı, heybedeki değişiklik, saat]. Oyun her hareketi yazar, sunucu aynı sırayla kendi defterinde işler.
 // Kazanç yalnız kuralı tutarsa sayılır: işin süresi, tarifin malzemesi, sakinin malı, günün isteği burada denetlenir. Harcamak serbesttir.
-import { ESYA, TARIF, KURULUM, SAKIN, ALET, SART, EL_HIZ, IS, YERDE, basamak } from './veri.js?v=bf549b69';
-import { SIR } from './sir.js?v=bf549b69'; import { gemiNe, gunNo, istekL, sakinIlanL, MASAL } from './gun.js?v=bf549b69'; import { IMB } from './imece.js?v=bf549b69'; import { YAR_SN, GARIP_B } from './yardimci.js?v=bf549b69'; import { KAP, SANDIK } from './beden.js?v=bf549b69';
+import { ESYA, TARIF, KURULUM, SAKIN, ALET, SART, EL_HIZ, IS, YERDE, basamak } from './veri.js?v=75cfa4f4';
+import { SIR } from './sir.js?v=75cfa4f4'; import { gemiNe, gunNo, istekL, sakinIlanL, MASAL } from './gun.js?v=75cfa4f4'; import { IMB } from './imece.js?v=75cfa4f4'; import { YAR_SN, GARIP_B } from './yardimci.js?v=75cfa4f4'; import { KAP, SANDIK } from './beden.js?v=75cfa4f4'; import * as PR from './parca.js?v=75cfa4f4';
 const DK = 6e4, SA = 36e5, YAPI = Object.fromEntries(KURULUM.map(k => [k.id, k])), YARI_GUN = 432e5;
 /** Heybeyi değiştirmese de yazılan hareketler: işin başı, vuruş, emek, tezgâha koyma */
-export const HEP = new Set(['is+', 'ims', 'ur+', 'el+', 'el', 'yar+']);
+export const HEP = new Set(['is+', 'ims', 'ur+', 'ur', 'el+', 'el', 'yar+', 'kur', 'koy', 'koyb', 'gal', 'sok', 'ag', 'yr']);
+/** Heybeye girmeyen, elde taşınan malzeme: ağaç devrilince artar, yarınca, yontunca ve yerine koyunca azalır. İri taş ederi olmadığı için sayılmaz */
+const yuk = (h, m, n) => { const y = h.yk ??= {}; if (m === 'iritas') return true; if ((y[m] || 0) + n < 0) return false; y[m] = (y[m] || 0) + n; return true; };
+const YERAD = /^-?[\d.]{1,8}:-?[\d.]{1,8}$/, evN = h => { let n = 0; for (const e in PR.EVLER) n += h.yp[e] || 0; for (const k in h.sa || {}) if (PR.EVLER[h.sa[k].t]) n++; return n; };
+/** Bir şantiyenin bütün parçaları kondu mu */
+const tamMi = q => { const g = PR.parcaVer(q.t, 1); for (const m in g) if ((q.v[m] || 0) < g[m]) return false; return true; }, tamla = (h, yr) => { const q = h.sa[yr]; if (tamMi(q)) { delete h.sa[yr]; h.yp[q.t] = (h.yp[q.t] || 0) + 1; } return true; };
 /** Elle iş günde en çok bu kadar saniye sayılır; vuruşu hep tutturan 2,6 kat hızlı çalışır */
 const EL_GUN = 8 * 3600, VUR_K = 2.7;
 export const deger = m => { let t = 0; for (const k in m) t += (ESYA[k]?.d || 0) * m[k]; return t; };
@@ -33,8 +38,8 @@ export const KURAL = {
   // yanında çalışan: anlaşınca başlar; getirdiği, son hesaptan bu yana geçen süreye sığmalı
   'yar+': (h, [id], ar, ek, t) => { if (!Object.hasOwn(GARIP_B, id) || !bosMu(ar)) return false; const Y = h.yr ??= {}; if (!Y[id] && Object.keys(Y).length >= 6) return false; Y[id] ??= [t, 0]; return true; },
   yar: (h, [id], ar, ek, t) => { const q = h.yr?.[id]; if (!q) return false; let sn = 0; for (const k in ar) { if (!YAR_SN[k]) return false; sn += ar[k] * YAR_SN[k] / 2.9; } const bir = Math.min(72 * 3600, q[1] + (t - q[0]) / 1000); q[0] = t; if (sn > bir + 60) { q[1] = bir; return false; } q[1] = Math.max(0, bir - sn); return true; },
-  'ur+': (h, [al, n, deg], ar, ek, t, d) => { const q = maliyet(al, deg, d); return !!q && n > 0 && n < 100 && bosMu(ar) && odendi(ek, kat(q.ver, n)) && sira(h, al, n, t, q.sn * 500); },
-  ur: (h, [al], ar, ek, t) => { const q = h.ur.find(q => q.al === al && t + 1500 >= q.b + q.sn), T = tarif(al); if (!q || !sigar(ar, { [al]: T.n })) return false; q.n--; q.b += q.sn; if (q.n < 1) h.ur.splice(h.ur.indexOf(q), 1); return true; },
+  'ur+': (h, [al, n, deg], ar, ek, t, d) => { const q = maliyet(al, deg, d); if (!q || !(n > 0) || n >= 100 || !bosMu(ar) || !odendi(ek, kat(q.ver, n))) return false; for (const k in tarif(al)?.yerden || {}) if (!yuk(h, k, -tarif(al).yerden[k] * n)) return false; return sira(h, al, n, t, q.sn * 500); },
+  ur: (h, [al], ar, ek, t) => { const q = h.ur.find(q => q.al === al && t + 1500 >= q.b + q.sn), T = tarif(al); if (!q || (PR.TASINAN[al] ? !bosMu(ar) || !yuk(h, al, 1) : !sigar(ar, { [al]: T.n }))) return false; q.n--; q.b += q.sn; if (q.n < 1) h.ur.splice(h.ur.indexOf(q), 1); return true; },
   'el+': (h, [al, deg], ar, ek, t, d) => { const q = maliyet(al, deg, d); if (!q || !bosMu(ar) || !odendi(ek, q.ver)) return false; h.el = { al, t, sn: q.sn }; return true; },
   el: (h, [al, tam], ar, ek, t) => { const e = h.el; if (!e || e.al !== al) return false; if (tam < 0) { h.el = null; return bosMu(ar) && sira(h, al, 1, e.t, e.sn * 500); } if (e.sn > 300 || t - e.t < 900 || !sigar(ar, { [al]: tarif(al).n + 1 })) return false; h.el = null; return true; },
   // yere bırakılan bohça: içine ne konduysa o kadarı geri alınır
@@ -53,14 +58,23 @@ export const KURAL = {
   si: (h, [g, no], ar, ek, t) => { if (!yakinG(g, t)) return false; const q = sakinIlanL(g, true).find(q => q.no === no), s = gunlu(h, 'pz', g); if (!q || s.a.includes(no) || !odendi(ek, q.iste) || !sigar(ar, q.ver)) return false; s.a.push(no); xp(h, 'tuccar', 14); return true; },
   gemi: (h, [no, j], ar, ek, t) => { const G = gemiNe(t), g = G.no === no ? G : null, q = g?.L[j]; if (!q || !g.var && g.gec > 372e4) return false; const s = gunlu(h, 'gem', no); if (s.a.includes(j) || !odendi(ek, q.iste) || !sigar(ar, q.ver)) return false; s.a.push(j); xp(h, 'tuccar', 16); return true; },
   tk: (h, [i], ar, ek, t) => { const p = SAKIN[i], g = Math.floor(t / YARI_GUN); if (!p) return false; let m = h.ml[i]; if (m?.g !== g) m = h.ml[i] = { g, v: { ...p.mal } }; if (!sigar(ar, m.v)) return false; let a = 0, b = 0; const f = 1.02 + .02 * sev(h, 'tuccar'); for (const k in ek) a += ESYA[k].d * (p.dg[k] ?? 1) * f * ek[k]; for (const k in ar) b += ESYA[k].d * Math.max(1, (p.dg[k] ?? 1) * .92) * ar[k]; if (a < b * .99) return false; for (const k in ar) m.v[k] -= ar[k]; for (const k in ek) m.v[k] = (m.v[k] || 0) + ek[k]; xp(h, 'tuccar', 12); return true; },
-  kur: (h, [t_], ar, ek) => { const q = YAPI[t_]; if (!q || !bosMu(ar) || !odendi(ek, q.ver)) return false; h.yp[t_] = (h.yp[t_] || 0) + 1; return true; }, sok: (h, [t_], ar) => { const q = YAPI[t_]; if (!q || !(h.yp[t_] > 0) || !sigar(ar, Object.fromEntries(Object.entries(q.ver).map(([k, n]) => [k, Math.floor(n / 2)])))) return false; h.yp[t_]--; return true; },
+  // ağaç devrildi: en çok dört kütük; yarılan kütük dört odun verir
+  ag: (h, [n], ar, ek, t) => bosMu(ar) && n > 0 && n <= 4 && kova(h, 'agk', t, 8, 12000) && yuk(h, 'kutuk', n), yr: (h, v, ar) => sigar(ar, { odun: 4 }) && yuk(h, 'kutuk', -1),
+  // yapı parça parça kurulur: yer seçmek bedavadır ama ev hakkını doldurur, her parça tek tek konur
+  kur: (h, [t_, yr], ar, ek) => { const L = h.sa ??= {}; if (!YAPI[t_] || !YERAD.test(yr) || L[yr] || !bosMu(ar) || !bosMu(ek) || Object.keys(L).length >= PR.SANTIYE_EN) return false; if (PR.EVLER[t_] && evN(h) >= PR.evHak(PR.KOY_CAG)) return false; L[yr] = { t: t_, v: {} }; return true; },
+  koy: (h, [yr, m], ar, ek) => { const q = h.sa && Object.hasOwn(h.sa, yr) && h.sa[yr], g = q && PR.parcaVer(q.t, 1); if (!q || !bosMu(ar) || (q.v[m] || 0) >= (g[m] || 0) || !(PR.TASINAN[m] ? yuk(h, m, -1) : odendi(ek, { [m]: 1 }))) return false; q.v[m] = (q.v[m] || 0) + 1; return tamla(h, yr); },
+  // başkasının koyduğu parça. Köylü yalnız deneme köyünde var; gerçek oyunda her parçayı koyanın kendi defteri yazar
+  koyb: (h, [yr, v], ar, ek, t) => { const q = h.sa && Object.hasOwn(h.sa, yr) && h.sa[yr], g = q && PR.parcaVer(q.t, 1); if (!q || !bosMu(ar) || !v || typeof v !== 'object') return false; for (const m in v) { if (!(m in g)) return false; q.v[m] = Math.min(g[m], (q.v[m] || 0) + Math.max(0, Math.trunc(v[m]) || 0)); } return tamla(h, yr); },
+  gal: (h, [yr, m], ar) => { const q = h.sa && Object.hasOwn(h.sa, yr) && h.sa[yr]; if (!q || !(q.v[m] > 0) || !(PR.TASINAN[m] ? bosMu(ar) && yuk(h, m, 1) : sigar(ar, { [m]: 1 }))) return false; q.v[m]--; return true; },
+  // yıkmak ya da vazgeçmek: konmuş malzemenin en çok yüzde yetmişi döner
+  sok: (h, [yr, t_], ar) => { const q = h.sa && Object.hasOwn(h.sa, yr) ? h.sa[yr] : null, y = YAPI[t_]; if (!y || q && q.t !== t_ || !q && !(h.yp[t_] > 0)) return false; const v = {}, ek_ = (m, n) => { v[m] = Math.max(v[m] || 0, Math.max(1, Math.floor(n * PR.GERI + 1e-6))); }; if (q) for (const m in q.v) ek_(m, q.v[m]); else { for (const [m, n] of Object.entries(PR.parcaVer(t_))) ek_(m, n); for (const [m, n] of Object.entries(PR.ESKI_VER[t_] || y.ver)) ek_(m, n); } for (const m in ar) if (!(ar[m] <= (v[m] || 0))) return false; if (v.kutuk) yuk(h, 'kutuk', v.kutuk + (q ? (v.kiris || 0) + (v.kapi || 0) : 0)); if (q) delete h.sa[yr]; else h.yp[t_]--; return true; },
 };
 
 const oku = (x, v) => { try { return JSON.parse(JSON.stringify(x)) ?? v; } catch { return v; } }, say = (n, v = 0) => Number.isFinite(+n) ? +n : v;
 /** Yeni defter. Eski kaydı olanın defteri o kayıttan bir kez kurulur, sonra yalnız hareketlerle yürür */
 export function defterKur(env, K) {
   const h = { env, k: '', n: 0, t: 0, is: null, ur: [], el: null, xp: {}, kr: {}, yp: {}, bc: [], sr: [], bt: [], ms: 0, bs: 0, ist: { g: 0, a: [] }, pz: { g: 0, a: [] }, gem: { g: 0, a: [] }, ml: {}, im: {} }; if (!K || typeof K !== 'object') return h; K = oku(K, {}); h.bs = 1;
-  for (const y of Array.isArray(K.yapi) ? K.yapi : []) if (YAPI[y?.t]) h.yp[y.t] = (h.yp[y.t] || 0) + 1; for (const [a, b] of [['sr', 'sir'], ['bt', 'bt']]) if (Array.isArray(K[b])) h[a] = K[b].filter(q => typeof q === 'string').slice(0, 80); for (const z in K.hun || {}) h.xp[z] = Math.min(4000, Math.max(0, say(K.hun[z]))); h.ms = (K.masal?.[0] || 0) >= MASAL.length ? 1 : 0;
+  for (const y of Array.isArray(K.yapi) ? K.yapi : []) if (YAPI[y?.t]) { if (y.p === undefined) h.yp[y.t] = (h.yp[y.t] || 0) + 1; else { const w = PR.sayim(y.t, PR.temizP(y.t, y.p), 1); (h.sa ??= {})[`${y.x}:${y.z}`] = { t: y.t, v: Object.fromEntries(Object.entries(w).map(([m, q]) => [m, q[0]])) }; } } for (const q of Array.isArray(K.yg) ? K.yg.slice(0, 200) : []) if (PR.TASINAN[q?.m]) yuk(h, q.m, 1); if (PR.TASINAN[K.omuz?.m]) yuk(h, K.omuz.m, 1); for (const [a, b] of [['sr', 'sir'], ['bt', 'bt']]) if (Array.isArray(K[b])) h[a] = K[b].filter(q => typeof q === 'string').slice(0, 80); for (const z in K.hun || {}) h.xp[z] = Math.min(4000, Math.max(0, say(K.hun[z]))); h.ms = (K.masal?.[0] || 0) >= MASAL.length ? 1 : 0;
   for (const id in K.yar || {}) if (Object.hasOwn(GARIP_B, id) && K.yar[id]?.tan === 3) (h.yr ??= {})[id] = [say(K.yar[id].z) || Date.now(), 0]; for (const q of Array.isArray(K.uret) ? K.uret.slice(0, 200) : []) if (tarif(q?.al)) sira(h, q.al, 1, say(q.bit) - say(q.sn) * 1000, say(q.sn) * 500);
   for (const y of Array.isArray(K.yapi) ? K.yapi : []) if (y?.san && typeof y.san === 'object') (h.sn ??= {})[`${y.x}:${y.z}`] = Object.fromEntries(Object.entries(y.san).filter(([k, n]) => Object.hasOwn(ESYA, k) && n > 0));
   for (const b of Array.isArray(K.boh) ? K.boh.slice(0, 16) : []) if (Number.isInteger(b?.no) && b.e) (h.bh ??= {})[b.no] = Object.fromEntries(Object.entries(b.e).filter(([k, n]) => Object.hasOwn(ESYA, k) && n > 0));

@@ -1,5 +1,5 @@
 // Yapılar, eşyalar, kayalar. Hepsi ölçülü parçalardan kurulur; her yüz kendi yönünde doku alır.
-import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=bf549b69';
+import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=75cfa4f4';
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), YUK = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E = new THREE.Euler();
 export const M = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(E.set(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 export const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
@@ -39,8 +39,8 @@ export class Kalip {
 // ---------- ilkel biçimler ----------
 export const kutu = (w, h, d) => new THREE.BoxGeometry(w, h, d), sil = (a, b, h, n = 10, uc = false) => new THREE.CylinderGeometry(a, b, h, n, 1, uc), kure = (r, a = 12, b = 8) => new THREE.SphereGeometry(r, a, b);
 export const torna = (pr, n = 18) => new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(Math.max(.0001, r), y)), n);
-const uc = (L) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.flat(2), 3)); return g; };
-const dort = (a, b, c, d) => [a, b, c, a, c, d];
+export const uc = (L) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.flat(2), 3)); return g; };
+export const dort = (a, b, c, d) => [a, b, c, a, c, d];
 /** Biçimi köşe köşe büker. Büküm ayna gibi ters çevirdiyse üçgenlerin yönü düzeltilir: yoksa yüzeyin dışı içi sanılır */
 const hacim = g => { const p = g.attributes.position.array, ix = g.index?.array, n = ix ? ix.length : p.length / 3; let v = 0; for (let i = 0; i < n; i += 3) { const a = (ix ? ix[i] : i) * 3, b = (ix ? ix[i + 1] : i + 1) * 3, c = (ix ? ix[i + 2] : i + 2) * 3; v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } return v; };
 export const bukum = (g, f) => { const p = g.attributes.position, v = new THREE.Vector3(), h0 = hacim(g); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } if (g.index && h0 * hacim(g) < 0) { const x = g.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return g; };
@@ -144,6 +144,12 @@ export const YAPI = {
   /** Çömlekçi çarkı: altta ayakla dönen ağır teker, üstte çamur */
   comlekCark(K) { K.ekle(torna([[0, 0], [.20, 0], [.18, .06], [0, .06]], 16), KAYA('#c9c2b4', 1.4), M(0, 0, 0)); K.ekle(torna([[0, .15], [.33, .15], [.34, .165], [.34, .20], [.33, .215], [0, .215]], 24), AH('#8a6242', .8), M(0, 0, 0)); K.ekle(sil(.022, .028, .72, 9), AH('#6a4a30', .7), M(0, .52, 0)); K.ekle(torna([[0, .86], [.175, .86], [.18, .875], [.175, .89], [0, .89]], 22), AH('#a07a52', .8), M(0, 0, 0)); K.ekle(bukum(torna([[0, .89], [.075, .89], [.112, .945], [.118, .99], [.092, 1.045], [.080, 1.075], [.088, 1.09], [.076, 1.088], [.068, 1.05], [.05, 1.0], [0, .99]], 20), v => { const a = Math.atan2(v.z, v.x), k = 1 + .018 * Math.sin(a * 2 + v.y * 40); v.x *= k; v.z *= k; }), { ...KIL(.9), yum: 1 }, M(0, 0, 0)); },
   /** Sandal: kesitlerden örülmüş gövde */
+  /** Oyma kayık: tek kütükten, dışı balta izli, içi ateşle karartılıp oyulmuş */
+  kayik(K) {
+    const L = 4.5, n = 18, u = t => 1 - Math.pow(Math.abs(t * 2 - 1), 3.6), kes = (t, a, ic) => { const w = u(t), r = (ic ? .27 : .36) * (.18 + .82 * w), z = (t - .5) * L * (ic ? .86 : 1), b = .012 * Math.sin(t * 61 + a * 5) + .008 * Math.sin(a * 13 + t * 23); return [Math.sin(a) * (r + (ic ? 0 : b)), .40 - Math.cos(a) * (r + (ic ? 0 : b)) + .12 * Math.pow(Math.abs(t * 2 - 1), 3), z]; }, U_ = 1.72, D = [], I = [], S = [];
+    for (let i = 0; i < n; i++) { const t = i / n, q = (i + 1) / n; for (let j = 0; j < 12; j++) { const a = -U_ + j / 12 * 2 * U_, b = -U_ + (j + 1) / 12 * 2 * U_; D.push(...dort(kes(t, a), kes(q, a), kes(q, b), kes(t, b))); I.push(...dort(kes(t, b, 1), kes(q, b, 1), kes(q, a, 1), kes(t, a, 1))); } S.push(...dort(kes(t, U_), kes(q, U_), kes(q, U_, 1), kes(t, U_, 1)), ...dort(kes(t, -U_, 1), kes(q, -U_, 1), kes(q, -U_), kes(t, -U_))); }
+    K.ekle(uc(D), { ...AH('#7a5638', 1.1), ao: .92 }); K.ekle(uc(I), { ...AH('#4a3222', 1.0), ao: .62 }); K.ekle(uc(S), AHY('#b08a5e', .9)); for (const t of [.36, .66]) K.ekle(kutu(.60, .05, .20), AHY('#a07c56', .9), M(0, .40, (t - .5) * L));
+  },
   sandal(K, r = '#8e3b2c', kurek = 1) {
     const L = 4.3, n = 14, m = 7, en = t => .66 * Math.pow(Math.sin(Math.PI * Math.min(1, t * .90 + .085)), .62), ky = t => .50 + .30 * Math.pow(Math.abs(t - .5) * 2, 2.4), om = t => .02 + .30 * Math.pow(Math.abs(t - .5) * 2, 3.2), P = (t, a, i) => { const w = en(t) - i, h0 = om(t) + i, h1 = ky(t); const u = Math.sin(a * 1.5708), y = h0 + (h1 - h0) * (1 - Math.cos(Math.abs(a) * 1.5708)); return [u * w, y, (t - .5) * L * (1 - i * .4)]; }, D = [], I = []; for (let i = 0; i < n; i++) for (let j = -m; j < m; j++) { const a = P(i / n, j / m, 0), b = P((i + 1) / n, j / m, 0), c = P((i + 1) / n, (j + 1) / m, 0), d = P(i / n, (j + 1) / m, 0); D.push(...dort(a, b, c, d)); const e = P(i / n, j / m, .05), f = P((i + 1) / n, j / m, .05), g = P((i + 1) / n, (j + 1) / m, .05), h = P(i / n, (j + 1) / m, .05); I.push(...dort(h, g, f, e)); }
     const dg = uc(D); K.ekle(dg, { ...AHY(r, 1.2), ao: .9 }); K.ekle(uc(I), { ...AHY('#b8946c', 1.0), ao: q => .5 + .5 * Math.min(1, (q.y - K.kok.elements[13]) / .5) }); const KU = []; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const a = P(i / n, s, 0), b = P((i + 1) / n, s, 0), c = P((i + 1) / n, s, .09), d = P(i / n, s, .09); for (const v of [a, b, c, d]) v[1] += .03; KU.push(...(s < 0 ? dort(a, b, c, d) : dort(d, c, b, a))); } K.ekle(uc(KU), AHY('#e8dcc4', .8)); for (const t of [.26, .5, .74]) K.ekle(kutu(en(t) * 1.8, .05, .24), AHY('#a07c56', .9), M(0, .34, (t - .5) * L)); K.ekle(kutu(.07, .60, .09), AH('#6a4a30', .6), M(0, .52, -L / 2 + .10, 0, .15)); K.ekle(kutu(.06, .42, .10), AH('#6a4a30', .6), M(0, .52, L / 2 - .08, 0, -.2));
@@ -248,7 +254,7 @@ export const KAYNAK = {
   ...Object.fromEntries([['demir', '#a8482c', '#8c8480'], ['bakir', '#1f9a80', '#98948c'], ['komur', '#16161c', '#8a8a8c'], ['altin', '#e0a828', '#a09890']].map(([ad, d, t]) => [ad, K => { const s = zar(ad.charCodeAt(0) * 7); for (const [x, z, r] of [[0, 0, 1.3], [1.35, .5, .8], [-1.2, .5, .74], [.3, -1.3, .66], [-.9, -1.0, .5]]) { const e = Math.floor(s() * 9), a = s() * 6, g = kaya(e, r), P = g.attributes.position, c_ = Math.cos(a), s_ = Math.sin(a); K.ekle(g, { ...KAYA(t, 2.2), ao: q => .45 + .55 * Math.min(1, q.y / .8) }, M(x, r * .34, z, a)); for (let i = 0; i < 11; i++) { const f = s() * 6.283, y = .1 + s() * .85, w = Math.sqrt(1 - y * y), nx = Math.cos(f) * w, nz = Math.sin(f) * w; let en = -1, j = 0; for (let k = 0; k < P.count; k++) { const X = P.getX(k), Y = P.getY(k), Z = P.getZ(k), u = (X * nx + Y * y + Z * nz) / Math.hypot(X, Y, Z); if (u > en) { en = u; j = k; } } const X = P.getX(j) * .97, Y = P.getY(j) * .97, Z = P.getZ(j) * .97; K.ekle(kaya(i, r * (.09 + .10 * s()), 1), { k: ad === 'komur' ? KAT.kece : KAT.demir, r: d, o: .5 }, M(x + c_ * X + s_ * Z, r * .34 + Y, z + c_ * Z - s_ * X, s() * 6, s() * 3)); } } for (let i = 0; i < 9; i++) K.ekle(kaya(i, .08 + s() * .10, 1), i % 2 ? { k: KAT.demir, r: d, o: .5 } : KAYA(t, 1), M((s() - .5) * 4.4, .03, (s() - .5) * 3.8, s() * 6)); }])),
 };
 // ---------- gölgelendirici ----------
-const YV = N4 + `
+export const YV = N4 + `
 attribute vec4 renk; varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; // vW: yapının kendi yerindeki nokta, oyuncu yürüyünce değişmez
 #ifdef ORNEK
 attribute vec4 iA,iB;
@@ -264,7 +270,7 @@ void main(){ vec3 l=position, n=normal.xyz; vY=l.y;
   float e=smoothstep(.3,.7,kesif(uKon.xz+l.xz)); vec3 w=uKon+l; w.y=mix(uKon.y-9.,w.y,e); vC=renk.rgb; vW=l.xz;
 #endif
   vN=n; vU=uv; vK=renk.a*255.; vA=max(0.,normal.w); vG=gunesG(w.xz); vP=bend(w); ${SON} }`;
-const YF = `
+export const YF = `
 varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; uniform float uIsi; uniform vec4 uInsa; // uInsa: yükseklik sınırı, önizleme rengi, saydamlık
 // yükselen duvarın üstü sıra sıra örülür: basamaklar duvarın kendi yerindedir, bakış değişince yerinden oynamaz
 float sira(){ vec2 q=floor(vec2(vW.x*.8+vW.y*.6,vW.y*.8-vW.x*.6)*1.7); return (floor(fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453)*3.)-1.)*.13; }
