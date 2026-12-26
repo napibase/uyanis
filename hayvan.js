@@ -1,6 +1,6 @@
 // Hayvanlar: uzaklık alanından yontulmuş kendi modellerimiz, sürü tek çizimde gelir.
 // Nerede oldukları saatten hesaplanır, herkes aynı koyunu aynı yerde görür. Ürkünce kaçar, sevilince peşinden gelirler.
-import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=aa836466';
+import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=91b92705';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 let J = null, BIN = null;

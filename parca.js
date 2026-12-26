@@ -1,8 +1,8 @@
 // Parça düzeni: her yapının hangi parçadan, hangi sırayla, nereye kurulduğu; elde taşınan malzeme; ev hakkı; yıkınca geri dönen.
 // Yalnız kural ve sayı: ekranı, dünyayı bilmez. Oyun ile sunucu aynı dosyayı kullanır.
-import { KURULUM } from './veri.js?v=aa836466';
-import { plan2 } from './plan2.js?v=aa836466';
-import { KOY_K, elHiz } from './cag.js?v=aa836466';
+import { KURULUM } from './veri.js?v=91b92705';
+import { plan2 } from './plan2.js?v=91b92705';
+import { KOY_K, elHiz } from './cag.js?v=91b92705';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t;
 const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 

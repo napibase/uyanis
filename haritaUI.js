@@ -1,9 +1,9 @@
 // Pusula haritası, dünya üstündeki etiketler, harita kipinin araçları.
-import { EK } from './temel.js?v=aa836466';
-import { s, e, kac, sayi, uzakY, iye } from './simge.js?v=aa836466';
-import { KOY_EV, KOY_TARLA } from './dunya.js?v=aa836466';
-import { IMB } from './imece.js?v=aa836466';
-import { ESYA } from './veri.js?v=aa836466';
+import { EK } from './temel.js?v=91b92705';
+import { s, e, kac, sayi, uzakY, iye } from './simge.js?v=91b92705';
+import { KOY_EV, KOY_TARLA } from './dunya.js?v=91b92705';
+import { IMB } from './imece.js?v=91b92705';
+import { ESYA } from './veri.js?v=91b92705';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export const KAYR = { odun: '#7a5232', tas: '#c9c6bd', kil: '#d3734a', bugday: '#f0cd55', balik: '#8fd6f2', komur: '#1d1f24', bakir: '#35b79c', demir: '#b0552f', altin: '#ffd64a' };
 const TIP = ['Çayır', 'Çayır', 'Orman', 'Dağ', 'Kurak toprak', 'Yanık toprak', 'Karlık'];
