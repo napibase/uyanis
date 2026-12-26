@@ -1,12 +1,12 @@
 // Küçük av ve yaban keçisi. Sürülerin nerede olduğu saatten hesaplanır: herkes aynı sürüyü aynı yerde bulur.
 // Yerde toynak izi görür, okur, parlayan izi sürersin. Yavaş yürüyen, rüzgârı yüzüne alan yaklaşır; koşan ürkütür. Mızrak elden atılır, sonra yerden alınır.
-import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=7e281116';
-import { Kalip, YV, YF } from './yapi.js?v=7e281116';
-import { ALET } from './insan.js?v=7e281116';
-import { HAYVAN, Suru } from './hayvan.js?v=7e281116';
-import { Yer } from './doga.js?v=7e281116';
-import { ESYA, AV } from './veri.js?v=7e281116';
-import { kuc } from './simge.js?v=7e281116';
+import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=aa836466';
+import { Kalip, YV, YF } from './yapi.js?v=aa836466';
+import { ALET } from './insan.js?v=aa836466';
+import { HAYVAN, Suru } from './hayvan.js?v=aa836466';
+import { Yer } from './doga.js?v=aa836466';
+import { ESYA, AV } from './veri.js?v=aa836466';
+import { kuc } from './simge.js?v=aa836466';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 /** Sürü bir otlakta kaç saniye kalır, izi kaç saniyede silinir, vurulanın yerine kaç saatte yenisi gelir */
@@ -104,7 +104,7 @@ export function avKur(o, A, ses, sahne, golgeS, h_) {
   // ---------- iş tuşu ----------
   G.hedef = bak => {
     const b = o.ben, t = U.uT.value, el = S().kus.el === 'mizrak' && S().env.mizrak > 0; if (b.binek || S().omuz) return; let en = null, eu = 1e9; for (const s of G.yakin) for (const h of s.H) { const u = Math.hypot(h.x - b.x, h.z - b.z); if (h.hal === 'yat') { if (u < 3) bak(u - 1.2, 1.9, () => { const y = !((S().env.tasbicak || 0) > 0); return { tur: 'koy', ad: y ? 'Taş bıçak gerek' : ad(h), soz: 'Yüz', ik: 'deri', yok: y, yer: [h.x, h.z, .6], r: 1, no: 'av' + h.id, yap: () => y ? A.bildir('Yüzmek için taş bıçak gerek.') : yuz(h) }; }); continue; } if (h.hal || h === G.evc) continue; if (h.tur === 'ykeci' && u < 3.5 && !s.kac && (S().env.bugday || 0) > 1 && !(h.bz > t) && !el && (h.guv || !s.H.some(w => w.guv))) { const q = agil(); bak(u - 2.6, 1, () => ({ tur: 'el', ad: q ? `Yaban keçisi ${h.guv}/3` : 'Önce ağıl kur', soz: 'Elinden yedir', ik: 'bugday', yok: !q, yer: [h.x, h.z, 1.2], r: 1, no: 'bs' + h.id, yap: () => q ? besle(h) : A.bildir('Keçiyi koyacak bitmiş bir ağılın olmalı.') })); } const f = Math.abs(fark(Math.atan2(h.x - b.x, h.z - b.z), o.C.yaw + Math.PI)); if (u < eu && u < 19 && f < .8 && gorus(h.x, h.z)) { eu = u; en = h; } }
-    if (el && en && !G.uc) { const p = tutma(eu, !!en.s.kac, oz().dik || 0, S().can.din < 20); bak(-1, 3, () => ({ tur: 'at', ad: `${ad(en)}, ${Math.round(eu / .75)} adım`, soz: p > .72 ? 'Fırlat' : p > .4 ? 'Uzak, yine de at' : 'Çok uzak', ik: 'mizrak', yer: [en.x, en.z, 1.1], r: .9, no: 'at' + en.id, yap: () => { b.ac = Math.atan2(en.x - b.x, en.z - b.z); o.elIsi({ poz: 'at', al: 'mizrak', sn: 1.25, an: .86, tut: 1, on: -1, f: () => { if (!en.hal) firlat(en, Math.hypot(en.x - b.x, en.z - b.z)); } }); } })); }
+    if (el && en && !G.uc) { const p = tutma(eu, !!en.s.kac, oz().dik || 0, S().can.din < 20); bak(-1, 3, () => ({ tur: 'at', ad: `${ad(en)}, ${Math.round(eu / .75)} adım`, soz: p > .72 ? 'Fırlat' : en.s.kac ? 'Kaçıyor, yine de at' : p > .4 ? 'Uzak, yine de at' : 'Çok uzak', ik: 'mizrak', yer: [en.x, en.z, 1.1], r: .9, no: 'at' + en.id, yap: () => { b.ac = Math.atan2(en.x - b.x, en.z - b.z); o.elIsi({ poz: 'at', al: 'mizrak', sn: 1.25, an: .86, tut: 1, on: -1, f: () => { if (!en.hal) firlat(en, Math.hypot(en.x - b.x, en.z - b.z)); } }); } })); }
     const iz = G.izL?.[0]; if (iz && !(G.sur && G.sur.s === iz[4] && G.sur.bit - 70 > t)) { const u = Math.hypot(iz[0] - b.x, iz[1] - b.z); if (u < 1.7) bak(u + .2, 2, () => ({ tur: 'el', ad: iz[3] < .3 ? 'Taze iz' : 'Eski iz', soz: 'İzi oku', ik: 'iz', yer: [iz[0], iz[1], .2], r: .5, no: 'iz' + iz[4].no, yap: () => izSur(iz) })); }
   };
   /** En yakın otlak: rehber oraya yollar */

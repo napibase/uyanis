@@ -1,10 +1,10 @@
 // Oba: topluluğun oyundaki işleyişi. Köylüyü çağırma, kiler ve odun yığını, nüfusun hesabı, çağın dört şartı, eserde emek, akşam ateş başı,
 // şölen, iki sınav (Büyük fırtına, Yanardağ) ve çağın açılışı. Kurallar cag.js'te; burada yalnız dünya, ekran ve ses vardır.
-import { ESYA, SAKIN } from './veri.js?v=7e281116';
-import * as CG from './cag.js?v=7e281116';
-import * as PR from './parca.js?v=7e281116';
-import { bilgiNe } from './cagyolu.js?v=7e281116';
-import { s, kuc } from './simge.js?v=7e281116';
+import { ESYA, SAKIN } from './veri.js?v=aa836466';
+import * as CG from './cag.js?v=aa836466';
+import * as PR from './parca.js?v=aa836466';
+import { bilgiNe } from './cagyolu.js?v=aa836466';
+import { s, kuc } from './simge.js?v=aa836466';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), GUN = 24 * 6e4, SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On'];
 /** Köylünün obadaki işi: azık getirir, odun yığar, su taşır, ötekiler eserde çalışır */
 export const KOYLU_IS = { 0: 'azik', 4: 'azik', 10: 'azik', 13: 'azik', 1: 'odun', 3: 'su' }, IS_SOZ = { azik: 'azık getirir', odun: 'ateşe odun yığar', su: 'temiz su taşır', el: 'eserde çalışır' };

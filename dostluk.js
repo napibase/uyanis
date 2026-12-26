@@ -1,9 +1,9 @@
 // Dostluğun görünüşü: adların arasındaki dokuma, bilezik ile kuşak, iki renkli ayak izi, yere serilen örtü, tokalaşma ve kucaklaşma.
 // Köylülerle de oyuncularla da aynıdır. En çok altı bağ birden çizilir; ayarlardan kapatılabilir.
-import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=7e281116';
-import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=7e281116';
-import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=7e281116';
-import { kac } from './simge.js?v=7e281116';
+import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=aa836466';
+import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=aa836466';
+import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=aa836466';
+import { kac } from './simge.js?v=aa836466';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, BAG_EN = 6, SIRA = 8, W_ = 1024, H_ = 96, DB = ['Tanış', 'Ahbap', 'Dost', 'Can dostu'];
 export const UZAK_BAG = 8, YORUL = [1, 1, .9, .85];
 

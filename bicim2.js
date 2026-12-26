@@ -1,7 +1,7 @@
 // İlk üç çağın yapı parçalarının biçimi: kerpiç, kuru taş örgü, sıva, dikilitaş ve kabartmaları, el izi, boğa başı, duvar resmi, toprak ve su.
 // Sayılar plan2.js'ten gelir, burada yalnız çizilir. Bütün biçimler kendi çizimimizdir; Göbeklitepe ile Çatalhöyük yalnız esin yeridir.
-import { THREE, KAT } from './temel.js?v=7e281116';
-import { M, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=7e281116';
+import { THREE, KAT } from './temel.js?v=aa836466';
+import { M, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=aa836466';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), P2 = Math.PI * 2, kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t;
 const KERPIC = ['#b58e66', '#a8835d', '#bd9870', '#9e7a56'], TASR = ['#d9d2c5', '#c9c0b1', '#e2dacb', '#bfb5a4', '#d2c8b6'], DUVR = ['#efe6d4', '#e2d6c0', '#d6cab4', '#f4ecdc', '#cfc1a9', '#e8dcc6'], KIREC = '#f1eadc', ASI = '#784a39', IPR = { k: KAT.dokuma, r: '#c9ac74', o: .2 }, KIRECT = { k: KAT.siva, r: '#cfc2a8', o: 1.9 }, KABR = '#ddd1b8';
 
@@ -27,7 +27,7 @@ function sivaCiz(K, [x, y, z, w, h, ry, tur, eg], no) {
 /** Yay boyunca kuru taş duvar parçası: iki sıra taş, iki yüzü örülü. yk: alçak yanda taşlar yere iner */
 function orguCiz(K, [x, y, z, R, a0, a1, h, d, toh], no, yk, alt) {
   const r = zar(toh * 71 + 13), am = (a0 + a1) / 2, L = R * (a1 - a0), ind = yk && alt ? Math.max(0, -Math.min(yk(Math.cos(a0) * (R + d / 2), Math.sin(a0) * (R + d / 2)), yk(Math.cos(a1) * (R + d / 2), Math.sin(a1) * (R + d / 2)), yk(Math.cos(am) * R, Math.sin(am) * R))) : 0, bol = .40 + r() * .2, YS = [0, h * bol, h];
-  for (let j = 0; j < 2; j++) { const bh = YS[j + 1] - YS[j], n = kis(Math.round(L / (bh * (1.3 + r() * .9))), 1, 4); let u = 0; const W = Array.from({ length: n }, () => .6 + r() * .9), T = W.reduce((a, b) => a + b, 0); for (let i = 0; i < n; i++) { const w = W[i] / T, a = a0 + (a1 - a0) * (u + w / 2); u += w; const bw = L * w, ek = j === 0 ? ind : 0, dd = d * (.90 + r() * .16), rr = R + (r() - .5) * .05; K.ekle(blok(bw * 1.02, bh * (1.02 + (j ? r() * .10 : 0)) + ek, dd, toh * 9 + i + j * 5, .22, .045), { k: KAT.taslik, r: DUVR[Math.floor(r() * 6)], o: 1.2 + r() * .6, ao: q => j ? 1 : .60 + .40 * kis((q.y - K.kok.elements[13] - y + ek) / .5, 0, 1) }, M(x + Math.cos(a) * rr, y + YS[j] + bh / 2 - ek / 2, z + Math.sin(a) * rr, -a + Math.PI / 2 + (r() - .5) * .05, (r() - .5) * .04, (r() - .5) * .05)); } }
+  for (let j = 0; j < 2; j++) { const bh = YS[j + 1] - YS[j], n = kis(Math.round(L / (bh * (1.3 + r() * .9))), 1, 4); let u = 0; const W = Array.from({ length: n }, () => .6 + r() * .9), T = W.reduce((a, b) => a + b, 0); for (let i = 0; i < n; i++) { const w = W[i] / T, a = a0 + (a1 - a0) * (u + w / 2); u += w; const bw = L * w, ek = j === 0 ? ind : 0, dd = d * (.90 + r() * .16), rr = R + (r() - .5) * .05; K.ekle(blok(bw * 1.02, bh * (1.02 + (j ? r() * .10 : 0)) + ek, dd, toh * 9 + i + j * 5, .22, .045), { ...(r() < .74 ? { k: KAT.siva, r: ['#d3c8b4', '#c6baa4', '#dbd0bc', '#bdb19b', '#cdc3b3', '#b9b0a2'][Math.floor(r() * 6)], o: .75 } : { k: KAT.taslik, r: DUVR[Math.floor(r() * 6)], o: 1.2 + r() * .6 }) /* duvar taşı da dikilitaşlar gibi kireçtaşıdır */, ao: q => j ? 1 : .60 + .40 * kis((q.y - K.kok.elements[13] - y + ek) / .5, 0, 1) }, M(x + Math.cos(a) * rr, y + YS[j] + bh / 2 - ek / 2, z + Math.sin(a) * rr, -a + Math.PI / 2 + (r() - .5) * .05, (r() - .5) * .04, (r() - .5) * .05)); } }
 }
 
 // ---------- kabartmalar: kendi çizdiğimiz hayvanlar, sayılar -1 ile 1 arası ----------

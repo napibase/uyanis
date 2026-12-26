@@ -1,12 +1,12 @@
 // Şantiye: parça parça kurmanın oyundaki işleyişi. Omuzda kütük, kucakta taş, yerdeki yığın; saydam yapıya parça koyma, geri alma, vazgeçme, yıkma;
 // köylülerin yardımı, iki kişilik kiriş, yarım yapının siperi, evin levhası. Kurallar parca.js'te, biçimler parca3d.js'te.
-import { THREE } from './temel.js?v=7e281116';
-import { Kume } from './yapi.js?v=7e281116';
-import { ESYA } from './veri.js?v=7e281116';
-import * as PR from './parca.js?v=7e281116';
-import { Santiye, Levha, TASI3 } from './parca3d.js?v=7e281116';
-import { DikitM } from './dikit.js?v=7e281116';
-import { e, s, kuc } from './simge.js?v=7e281116';
+import { THREE } from './temel.js?v=aa836466';
+import { Kume } from './yapi.js?v=aa836466';
+import { ESYA } from './veri.js?v=aa836466';
+import * as PR from './parca.js?v=aa836466';
+import { Santiye, Levha, TASI3 } from './parca3d.js?v=aa836466';
+import { DikitM } from './dikit.js?v=aa836466';
+import { e, s, kuc } from './simge.js?v=aa836466';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const KOY_SOZ = { kutuk: 'Kütüğü koy', iritas: 'Taşı yerleştir', kiris: 'Kirişi oturt', kapi: 'Kapıyı tak', tas: 'Taşı diz', dal: 'Dalı çat', saz: 'Sazı ört', ip: 'Bağla', kil: 'Kili sıva', kerpic: 'Kerpici ör', kereste: 'Keresteyi çak', tugla: 'Tuğlayı ör', odun: 'Odunu diz', bugday: 'Yığ' };
 const SES = { kutuk: 'odun', kiris: 'odun', kapi: 'odun', dal: 'odun', odun: 'odun', kereste: 'odun', iritas: 'tas', tas: 'tas', tugla: 'tas' };
@@ -191,7 +191,7 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
     if (!S()) return; if (G.tik) { const L = G.tik; while (L.length && L[0][0] < t) L.shift()[1](); if (!L.length) G.tik = null; } esAdim(dt); for (const u of [...G.usta]) { if (u.hal === 'es') continue; const d = u.q ? Math.hypot(u.q.x - o.ben.x, u.q.z - o.ben.z) : 0; if (d > 150) ustaUzak(u, dt); else ustaAdim(u, dt, t); }
     // sıradaki parça parlar
     const h = o.yakinE?.sant, sec = h && h.q.p !== undefined && !G.uc ? h : G.uc ? { q: G.uc.q, w: { no: G.uc.no } } : null, im = sec ? no(sec.q) + sec.w.no : ''; if (im !== G.secI) { if (G.secQ && G.secQ.p !== undefined) mesh(G.secQ)?.kur(G.secQ.p); G.secI = im; G.secQ = sec?.q || null; if (sec) mesh(sec.q)?.kur(sec.q.p, sec.w.no); }
-    const nb = .5 + .5 * Math.sin(t * 3.4); for (const m of o.yapiM()) if (m.sn) { m.sn.uS.uHay.value.set(.34 + .22 * nb, .45, 1.2 + .3 * nb, 0); m.sn.uH.uHay.value.x = z > 30 ? .20 : .10; }
+    const nb = .5 + .5 * Math.sin(t * 3.4); for (const m of o.yapiM()) if (m.sn) { m.sn.uS.uHay.value.set(.34 + .22 * nb, .45, 1.2 + .3 * nb, 0); const is = G.is_ && G.is_.q === m.q && t - G.is_.t < 2.5 ? 1 : 0, k = m.sn.sol = kar(m.sn.sol || 0, is, .06), h = m.sn.uH.uHay.value; h.x = (z > 30 ? .20 : .10) * (1 - .92 * k); h.y = .42 * (1 - .90 * k); } /* sen yontarken ya da dikerken saydam duvarlar geri çekilir, iş görünür */
     (G.dkt ??= new DikitM(o, sahne, golgeS, G)).adim(dt, t, z);
     // yığın: yer değişince yeniden dizilir
     if (G.kirli || (G.z -= dt) < 0) { G.kirli = false; G.z = .5; for (const m in KM) KM[m][0].bas(); if (z < 110) for (const q of S().yg) if (Math.hypot(q.x - fx, q.z - fz) < 100) { const dy = q.m === 'kutuk' ? .10 : q.m === 'kiris' ? .11 : q.m === 'kapi' ? .06 : .12, E_ = .9, ex = (o.yuk(q.x + E_, q.z) - o.yuk(q.x - E_, q.z)) / (2 * E_), ez = (o.yuk(q.x, q.z + E_) - o.yuk(q.x, q.z - E_)) / (2 * E_); kume(q.m, 0, q.x, o.yuk(q.x, q.z) + dy + ust(q), q.z, q.d, ex, ez); } for (const m in KM) KM[m][0].bit(z < 60); }

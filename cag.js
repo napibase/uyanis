@@ -122,7 +122,5 @@ export function birles(a, b, oyA, oyB, t) {
   const cok = L => L.length > 0 && L.filter(Boolean).length * 2 > L.length; if (!cok(oyA) || !cok(oyB)) return null; const [i, g] = b.cag > a.cag || b.cag === a.cag && b.uye.length > a.uye.length ? [b, a] : [a, b];
   const no = new Set(i.uye.map(q => q.no)); return { ...i, uye: [...i.uye, ...g.uye.filter(q => !no.has(q.no))], az: i.az + g.az, odun: i.odun + g.odun, em: { g: 0, k: {}, s: 0 }, gec: [...i.gec], bir: [g.ad, t] };
 }
-/** Bir oyuncunun payına en çok on dokuz çocuk ve torun düşer */
-export const SOY_EN = 19;
 /** Yakında en çok bu kadar kişi çizilir, ötekiler defterde sayı olarak durur */
 export const CIZ_EN = 24;
