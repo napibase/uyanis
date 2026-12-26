@@ -1,8 +1,8 @@
 // Gövde: beden kurallarının (beden.js) oyundaki işleyişi. Yorulma ve yorgun düşme, soluk, üşüme, yara, mide, su içme ve doldurma, uyku, uyanma, ev sandığı.
-import * as BD from './beden.js?v=bf5f890b';
-import { ESYA } from './veri.js?v=bf5f890b';
-import { DUS, dusEgri } from './insan.js?v=bf5f890b';
-import { kuc } from './simge.js?v=bf5f890b';
+import * as BD from './beden.js?v=7e281116';
+import { ESYA } from './veri.js?v=7e281116';
+import { DUS, dusEgri } from './insan.js?v=7e281116';
+import { kuc, sureY } from './simge.js?v=7e281116';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
 export function govdeKur(o, A, ses) {
@@ -88,6 +88,16 @@ export function govdeKur(o, A, ses) {
     const c = can(), k = G.kap(), ben = o.ben, el = kapEl(), temiz = BD.SU_YER[q.tur][0] === 0, uz = [q.y ?? .06, .62]; ben.ac = Math.atan2(q.x - ben.x, q.z - ben.z); if (c.su < 94 || q.tur === 'deniz') { let ok = 0; o.elIsi({ poz: 'al', sn: .9, an: .5, uz, al: el, f: () => { ok = 1; ses.su(); }, son: () => { if (ok) o.elIsi({ poz: 'ic', sn: 1.25, an: .8, al: el, f: () => { ses.yut?.(); G.ictim(q.tur, el ? BD.OLCEK_SU : BD.AVUC_SU * 1.5); A.tazele(); } }); } }); return; }
     if (k.bos > 0) { o.elIsi({ poz: 'al', sn: 1.1, an: .62, uz, al: el, f: () => { ses.su(); const n = Math.min(k.bos, el === 'tulum' || el === 'testi' ? 2 : 1); o.hareket('su', 0, () => o.kazan(temiz ? 'su' : 'hamsu', n)); if (!temiz) { bed().ham = Math.max(bed().ham || 0, BD.SU_YER[q.tur][0]); uyar('ham', 'Bu su temiz değil. Ateş başında kaynatıp öyle iç.', 600); } } }); return; }
     uyar('dolu', k.n ? 'Suya kandın, kapların da dolu.' : 'Suya kandın. Su taşımak için kap gerek: kabuk tas, ahşap tas ya da tulum.', 8);
+  };
+  /** Su küpü: ham suyu dinlendirir. Döner: { ad, soz, yok, yap } */
+  G.kupNe = y => {
+    const w = y.su ??= { n: 0, t: 0 }, k = G.kap(), ham = S().env.hamsu || 0, bek = w.t + BD.KUP_DIN - Date.now(), ben = o.ben, bak = () => { ben.ac = Math.atan2(y.x - ben.x, y.z - ben.z); }, ad = `Su küpü ${w.n}/${BD.KUP_EN}`;
+    if (ham && w.n < BD.KUP_EN) return { ad, soz: 'Suyu dök', ik: 'hamsu', yap: () => { bak(); o.elIsi({ poz: 'ver', sn: 1.5, an: 1.1, al: kapEl(), f: () => { const n = Math.min(S().env.hamsu || 0, BD.KUP_EN - w.n); if (n < 1) return; let ok = false; o.hareket('-', 0, () => { ok = o.harca({ hamsu: n }); }); if (!ok) return; w.n += n; w.t = Date.now(); if (!S().env.hamsu) bed().ham = 0; ses.su(); A.bildir(`Küpe ${n} ölçek döktün. Bir gün dinlensin, tortusu dibe çöksün.`); o.kaydet(); } }); } };
+    if (!w.n) return { ad, soz: 'Küp boş', ik: 'su', yok: 1, yap: () => A.bildir('Irmaktan ya da gölden su getir, küpe dök. Bir gün dinlenince içilir.') };
+    if (bek > 0) return { ad, soz: 'Su dinleniyor', ik: 'su', yok: 1, yap: () => A.bildir(`Su duruluyor. ${sureY(bek)} sonra içilir.`) };
+    if (can().su < 94) return { ad, soz: 'İç', ik: 'su', yap: () => { bak(); w.n--; G.suBasi({ tur: 'dinlen', x: y.x, z: y.z, y: .78 }); } };
+    if (k.bos > 0) return { ad, soz: 'Doldur', ik: 'su', yap: () => { bak(); o.elIsi({ poz: 'al', sn: 1.1, an: .62, uz: [.78, .5], al: kapEl(), f: () => { const n = Math.min(2, k.bos, w.n); if (n < 1) return; w.n -= n; ses.su(); o.hareket('su', 0, () => o.kazan('su', n)); o.kaydet(); } }); } };
+    return { ad, soz: 'Kabın dolu', ik: 'su', yok: 1, yap: () => A.bildir(k.n ? 'Suya kandın, kapların da dolu.' : 'Su taşımak için kap gerek.') };
   };
   /** Yağmurda kabını göğe tutar */
   G.yagmurBasi = () => { const k = G.kap(); if (!(k.bos > 0)) return A.bildir('Kapların dolu.'); o.elIsi({ poz: 'ver', sn: 3.4, an: 3.2, al: kapEl(), f: () => { ses.su(); o.hareket('su', 0, () => o.kazan('su', 1)); } }); };

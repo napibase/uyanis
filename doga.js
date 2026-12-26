@@ -1,5 +1,5 @@
 // Arazi, deniz, gök, bulut, sis, ağaç, ot ve yer izleri. Hepsi küçük gezegenin eğriliğine uyar.
-import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=bf5f890b';
+import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=7e281116';
 
 // ---------- arazi ----------
 // Sisin altında karanın boyu gizlenir, kıyı çizgisi uzaklık alanından gelir: seyrek ağda basamak yapmaz
@@ -128,9 +128,9 @@ void main(){
   vec2 q1=texture(uYuzey,vec3(vW*.057+vec2(uT*.021,uT*.012),20.)).xy*2.-1., q2=texture(uYuzey,vec3(vW.yx*.151-vec2(uT*.03,-uT*.021),20.)).xy*2.-1.; vec2 q3=texture(uYuzey,vec3(vW*.0083+uT*.0035,20.)).xy*2.-1.;
   vec2 dl=(q1*.55+q2*.42)*ya*(.30+.5*uHava.y+.25*g.g)+q3*(.10+.10*uzk); dl*=mix(.45,1.,smoothstep(0.,2.5,der)); vec3 n=normalize(up+vec3(dl.x,0.,dl.y));
   float nv=max(dot(n,v),.001), F=.02+.98*pow(max(1.-nv,0.),5.); F=min(F,mix(.9,.55,uzk));
-  float a=1.-exp(-der*mix(.62,.42,uzk)), dr=1.-exp(-der*.16); vec3 sig=vec3(.040,.235,.225), dp=vec3(.0045,.038,.075); vec3 su=mix(sig,dp,dr); su=mix(su,dp*mix(.55,1.25,g.r),smoothstep(24.,170.,D+(g.g-.5)*90.)*.9); su=mix(su,vec3(.05,.30,.27),smoothstep(34.,2.,D+(g.r-.5)*40.)*uzk*.55*step(0.,D));
+  float a=1.-exp(-der*mix(.62,.42,uzk)), dr=1.-exp(-der*.16); vec3 sig=vec3(.040,.235,.225), dp=vec3(.0045,.038,.075); vec3 su=mix(sig,dp,dr); su=mix(su,dp*mix(.55,1.25,g.r),smoothstep(24.,170.,D+(g.g-.5)*90.)*.9); su=mix(su,vec3(.05,.30,.27),smoothstep(34.,2.,D+(g.r-.5)*40.)*uzk*.55*step(0.,D)); su=mix(su,vec3(.105,.092,.074)*(.75+.5*g.g),uKul*.86);
   float gs=ic?gunesG(vW):1.; if(uZ>240.){ vec2 q=vW-uL.xz/max(uL.y,.25)*260.; float bh=texture(uRenk,vec3(q*.00042+uT*.0006,21.)).r*.6+texture(uRenk,vec3(q*.0013+uT*.0010,21.)).g*.4; gs*=1.-.55*smoothstep(.60-uHava.x*.2,.72-uHava.x*.2,bh)*smoothstep(240.,600.,uZ); }
-  float s=gs*(mp<.6?golge(vP,1.):1.); vec3 is=uGunR*max(dot(up,uL),0.)*(.35+.65*s)+uGokR*.85; vec3 c=su*is;
+  float s=gs*(mp<.6?golge(vP,1.):1.); vec3 is=uGunR*max(dot(up,uL),0.)*(.35+.65*s)+uGokR*.85; vec3 c=su*is; F*=1.-.45*uKul;
   vec3 r=reflect(-v,n); r=normalize(r+up*max(0.,-dot(r,up))*1.2); vec3 y=gokY(r,up); vec3 hv=normalize(uL+v); float nh=max(dot(n,hv),0.); float pr=pow(nh,mix(420.,26.,uzk))*mix(9.,.55,uzk)+pow(nh,mix(90.,9.,uzk))*mix(.55,.14,uzk); vec3 par=uGunR*pr*s*mix(1.,.55,uzk);
   // köpük: kıyıya vuran üç dalga ve açıkta tek tük köpük başları
   float kp=0.; if(D<26.){ for(int i=0;i<3;i++){ float f=fract(uT*.075+float(i)*.333); float yer=mix(9.5,-.8,f); float b=exp(-pow((D+(g.g-.5)*3.2-yer)*1.05,2.))*smoothstep(0.,.25,f)*smoothstep(1.,.75,f); kp+=b; } float ds=texture(uRenk,vec3(vW*.19+q1*.05,21.)).b*.6+texture(uRenk,vec3(vW*.071-uT*.006,21.)).g*.4; kp=kp*smoothstep(.28,.62,ds)+smoothstep(1.7,.2,D+(ds-.5)*2.2)*.9; kp*=smoothstep(7.,.6,mp); kp=max(kp,uzk*smoothstep(7.,1.,D)*.75); }
@@ -170,7 +170,7 @@ export class Parcacik extends Orneksel { // kameraya bakan yumuşak parçacık: 
 #ifdef SIS
   b=1.-smoothstep(.20,.60,e); b*=smoothstep(6.,26.,length(uKam-m)); vE=b;
 #else
-  vE=smoothstep(.2,.6,e); if(vB.z>5.){ vB.z-=10.; vE=1.; } // 10 eklenmiş duman sisin ardından da görünür
+  vE=smoothstep(.2,.6,e); if(vB.z>5.){ vB.z-=10.; vE=1.; b=2.; } // 10 eklenmiş duman sisin ardından da görünür, uzak pusta erimez
 #endif
   float cs=cos(iB.x),sn=sin(iB.x); vec2 q=(uv-.5)*iA.w; q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y); vP=m+s*q.x+y*q.y*
 #ifdef SIS
@@ -182,7 +182,7 @@ export class Parcacik extends Orneksel { // kameraya bakan yumuşak parçacık: 
 #ifdef DUMAN
   vYu=iA.y-max(texture2D(uYer,kup(iA.xz)).r,0.)+vP.y-m.y; // yere değen duman yerin üstünde kesik durmaz, incelir
 #endif
-  sisV(vP); gl_Position=b<.01?vec4(0.,0.,9.,1.):projectionMatrix*viewMatrix*vec4(vP,1.); }`, SISF + `varying vec2 vU; varying vec3 vP; varying vec4 vB; varying float vE,vYu; void main(){ float d=length(vU-.5)*2.; if(d>1.) discard;
+  sisV(vP); if(b>1.5) vPs=mix(vPs,vec4(0.,0.,0.,1.),.46); gl_Position=b<.01?vec4(0.,0.,9.,1.):projectionMatrix*viewMatrix*vec4(vP,1.); }`, SISF + `varying vec2 vU; varying vec3 vP; varying vec4 vB; varying float vE,vYu; void main(){ float d=length(vU-.5)*2.; if(d>1.) discard;
 #ifdef SIS
   float g=texture(uRenk,vec3(vU*.42+vB.y*7.3+uT*.006,21.)).g*.6+texture(uRenk,vec3(vU*.9+vB.y*3.1-uT*.004,21.)).r*.4; float a=(1.-smoothstep(.15,1.,d))*smoothstep(.22,.62,g+.34*(1.-d))*vE*.92; vec3 c=uSis*(.80+.34*vU.y+.18*(g-.5)); c+=uGunR*pow(max(dot(normalize(vP-uKam),uL),0.),6.)*.10; c=mix(c,uUfuk,.25*smoothstep(60.,400.,length(vP-uKam)));
 #endif
@@ -221,23 +221,23 @@ export class Yagmur {
   constructor(sahne, en) {
     const g = this.g = DORT(), T = new Float32Array(en * 4); for (let i = 0; i < en; i++) { T[i * 4] = (i * .7548777) % 1; T[i * 4 + 1] = (i * .5698403) % 1; T[i * 4 + 2] = (i * .3819660 + (i % 7) * .13) % 1; T[i * 4 + 3] = .6 + ((i * .6180340) % 1) * .6; }
     g.setAttribute('iA', new THREE.InstancedBufferAttribute(T, 4)); g.instanceCount = 0; this.en = en;
-    this.m = new THREE.Mesh(g, mal(`attribute vec4 iA; varying vec2 vU; varying float vE; varying vec3 vP;
-void main(){ vU=uv; float R=8.5,H=11.,hz=10.+iA.w*3.; vec2 rz=vec2(uHava.z,uHava.w)*1.5, w0=uF+uKam.xz; float yy=fract(iA.z-uT*hz/H-uKam.y/H)*H; vec2 q=(fract(iA.xy+(rz*(H-yy)/hz-w0)/(2.*R))*2.-1.)*R;
-  vec3 m=uKam+vec3(q.x,yy-H*.5,q.y), yon=normalize(vec3(rz.x,-hz,rz.y)), f=normalize(uKam-m), s=normalize(cross(yon,f)); float L=length(uKam-m); vP=m+s*(uv.x-.5)*max(.013,L*.0036)+yon*(uv.y-.5)*.70*iA.w; vE=smoothstep(.7,1.8,L)*(1.-smoothstep(R*.7,R,length(q))); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
-`varying vec2 vU; varying float vE; varying vec3 vP; void main(){ float a=(1.-abs(vU.x-.5)*2.)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.55,vU.y)*vE*uHava.y*.72; if(a<.004) discard; vec3 c=(uGokR*1.15+uGunR*.12)*vec3(.84,.92,1.)+atesI(vP,normalize(uKam-vP))*.45; gl_FragColor=vec4(ton(c),a); }`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide })); this.m.frustumCulled = false; this.m.renderOrder = 7; this.m.visible = false; sahne.add(this.m);
+    this.m = new THREE.Mesh(g, mal(`attribute vec4 iA; uniform mediump float uKul; varying vec2 vU; varying float vE; varying vec3 vP;
+void main(){ vU=uv; float kl=step(.02,uKul), R=8.5,H=11.,hz=mix(10.+iA.w*3.,.55+iA.w*.5,kl); vec2 rz=vec2(uHava.z,uHava.w)*mix(1.5,.42,kl), w0=uF+uKam.xz; float yy=fract(iA.z-uT*hz/H-uKam.y/H)*H; vec2 q=(fract(iA.xy+(rz*(H-yy)/hz-w0)/(2.*R))*2.-1.)*R;
+  vec3 m=uKam+vec3(q.x,yy-H*.5,q.y), yon=normalize(vec3(rz.x,-hz,rz.y)), f=normalize(uKam-m), s=normalize(cross(yon,f)); float L=length(uKam-m); if(kl>.5){ m.xz+=vec2(sin(uT*.9+iA.w*40.),cos(uT*.8+iA.x*37.))*.16; yon=normalize(vec3(sin(iA.w*70.+uT*1.3),cos(iA.y*50.+uT*1.1),.4)); f=normalize(uKam-m); s=normalize(cross(yon,f)); vP=m+(s*(uv.x-.5)+yon*(uv.y-.5)*(.55+.45*iA.w))*max(.062*iA.w,L*.0066); vU.y+=2.*step(.55,fract(iA.x*7.3+iA.w*5.1)); } else vP=m+s*(uv.x-.5)*max(.013,L*.0036)+yon*(uv.y-.5)*.70*iA.w; vE=smoothstep(.7,1.8,L)*(1.-smoothstep(R*.7,R,length(q))); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
+`varying vec2 vU; varying float vE; varying vec3 vP; void main(){ float kl=step(.02,uKul), ac=kl*step(1.5,vU.y), a=kl>.5?(1.-smoothstep(.55,1.,length(vU-vec2(.5,.5+2.*ac))*2.))*vE*uKul*.94:(1.-abs(vU.x-.5)*2.)*smoothstep(0.,.3,vU.y)*smoothstep(1.,.55,vU.y)*vE*uHava.y*.72; if(a<.004) discard; vec3 c=kl>.5?(uGokR*.60+uGunR*.22)*mix(vec3(.26,.25,.24),vec3(1.02,1.,.97),ac)+atesI(vP,normalize(uKam-vP))*.10:(uGokR*1.15+uGunR*.12)*vec3(.84,.92,1.)+atesI(vP,normalize(uKam-vP))*.45; gl_FragColor=vec4(ton(c),a); }`, {}, { transparent: true, depthWrite: false, side: THREE.DoubleSide })); this.m.frustumCulled = false; this.m.renderOrder = 7; this.m.visible = false; sahne.add(this.m);
   }
   koy(n) { this.g.instanceCount = Math.min(n, this.en); this.m.visible = n > 0; }
 }
 
 // ---------- ot: yakında tel tel, uzağa doğru seyrek ve iri; yalnız kadrajdaki öbekler çizilir ----------
-const OT_V = P4 + SISV + RUZGAR + YERG_U + YERG + `attribute float iN; attribute vec2 yan; varying vec3 vP,vC,vN; varying float vG,vA; uniform float uM,uS,uIc,uLim; uniform vec4 uBen,uEv[2]; uniform vec2 uEvK[2];
+const OT_V = P4 + SISV + RUZGAR + YERG_U + YERG + `attribute float iN; attribute vec2 yan; varying vec3 vP,vC,vN; varying float vG,vA; uniform mediump float uKul; uniform float uM,uS,uIc,uLim; uniform vec4 uBen,uEv[2]; uniform vec2 uEvK[2];
 uniform sampler2D uPis; float rs(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){ vec2 id=vec2(mod(iN,uM),floor(iN/uM))-floor(uM*.5)+floor(uF/uS); float r=rs(id), r2=rs(id+7.7), r3=rs(id+3.1); vec2 w=(id+vec2(r,r2))*uS; vec2 q=(w+2048.)/4.; ivec2 k=ivec2(floor(q)); vec2 f=q-vec2(k); float h1,h0=texelFetch(uYer,k,0).r,hx=texelFetch(uYer,k+ivec2(1,0),0).r,hz=texelFetch(uYer,k+ivec2(0,1),0).r; if(f.x+f.y<=1.) h1=h0+(hx-h0)*f.x+(hz-h0)*f.y; else { float h3=texelFetch(uYer,k+ivec2(1,1),0).r; h1=h3+(hz-h3)*(1.-f.x)+(hx-h3)*(1.-f.y); }
   vec2 u=kup(w); vec4 A=texture2D(uQ1,u), B=texture2D(uQ2,u); vec2 nn=texture2D(uY1,u).xy*2.-1.; float ny=sqrt(max(.03,1.-dot(nn,nn))), ds=length(w-uF), lim=uLim;
   float yg=smoothstep(.72,.90,kesif(w))*smoothstep(lim,lim*.72,ds)*smoothstep(1.9,3.1,h1+r2)*smoothstep(.74,.86,ny)*(1.-smoothstep(.25,.55,B.b))*(1.-step(.35,B.a))*(1.-A.b*1.2); float sey=mix(.62,1.,B.r)*(1.-.62*A.r)*(1.-.86*A.g)*(1.-.9*A.a)*(1.-.6*B.g); if(uIc>0.) sey*=mix(1.,.42,smoothstep(uIc*1.2,uLim,ds)); yg*=step(r3,sey); yg*=smoothstep(42.,29.,uZ); if(uIc>0.) yg*=smoothstep(uIc*.60,uIc*.98,ds); for(int i=0;i<2;i++) if(uEvK[i].y>0.){ vec2 e=abs(w-uF-uEv[i].xy); if(e.x<uEv[i].z-.6&&e.y<uEv[i].w-.6) yg*=1.-min(1.,uEvK[i].y); }
   float t=position.w, bs=1.; if(t>1.4){ bs=step(.945,rs(id+11.))*step(.4,B.r); t=t>1.6?1.:position.y; } float boy=(.20+.34*r2*r2)*mix(.75,1.3,B.r)*mix(1.,.7,A.r); vec3 l=position.xyz*vec3(1.35,1.,1.35)*boy*yg*bs*mix(1.,1.7,step(1.4,position.w)); l.xz+=yan*yg*max(1.15,length(vec3(w.x-uF.x,h1,w.y-uF.y)-uKam)*uPx*62.); float an=r*6.283,cs=cos(an),sn=sin(an); l.xz=vec2(cs*l.x+sn*l.z,cs*l.z-sn*l.x);
   float gz=ruzG(), es=esinti(w), rg=sin(uT*2.1+w.x*.52+w.y*.37)*.6+sin(uT*3.7+w.x*1.3-w.y*.8)*.3; l.xz+=uHava.zw*((es*1.15*gz+.10+rg*(.10+.22*es)*gz)*t*t*boy); l.y*=1.-.30*es*gz*t; vec2 it=w-uBen.xy; float u2=length(it); l.xz+=it/max(u2,.05)*smoothstep(.75,.1,u2)*t*.34*uBen.w; l.y*=1.-.55*smoothstep(.62,.12,u2)*uBen.w;
-  vec3 kuru=mix(vec3(.235,.185,.082),vec3(.165,.150,.058),r2), yas=mix(vec3(.050,.076,.020),vec3(.092,.108,.032),r); float br=smoothstep(.24,.66,B.r+(r3-.5)*.4); vec3 c=mix(kuru,yas,br); c=mix(c,vec3(.33,.22,.09),A.g*.7); { vec3 tp=textureLod(uPis,w/4096.+.5,1.).rgb; tp*=tp; c=mix(c,tp*vec3(.98,1.02,.90)+c*.12,mix(.34,.80,smoothstep(4.,22.,ds))); } c*=(.80+.40*fract(yan.x*913.+yan.y*377.))*(1.+.22*(es-.4)*t); vC=c*mix(.42,1.18,t); if(position.w>1.6){ float z=rs(id+5.); vC=z<.3?vec3(.62,.05,.03):z<.6?vec3(.72,.66,.62):z<.8?vec3(.60,.42,.04):vec3(.26,.16,.50); if(position.w>2.4) vC*=.55; }
+  vec3 kuru=mix(vec3(.235,.185,.082),vec3(.165,.150,.058),r2), yas=mix(vec3(.050,.076,.020),vec3(.092,.108,.032),r); float br=smoothstep(.24,.66,B.r+(r3-.5)*.4); vec3 c=mix(kuru,yas,br); c=mix(c,vec3(.33,.22,.09),A.g*.7); { vec3 tp=textureLod(uPis,w/4096.+.5,1.).rgb; tp*=tp; c=mix(c,tp*vec3(.98,1.02,.90)+c*.12,mix(.34,.80,smoothstep(4.,22.,ds))); } c*=(.80+.40*fract(yan.x*913.+yan.y*377.))*(1.+.22*(es-.4)*t); vC=mix(c,vec3(.29,.28,.262),uKul*.72)*mix(.42,1.18,t); if(position.w>1.6){ float z=rs(id+5.); vC=z<.3?vec3(.62,.05,.03):z<.6?vec3(.72,.66,.62):z<.8?vec3(.60,.42,.04):vec3(.26,.16,.50); if(position.w>2.4) vC*=.55; }
   vN=normalize(vec3(nn.x+l.x*.5,ny*1.4,nn.y+l.z*.5)); vec3 gy=yerGolge(bend(vec3(w.x,h1,w.y))); vA=mix(.45,1.,t)*gy.z; vG=gunesG(w)*gy.x; vP=bend(vec3(w.x,h1-.02,w.y)+l); sisV(vP); gl_Position=yg<.02?vec4(0.,0.,9.,1.):projectionMatrix*viewMatrix*vec4(vP,1.); }`;
 const OT_F = SISF + `varying vec3 vP,vC,vN; varying float vG,vA; void main(){ vec3 n=normalize(vN), v=normalize(vP-uKam); float g=vG, d=max(dot(n,uL)*.8+.2,0.), s=max(dot(v,uL),0.); vec3 r=vC*(uGunR*d*g+mix(uYerR,uGokR,.85)*vA+atesI(vP,n))+vC*vec3(1.1,1.2,.5)*uGunR*(s*s*s*.5*g*vA); gl_FragColor=vec4(ton(r*vPs.w+vPs.xyz),1.); }`;
 export class Ot {

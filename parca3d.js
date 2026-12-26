@@ -1,8 +1,9 @@
 // Parçaların biçimi: parca.js'teki sayılardan kütük, taş, saz, kil, ip, kapı çizer. Yarım yapı, saydam yapı ve taşınan malzeme de buradadır.
-import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=bf5f890b';
-import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=bf5f890b';
-import { KURULUM } from './veri.js?v=bf5f890b';
-import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=bf5f890b';
+import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=7e281116';
+import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=7e281116';
+import { KURULUM } from './veri.js?v=7e281116';
+import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=7e281116';
+import { bicim2, sadeKoy } from './bicim2.js?v=7e281116';
 const KB = Object.fromEntries(KURULUM.map(k => [k.id, k])), V = (x, y, z) => new THREE.Vector3(x, y, z), YUK = V(0, 1, 0);
 const KABUK = { k: KAT.mesekabuk, r: '#ffffff', o: .9 }, DAL = { k: KAT.mesekabuk, r: '#cdb597', o: .5 }, KESIK = { k: KAT.kece, r: '#dcb98a', o: .8 }, SAZ = { k: KAT.saz, r: '#ffffff', o: 1.5 }, IP = { k: KAT.dokuma, r: '#c9ac74', o: .2 }, KILR = ['#a98261', '#9c7453', '#b18d6b'];
 
@@ -18,11 +19,24 @@ function dalCiz(K, a, b, r0, r1, no) { const [m, L] = ucla(a, b), f = no * 2.3, 
 function sazCiz(K, ust, alt, en, yon, ka, no) {
   const a = V(...ust), b = V(...alt), y = V(...yon).normalize(), d = b.clone().sub(a), L = d.length(); d.divideScalar(L); y.addScaledVector(d, -y.dot(d)).normalize(); const x = V(0, 0, 0).crossVectors(d, y).normalize(), n = 9, m = 3, r = zar(no * 37 + 11), P = [], G = [];
   const sac = Array.from({ length: n + 1 }, () => r()), kab = Array.from({ length: n + 1 }, (_, i) => { const u = i / n * 2 - 1; return ka * (1 - .62 * u * u) * (.82 + .30 * sac[i]); }), nok = (i, j, alt_) => { const u = i / n - .5, t = j / m, boy = L * t + (j === m ? (sac[i] - .5) * .16 : 0); return a.clone().addScaledVector(x, u * en).addScaledVector(d, boy).addScaledVector(y, alt_ ? -.02 : kab[i] * (.72 + .28 * t)).toArray(); };
-  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) P.push(...dort(nok(i, j), nok(i + 1, j), nok(i + 1, j + 1), nok(i, j + 1))); for (let i = 0; i < n; i++) { P.push(...dort(nok(i, m), nok(i + 1, m), nok(i + 1, m, 1), nok(i, m, 1))); P.push(...dort(nok(i, m, 1), nok(i + 1, m, 1), nok(i + 1, 0, 1), nok(i, 0, 1))); } for (const i of [0, n]) for (let j = 0; j < m; j++) { const Q = dort(nok(i, j), nok(i, j + 1), nok(i, j + 1, 1), nok(i, j, 1)); P.push(...(i ? Q : [Q[0], Q[2], Q[1], Q[3], Q[5], Q[4]])); }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) P.push(...dort(nok(i, j), nok(i + 1, j), nok(i + 1, j + 1), nok(i, j + 1))); for (let i = 0; i < n; i++) { P.push(...dort(nok(i, m), nok(i + 1, m), nok(i + 1, m, 1), nok(i, m, 1))); P.push(...dort(nok(i, m, 1), nok(i + 1, m, 1), nok(i + 1, 0, 1), nok(i, 0, 1))); } for (const i of [0, n]) for (let j = 0; j < m; j++) { const Q = dort(nok(i, j), nok(i, j + 1), nok(i, j + 1, 1), nok(i, j, 1)); P.push(...(i ? [Q[0], Q[2], Q[1], Q[3], Q[5], Q[4]] : Q)); }
   const g = uc(P), k = K.kok, ys = V(0, 0, 0); K.ekle(g, { ...SAZ, r: ['#fff6e2', '#f2e2c2', '#fffaf0', '#e9d6b2'][no % 4], ao: q => { ys.copy(a).applyMatrix4(k); const t = Math.min(1, ys.distanceTo(q) / L); return .62 + .38 * Math.min(1, Math.max(0, (t - .30) / .45)); } });
+}
+/** Su küpünün yan çizgisi (yükseklik 0-1, yarıçap): dar taban, geniş omuz, omzunda bir set, kısa boyun, kalın ağız */
+const KUP_C = [[0, .185], [.04, .215], [.16, .305], [.32, .39], [.48, .436], [.60, .438], [.655, .428], [.668, .444], [.69, .444], [.703, .418], [.78, .368], [.86, .285], [.905, .255], [.94, .258], [.955, .292], [.985, .300], [1, .288]], KUP_H = 1.02;
+const kupR = t => { let i = 1; while (i < KUP_C.length - 1 && KUP_C[i][0] < t) i++; const [a, p] = KUP_C[i - 1], [b, q] = KUP_C[i], u = Math.max(0, Math.min(1, (t - a) / (b - a))); return p + (q - p) * u; };
+/** Küpün bir dilimi: elle sarılan kil şeridi. t0-t1 yükseklik, ph açının başı. sap: omuzda kulp */
+function kupDilim(K, x, y, z, t0, t1, ph, sap, no) {
+  const pr = [t0, ...KUP_C.map(v => v[0]).filter(t => t > t0 + .004 && t < t1 - .004), t1].map(t => new THREE.Vector2(kupR(t), t * KUP_H)), S_ = { k: KAT.siva, r: '#b67c58', o: 1.1, nor: 1, ao: q => { const e = K.kok.elements, h = (q.y - e[13]) / KUP_H, a = Math.atan2(q.x - e[12], q.z - e[14]), l = Math.sin(a * 2 + h * 5.1 + 1.3) * Math.sin(a * 3 - h * 3.7); return (.70 + .30 * Math.min(1, h * 5)) * (l > .35 ? 1 - (l - .35) * .55 : 1); } };
+  K.it(M(x, y, z)); K.ekle(new THREE.LatheGeometry(pr, 6, ph, Math.PI / 2), S_); if (t0 < .01) K.ekle(new THREE.LatheGeometry([new THREE.Vector2(.19, .012), new THREE.Vector2(.0001, .012)], 6, ph, Math.PI / 2), { k: KAT.siva, r: '#8f5f43', o: 1.1, nor: 1, ao: .7 });
+  if (t0 > .5 && t0 < .6) { const P = [], q = (i, t) => { const a = ph + i * Math.PI / 12, R = kupR(t) + .0075; return [Math.sin(a) * R, t * KUP_H, Math.cos(a) * R]; }; for (let i = 0; i < 6; i++) { const a = i % 2 ? .626 : .546, b = i % 2 ? .546 : .626; P.push(...dort(q(i, a), q(i + 1, b), q(i + 1, b + .024), q(i, a + .024))); } K.ekle(uc(P), { k: KAT.siva, r: '#7a3324', o: 1.2 }); } /* omuzda aşı boyası zikzak */
+  if (t1 > .99) { K.ekle(new THREE.LatheGeometry([[.288, 1], [.236, .972], [.225, .91], [.27, .84]].map(([r, t]) => new THREE.Vector2(r, t * KUP_H)), 6, ph, Math.PI / 2), { k: KAT.siva, r: '#8f5f43', o: 1.1, nor: 1, ao: .55 }); K.ekle(new THREE.LatheGeometry([[.29, .845], [.0001, .845]].map(([r, t]) => new THREE.Vector2(r, t * KUP_H)), 6, ph, Math.PI / 2), { k: KAT.kece, r: '#35525e', o: .8, ao: .8 }); }
+  if (sap) { const a = ph + Math.PI / 4; K.it(M(Math.sin(a) * .385, .765 * KUP_H, Math.cos(a) * .385, a)); K.ekle(new THREE.TorusGeometry(.078, .021, 7, 12, Math.PI), { k: KAT.siva, r: '#ab7250', o: .8, yum: 1 }, M(0, 0, 0, Math.PI / 2, 0, -Math.PI / 2 + .55)); K.cek(); }
+  K.cek();
 }
 /** Halkanın bir dilimi: tandırın kil şeridi, ocağın kerpici, tezgâhın ağırlığı */
 function yayCiz(K, x, y, z, r, a0, a1, boy, ka, tur, no) {
+  if (tur === 3) return kupDilim(K, x, y, z, a0, a1, r, ka, no);
   if (tur === 1) { K.ekle(new THREE.TorusGeometry(r, ka, 7, 12), { k: KAT.kece, r: '#a8714c', o: .4, yum: 1 }, M(x, y, z)); return; }
   const n = Math.max(3, Math.round((a1 - a0) / .26)), P = [], q = (u, R, Y) => [x + Math.cos(u) * R, y + Y, z + Math.sin(u) * R], ob = tur === 2 ? 0 : ka * .22, b = tur === 2 ? .008 : .004, e0 = a0 + (tur === 2 ? .012 : 0), e1 = a1 - (tur === 2 ? .012 : 0), Y0 = -boy / 2 + b, Y1 = boy / 2 - b, U = i => e0 + (e1 - e0) * i / n;
   const h = [[r - ka / 2, Y0], [r + ka / 2, Y0], [r + ka / 2 + ob, 0], [r + ka / 2, Y1], [r - ka / 2, Y1], [r - ka / 2 - ob * .4, 0]]; for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) { const [R0, y0] = h[j], [R1, y1] = h[(j + 1) % 6]; P.push(...dort(q(U(i), R0, y0), q(U(i), R1, y1), q(U(i + 1), R1, y1), q(U(i + 1), R0, y0))); } for (const [u, s] of [[e0, 1], [e1, 0]]) for (let j = 1; j < 5; j++) { const T = [q(u, ...h[0]), q(u, ...h[j]), q(u, ...h[j + 1])]; P.push(...(s ? T : [T[0], T[2], T[1]])); }
@@ -30,7 +44,8 @@ function yayCiz(K, x, y, z, r, a0, a1, boy, ka, tur, no) {
 }
 /** Tek parçayı kalıba çizer. yk(x, z): o noktada zemin tabandan ne kadar aşağıda (eksi) */
 export function parcaCiz(K, q, yk) {
-  const v = q.v, no = q.no; if (q.b === 'c') { const dy = yk && v[1] < .1 ? Math.min(0, yk(v[0], v[2])) - .10 : 0, a = V(v[0], v[1] + dy, v[2]), b = V(v[3], v[4], v[5]); return q.m === 'kutuk' ? q.is === 'kiris' ? kirisCiz(K, a, b, v[6]) : kutukCiz(K, a, b, v[6], v[7], no) : dalCiz(K, a, b, v[6], v[7], no); }
+  if (yk?.uy && q.b !== 'y') { const v = q.v; K.it(M(0, q.b === 'c' ? (yk(v[0], v[2]) + yk(v[3], v[5])) / 2 : yk(v[0], v[2]), 0)); parcaCiz(K, q, null); return K.cek(); }
+  if (bicim2(K, q, yk)) return; const v = q.v, no = q.no; if (q.b === 'c') { const dy = yk && v[1] < .1 ? Math.min(0, yk(v[0], v[2])) - .10 : 0, a = V(v[0], v[1] + dy, v[2]), b = V(v[3], v[4], v[5]); if (q.nt) for (let i = 1; i < 8; i++) { const p = a.clone().lerp(b, i / 8.6); K.ekle(sil(.026, .024, .62, 7), DAL, M(p.x, p.y, p.z, 0, Math.PI / 2)); } return q.m === 'kutuk' ? q.is === 'kiris' ? kirisCiz(K, a, b, v[6]) : kutukCiz(K, a, b, v[6], v[7], no) : dalCiz(K, a, b, v[6], v[7], no); }
   if (q.b === 't') { const g = yk && q.a === 0 ? Math.max(0, -yk(v[0], v[2])) : 0, h = v[3] * v[6] * .62, ys = v[6] * (1 + g / (2 * h)); K.it(M(v[0], v[1] - g / 2, v[2], v[5])); K.ekle(bukum(kaya(v[4], v[3], q.m === 'iritas' ? 2 : 1), p => { p.y *= ys; }), { k: KAT.taslik, r: ['#d9d2c5', '#c9c2b5', '#e4ddd0'][no % 3], o: 1.3, ao: p => .62 + .38 * Math.min(1, Math.max(0, (p.y - K.kok.elements[13] + h) / (2 * h))) }); return K.cek(); }
   if (q.b === 's') return sazCiz(K, v.slice(0, 3), v.slice(3, 6), v[6], v.slice(7, 10), v[10], no); if (q.b === 'h') return yayCiz(K, ...v, no);
   if (q.b === 'i') { const [x, y, z, r, yon] = v; if (yon === 2) { for (let i = 0; i < 4; i++) { const X = x + (i - 1.5) * .034, e = .008 * Math.sin(i * 2.3); for (const [cy, h] of [[.128, 0], [-.128, 0]]) K.ekle(kutu(.028, .022, r * 2 - .04), IP, M(X + e, y + cy, z)); for (const s of [-1, 1]) K.ekle(kutu(.028, .25, .022), IP, M(X - e, y, z + s * (r - .02))); } return; } for (let i = 0; i < 4; i++) K.ekle(new THREE.TorusGeometry(r * (1 + .06 * (i % 2)), .011, 5, 12), IP, M(x + (yon ? (i - 1.5) * .018 : 0), y + (yon ? 0 : -.01 * (i % 2)), z + (yon ? 0 : (i - 1.5) * .024), 0, 0, i % 2 ? .5 : -.4)); return; }
@@ -51,12 +66,12 @@ function dilimle(K, dy, sek) {
 }
 const HZ = {};
 /** Yapının kalıbı ve her parçanın köşe aralığı. yk verilirse taban taşları yamaca iner (o zaman saklanmaz) */
-export function parcaKalip(id, yk, ozel) {
-  if (!yk && !ozel && HZ[id]) return HZ[id]; const L = parcalar(id), K = new Kalip(), A = []; if (elPlanli(id)) for (const q of L) { const b = K.p.length / 3; parcaCiz(K, q, yk); A.push([[b, K.p.length / 3]]); }
+export function parcaKalip(id, yk, ozel, sade) {
+  const hz = id + (sade ? '_s' : ''); if (!yk && !ozel && HZ[hz]) return HZ[hz]; sadeKoy(sade ? 1 : 0); const L = parcalar(id), K = new Kalip(), A = []; if (elPlanli(id)) for (const q of L) { const b = K.p.length / 3; parcaCiz(K, q, yk); A.push([[b, K.p.length / 3]]); }
   else { const h = new Kalip(); ozel ? ozel(h) : YAPI[KB[id].m](h); const [, , , r] = h.kure(); let k = null; for (const [d, s] of [[r / 7, 8], [r / 11, 12], [r / 16, 16], [r / 24, 24], [r / 36, 32], [r / 60, 40]]) { k = dilimle(h, d, s); if (k[1].length >= L.length * 1.15) break; } const [o, H] = k, n = L.length; for (let i = 0; i < n; i++) A.push(H.slice(Math.floor(i * H.length / n), Math.floor((i + 1) * H.length / n))); K.p = o.p; K.n = o.n; K.u = o.u; K.r = o.r; }
-  const y = { K, A, L }; if (!yk && !ozel) HZ[id] = y; return y;
+  const y = { K, A, L }; sadeKoy(0); if (!yk && !ozel) HZ[hz] = y; return y;
 }
-for (const k of KURULUM) if (k.m.startsWith('p_')) YAPI[k.m] = K => { K.kat(parcaKalip(k.id).K); };
+for (const k of KURULUM) if (k.m.startsWith('p_')) YAPI[k.m] = K => { K.kat(parcaKalip(k.id, null, null, 1).K); };
 
 // ---------- yarım yapı ----------
 /** Saydam yapı: soluk altın, kenarı parlak. uHay: taban, kenar, parlaklık, yer uygun değilse 1 */
@@ -73,7 +88,7 @@ export class Santiye {
     this.orta = A.map(R => { let x = 0, y = 0, z = 0, n = 0; for (const [a, b] of R) for (let i = a; i < b; i++) { x += K.p[i * 3]; y += K.p[i * 3 + 1]; z += K.p[i * 3 + 2]; n++; } return n ? [x / n, y / n, z / n] : [0, 0, 0]; }); this.yari = A.map((R, i) => { const c = this.orta[i]; let u = 0; for (const [a, b] of R) for (let j = a; j < b; j++) u = Math.max(u, Math.hypot(K.p[j * 3] - c[0], K.p[j * 3 + 2] - c[2])); return u; }); this.boy = K.p.reduce((t, v, i) => i % 3 === 1 ? Math.max(t, v) : t, 0);
   }
   /** Köşe sırası: önce konanlar, sonra sıradakiler, sonra kalan. p null: hepsi saydam. sec: parlayacak parçanın numarası */
-  kur(p, sec = -1) { const X = this.ix.array; let o = 0; const yaz = R => { for (const [a, b] of R) for (let i = a; i < b; i++) X[o++] = i; }; for (const q of this.L) if (p && konmus(p, q.no)) yaz(this.A[q.no]); const n1 = o; if (sec >= 0) yaz(this.A[sec]); const n2 = o; for (const q of this.L) if (q.no !== sec && !(p && konmus(p, q.no))) yaz(this.A[q.no]); const n3 = o; this.ix.needsUpdate = true; this.k.geometry.setDrawRange(0, n1); this.b.geometry.setDrawRange(0, n1); this.s.geometry.setDrawRange(n1, n2 - n1); this.h.geometry.setDrawRange(n2, n3 - n2); this.n = [n1, n2 - n1, n3 - n2]; this.goster(this.v, this.gv); }
+  kur(p, sec = -1) { const X = this.ix.array; let o = 0; const yaz = R => { for (const [a, b] of R) for (let i = a; i < b; i++) X[o++] = i; }; for (const q of this.L) if (p && konmus(p, q.no)) yaz(this.A[q.no]); const n1 = o; if (sec >= 0) yaz(this.A[sec]); const n2 = o; const as = p && KB[this.id].eser && KB[this.id].r > 5 ? siradaki(this.id, p)[0]?.a : undefined; for (const q of this.L) if (q.no !== sec && !(p && konmus(p, q.no)) && (as === undefined || q.a === as)) yaz(this.A[q.no]); const n3 = o; /* büyük eserde yalnız sıradaki aşama saydam görünür: içine girince göz perdelenmez */ this.ix.needsUpdate = true; this.k.geometry.setDrawRange(0, n1); this.b.geometry.setDrawRange(0, n1); this.s.geometry.setDrawRange(n1, n2 - n1); this.h.geometry.setDrawRange(n2, n3 - n2); this.n = [n1, n2 - n1, n3 - n2]; this.goster(this.v, this.gv); }
   goster(v, g = v) { this.v = v; this.gv = g; const n = this.n || [0, 0, 0]; this.k.visible = !!v && n[0] > 0; this.s.visible = !!v && n[1] > 0; this.h.visible = !!v && n[2] > 0; this.b.visible = !!g && n[0] > 0; }
   sil() { for (const o of [this.k, this.h, this.s]) { this.sahne.remove(o); o.geometry.dispose(); o.material.dispose(); } this.golgeS.remove(this.b); this.b.geometry.dispose(); this.b.material.dispose(); this.g.dispose(); }
 }
@@ -88,7 +103,7 @@ export const TASI3 = {
 
 // ---------- mülk levhası ----------
 /** Levhanın yeri: [x, y, z, yön, en, direkli mi]. Direksiz olan kapının yanında duvara çakılıdır */
-const LEVHA_Y = { p_kulube: [1.50, 1.42, 2.24, 0, 1.36, 0], p_cadir: [1.62, .86, 2.06, .28, .92, 1], ev2: [-.22, 1.62, 1.80, 0, .92, 0], cadir: [2.62, .86, 2.18, .3, .92, 1], ev1: [.76, 1.98, 2.33, 0, .98, 0], ev0: [.36, 1.72, 2.64, 0, 1.06, 0] };
+const LEVHA_Y = { p_kerpicev: [1.36, 1.46, 2.27, 0, 1.06, 0], p_avlulu: [1.36, 1.46, .57, 0, 1.06, 0], p_kulube: [1.50, 1.42, 2.24, 0, 1.36, 0], p_cadir: [1.62, .86, 2.06, .28, .92, 1], ev2: [-.22, 1.62, 1.80, 0, .92, 0], cadir: [2.62, .86, 2.18, .3, .92, 1], ev1: [.76, 1.98, 2.33, 0, .98, 0], ev0: [.36, 1.72, 2.64, 0, 1.06, 0] };
 const LF = `varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; uniform sampler2D uLv;
 void main(){ vec4 t=texture2D(uLv,vU); if(t.a<.02) discard; vec3 n=normalize(vN), c=lin(t.rgb); float g=golge(vP,dot(n,uL))*vG; vec3 r=isik(c,n,vP,g,1.); gl_FragColor=vec4(ton(pus(r,vP)),t.a); }`;
 /** Yazı tuvali: derinin üstüne dağlanmış, ahşaba oyulmuş, taşa kazılmış harfler */

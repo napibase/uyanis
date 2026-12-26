@@ -1,9 +1,9 @@
 // Dostluğun görünüşü: adların arasındaki dokuma, bilezik ile kuşak, iki renkli ayak izi, yere serilen örtü, tokalaşma ve kucaklaşma.
 // Köylülerle de oyuncularla da aynıdır. En çok altı bağ birden çizilir; ayarlardan kapatılabilir.
-import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=bf5f890b';
-import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=bf5f890b';
-import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=bf5f890b';
-import { kac } from './simge.js?v=bf5f890b';
+import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=7e281116';
+import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=7e281116';
+import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=7e281116';
+import { kac } from './simge.js?v=7e281116';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, BAG_EN = 6, SIRA = 8, W_ = 1024, H_ = 96, DB = ['Tanış', 'Ahbap', 'Dost', 'Can dostu'];
 export const UZAK_BAG = 8, YORUL = [1, 1, .9, .85];
 
@@ -72,7 +72,7 @@ export function dostlukKur(o, A, sahne, golgeS) {
     { const w = D.ortu; D.ortuT = kis(D.ortuT + (w ? dt * 2.4 : -dt * 3), 0, 1); if (w) D.ortuS = w; if (w && !esya) esyaKur(); if (esya) { const g_ = D.ortuT > .9 && !!D.ortuS; esya.a.visible = esya.b.visible = g_; if (g_) { const a = o.ben, q = D.ortuS.p, X = (a.x + q.x) / 2, Z = (a.z + q.z) / 2; esya.u.uKon.value.set(X, o.yuk(X, Z), Z); esya.u.uDon.value.set(0, Math.atan2(q.x - a.x, q.z - a.z)); } } if (D.ortuT > .02 && D.ortuS) ortu(o.ben, D.ortuS.p, D.ortuS.s, satirNe(o.S.ad, D.ortuS.ad).no); }
     const v = ni > 0; m.visible = v; b.visible = v && z < 12; if (v) { aP.needsUpdate = aN.needsUpdate = aQ.needsUpdate = ix.needsUpdate = true; g.setDrawRange(0, ni); }
     // bağın yeri: iki başın ortası
-    const K = E.children, kon = K.length ? A.engelR().slice() : [], n0 = kon.length, enc = innerWidth < 620 ? 3 : BAG_EN, sc = o.secili?.kisi; for (let i = 0; i < K.length; i++) { const q = D.bag[i], k = K[i]; if (!q) continue; const a = o.ekrana(o.ben.x, o.ben.y + 2.02, o.ben.z), c_ = o.ekrana(q.p.x, (q.p.y || 0) + 2.02, q.p.z), v_ = a[2] && c_[2] && Math.min(a[0], c_[0]) < innerWidth && Math.max(a[0], c_[0]) > 0; q.gor = v_ && kon.length - n0 < enc && q.p !== sc && !A.balon.some(b_ => b_.p === q.p && b_.bit > tt); if (!q.gor) { k.style.visibility = 'hidden'; continue; } const w = k.offsetWidth || 160, h = k.offsetHeight || 34, sol = a[0] <= c_[0]; k.classList.toggle('ters', !sol); let X = kis((a[0] + c_[0]) / 2 - w / 2, 6, innerWidth - w - 6), Y = Math.max(64, Math.min(a[1], c_[1]) - h - 2); for (let n = 0; n < 7; n++) { const e_ = kon.find(e => X < e[0] + e[2] && X + w > e[0] && Y < e[1] + e[3] && Y + h > e[1]); if (!e_) break; Y = e_[1] - h - 3; } kon.push([X, Y, w, h]); k.style.visibility = ''; k.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; }
+    const K = E.children, kon = K.length ? A.engelR().slice() : [], n0 = kon.length, is = o.gs?.is_ && tt - o.gs.is_.t < 3, ort = D.bag.filter(q => q.p.usta || q.p.oba).length > 1, enc = is ? 0 : ort ? 1 : innerWidth < 620 ? 3 : BAG_EN, sc = o.secili?.kisi; /* birlikte çalışır ya da ateş başında otururken adlar üst üste yığılmasın */ for (let i = 0; i < K.length; i++) { const q = D.bag[i], k = K[i]; if (!q) continue; const a = o.ekrana(o.ben.x, o.ben.y + 2.02, o.ben.z), c_ = o.ekrana(q.p.x, (q.p.y || 0) + 2.02, q.p.z), v_ = a[2] && c_[2] && Math.min(a[0], c_[0]) < innerWidth && Math.max(a[0], c_[0]) > 0; q.gor = v_ && kon.length - n0 < enc && q.p !== sc && !A.balon.some(b_ => b_.p === q.p && b_.bit > tt); if (!q.gor) { k.style.visibility = 'hidden'; continue; } const w = k.offsetWidth || 160, h = k.offsetHeight || 34, sol = a[0] <= c_[0]; k.classList.toggle('ters', !sol); let X = kis((a[0] + c_[0]) / 2 - w / 2, 6, innerWidth - w - 6), Y = Math.max(64, Math.min(a[1], c_[1]) - h - 2); for (let n = 0; n < 7; n++) { const e_ = kon.find(e => X < e[0] + e[2] && X + w > e[0] && Y < e[1] + e[3] && Y + h > e[1]); if (!e_) break; Y = e_[1] - h - 3; } kon.push([X, Y, w, h]); k.style.visibility = ''; k.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; }
   };
   /** Alışveriş ya da konuşma penceresi açıkken karşısındaki ahbapsa örtü serilir */
   D.ser = p => { D.ortu = p && bas(p) && Math.hypot(p.x - o.ben.x, p.z - o.ben.z) < 4.6 ? { p, s: bas(p), ad: o.adi(p) } : null; };

@@ -18,7 +18,7 @@ export const U = {
   uE: { value: null }, uYer: { value: null }, uY1: { value: null }, uY2: { value: null }, uQ1: { value: null }, uQ2: { value: null }, uRenk: { value: null }, uYuzey: { value: null }, uYaprak: { value: null }, uYuz: { value: null },
   uGolge: { value: null }, uGolgeO: { value: null }, uYerG: { value: null }, uYerU: { value: null }, uGM2: { value: new THREE.Matrix4() }, uSal: { value: new THREE.Vector4() }, uPis: { value: null }, uGM: { value: new THREE.Matrix4() }, uGB: { value: 1024 }, uGA: { value: 1 }, uGoz: { value: new THREE.Vector4(0, 1, 0, 0) }, uIsg: { value: 0 }, uLk: { value: new THREE.Vector2() }, uBen: { value: new THREE.Vector4(0, 0, 0, 0) }, uDus: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uKes: { value: new THREE.Vector4() }, uEv: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uEvK: { value: [new THREE.Vector2(), new THREE.Vector2()] }, // önü kapatan yapı: yer, yarı en ve boy | kesim yüksekliği, ne kadar açık
   uAt: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uAtG: { value: 0 }, uTit: { value: 0 }, uKat: { value: new THREE.Vector4(0, 0, 0, 0) }, // harita katmanları
-  uGs: { value: v3(.5, .6, .5).normalize() }, uGokT: { value: null }, uBulT: { value: null }, uBulR: { value: v3(1, 1, 1) }, uSisY: { value: new THREE.Vector4(0, .08, 0, 0) }, // güneşin gerçek yeri (gece ufkun altında), göğün dokusu, bulut, alçak sis (gözdeki yoğunluk, 1/boy)
+  uGs: { value: v3(.5, .6, .5).normalize() }, uKul: { value: 0 }, uGokT: { value: null }, uBulT: { value: null }, uBulR: { value: v3(1, 1, 1) }, uSisY: { value: new THREE.Vector4(0, .08, 0, 0) }, // güneşin gerçek yeri (gece ufkun altında), göğün dokusu, bulut, alçak sis (gözdeki yoğunluk, 1/boy)
 };
 
 export const ORTAK = `
@@ -55,7 +55,7 @@ vec3 yerGolge(vec3 p){ if(uGA<.5) return vec3(1.,0.,1.); vec2 f=(uGM2*vec4(p,1.)
 #endif
 `, YERG_U = 'uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolgeO; uniform sampler2D uYerG,uYerU; uniform float uGA,uGB; uniform vec4 uSal;\n';
 export const ISIK = SISN + `
-uniform mediump vec3 uGunR,uGokR,uYerR,uUfuk,uUst,uHale,uSis; uniform float uPoz,uPusK,uPusA,uKure,uUzay,uGB,uGA,uAtG,uTit; uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolge,uGolgeO; uniform sampler2D uYerG,uYerU; uniform vec4 uSal,uAt[4],uGoz,uKat,uEv[2]; uniform vec2 uEvK[2]; uniform sampler2DArray uRenk,uYuzey; uniform sampler2D uYaprak;
+uniform mediump vec3 uGunR,uGokR,uYerR,uUfuk,uUst,uHale,uSis; uniform mediump float uKul; uniform float uPoz,uPusK,uPusA,uKure,uUzay,uGB,uGA,uAtG,uTit; uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolge,uGolgeO; uniform sampler2D uYerG,uYerU; uniform vec4 uSal,uAt[4],uGoz,uKat,uEv[2]; uniform vec2 uEvK[2]; uniform sampler2DArray uRenk,uYuzey; uniform sampler2D uYaprak;
 mediump vec3 lin(mediump vec3 c){ return c*c*(c*.305+.695); }
 mediump vec3 ton(mediump vec3 c){ mediump float z=uPoz; c=min(c*z,vec3(60.)); c=(c*(2.51*c+.10))/(c*(2.43*c+.68)+.14); c=clamp(c,0.,1.); mediump vec3 s=sqrt(c), q=sqrt(s); return s*.948160+q*.098693-c*.046852; } // x^0.4545, üs almadan
 mediump float kenar(vec3 n,vec3 v){ mediump float k=1.-clamp(dot(n,v),0.,1.); k*=k; return k*k; } // yüzeyin kenarı. Eksiye düşen sayının üssü bazı telefonlarda siyah nokta basar
@@ -79,7 +79,9 @@ ${YERG}
 /* Gölge düşüren, gölge haritasına derinliğini yazar. y: yaprak mı */
 vec4 golgeYaz(float y){ float z=gl_FragCoord.z*255.; return vec4(floor(z)/255.,fract(z),y,1.); }
 mediump vec3 atesI(vec3 p,mediump vec3 n){ mediump vec3 o=vec3(0.); if(uAtG<=.001) return o; for(int i=0;i<4;i++){ vec3 d=uAt[i].xyz-p; float l=length(d), a=max(0.,1.-l/uAt[i].w); o+=vec3(1.,.44,.13)*(a*a*(.3+.7*max(dot(n,d/max(l,.01)),0.))); } return o*uAtG*(.9+.1*sin(uT*11.)+.06*sin(uT*23.)); }
-mediump vec3 isik(mediump vec3 c,mediump vec3 n,vec3 p,mediump float g,mediump float ao){ mediump vec3 Lm=uL, yu=yukari(p); mediump float d=max(dot(n,Lm),0.), y=dot(n,yu)*.5+.5; return c*(uGunR*d*g+mix(uYerR,uGokR,y)*ao+atesI(p,n)); }
+/* Yanardağ külü: göğe bakan yüze gri bir örtü serer, saçak ve taç altı temiz kalır */
+mediump vec3 kulR(mediump vec3 c,mediump float y,vec3 p,mediump float ao){ if(uKul<=0.) return c; vec2 q=p.xz+uF; float l=clamp(log2(max(length(p-uKam)*.16,1.)),0.,7.); mediump float d=textureLod(uRenk,vec3(q*.13,21.),l).g*.55+textureLod(uRenk,vec3(q.yx*.57,21.),l+2.).b*.45; return mix(c,vec3(.365,.352,.335)*(.64+.58*d),smoothstep(.34,.86,y+(d-.5)*.5)*clamp(uKul*1.45-(1.-d)*.75,0.,1.)*(.30+.65*ao)); }
+mediump vec3 isik(mediump vec3 c,mediump vec3 n,vec3 p,mediump float g,mediump float ao){ mediump vec3 Lm=uL, yu=yukari(p); c=kulR(c,dot(n,yu),p,ao); mediump float d=max(dot(n,Lm),0.), y=dot(n,yu)*.5+.5; return c*(uGunR*d*g+mix(uYerR,uGokR,y)*ao+atesI(p,n)); }
 mediump vec3 pus(mediump vec3 c,vec3 p){ vec4 s=sisN(p,uHale,uUst,uPusK,uPusA,uKure); return c*s.w+s.xyz; }
 vec3 tasNrm(vec3 n,vec3 T,vec3 B,vec2 t){ return normalize(n+T*t.x+B*t.y); }
 float esik(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); }

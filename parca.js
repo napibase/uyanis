@@ -1,6 +1,8 @@
 // Parça düzeni: her yapının hangi parçadan, hangi sırayla, nereye kurulduğu; elde taşınan malzeme; ev hakkı; yıkınca geri dönen.
 // Yalnız kural ve sayı: ekranı, dünyayı bilmez. Oyun ile sunucu aynı dosyayı kullanır.
-import { KURULUM } from './veri.js?v=bf5f890b';
+import { KURULUM } from './veri.js?v=7e281116';
+import { plan2 } from './plan2.js?v=7e281116';
+import { KOY_K, elHiz } from './cag.js?v=7e281116';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t;
 const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
@@ -15,12 +17,25 @@ export const TASINAN = {
 };
 /** Tezgâhta kütükten işlenen parçalar yapıda kütük diye sayılır */
 export const ISLENMIS = { kiris: 'kutuk', kapi: 'kutuk' };
+/** Malzeme istemeyen, yerinde emekle ilerleyen iş: tuşa basılı tuttukça parça tamamlanır. poz: duruşu, al: işi gören aletler (ilki yoksa elle, yavaş) */
+export const ISLEK = {
+  kaz: { ad: 'Kazı', soz: 'Kaz', poz: 'kaz', al: ['kurek', 'taskazma', 'kazma'], ik: 'taskazma', ses: 'toprak' }, capa: { ad: 'Çapa', soz: 'Çapala', poz: 'kaz', al: ['kurek', 'taskazma', 'kazma'], ik: 'taskazma', ses: 'toprak' }, duz: { ad: 'Zemin', soz: 'Düzle', poz: 'yogur', al: [], ik: 'kil', ses: 'toprak' },
+  dikit: { ad: 'Dikilitaş', soz: 'Yont', poz: 'cekic', al: ['cekic', 'tasbicak'], ik: 'cekic', ses: 'tas' }, boya: { ad: 'Duvar resmi', soz: 'Boya', poz: 'ver', al: [], ik: 'kokboya', ses: null }, boga: { ad: 'Boğa başı', soz: 'Biçimle', poz: 'yogur', al: [], ik: 'kil', ses: null },
+};
+/** Dikilitaşın son payı: yontulan taş ayağa kalkar. O sırada beş el ister, yoksa üç katı sürer */
+export const DIKME = .12;
 /** Bir parçayı yerine oturtmanın saniyesi */
 export const KOY_SN = { kutuk: 2.4, iritas: 2.0, kiris: 4.2, kapi: 3.4 }, KOY_AZ = .85;
 /** Bir parçanın bütün emeği: kesmek, taşımak, yerleştirmek (saniye; taş alet, usta olmayan kişi) */
 const EMEK = { kutuk: 100, saz: 38, kerpic: 27, tas: 34, iritas: 34, dal: 6, ip: 32, kil: 20, odun: 26, kereste: 60, tugla: 40, bugday: 9, kiris: 220, kapi: 200 };
 export const emekSn = ver => { let t = 0; for (const k in ver) t += (EMEK[k] || 20) * ver[k]; return t; };
 export const parcaEmek = m => EMEK[m] || 20;
+/** Ortak işin katsayısı: deneme köyünde onda bir, herkesin girdiği dünyada bir */
+let KAT_ = KOY_K; export const katKoy = k => { KAT_ = k; for (const id in PL) delete PL[id]; };
+/** Parçayı tamamlamak için kaç birim malzeme ya da kaç saniye emek gerekir */
+export const gerekP = w => w.m === 'emek' ? w.sn * KAT_ : Math.max(1, Math.round((w.kt || 1) * KAT_));
+/** Parçanın bir kişiye kaç saniyelik iş çıkardığı */
+export const parcaSn = w => w.m === 'emek' ? w.sn * KAT_ : gerekP(w) * parcaEmek(w.is || w.m);
 
 // ---------- biçimler ----------
 // Her parça: { m: malzeme, a: aşama, k: kat (küçük olan önce), b: biçim, v: sayılar }. Yer ve ölçü metre, yapının ortası sıfır, önü +z.
@@ -30,6 +45,7 @@ const c = (m, a, k, x0, y0, z0, x1, y1, z1, r0 = .12, r1 = r0) => ({ m, a, k, b:
 const s = (a, k, ust, alt, en, yon, ka = .15) => ({ m: 'saz', a, k, b: 's', v: [...ust, ...alt, en, ...yon, ka] }), i = (a, k, x, y, z, r = .06, yon = 0) => ({ m: 'ip', a, k, b: 'i', v: [x, y, z, r, yon] }), h = (m, a, k, x, y, z, r, a0, a1, boy, ka, tur = 0) => ({ m, a, k, b: 'h', v: [x, y, z, r, a0, a1, boy, ka, tur] });
 
 const PLAN = {
+  ...plan2({ c, t, s, i, h, zar }),
   /** Ateş yeri: sekiz taş çember, üstünde on dal */
   ocak() { const L = []; for (let n = 0; n < 8; n++) { const u = n / 8 * 6.283; L.push(t('tas', 0, 0, Math.cos(u) * .62, .07, Math.sin(u) * .62, .19 + (n * 5 % 3) * .016, n, u, .82)); } for (let n = 0; n < 10; n++) { const u = n / 10 * 6.283 + .2, r = n % 2 ? .40 : .30, y = n % 2 ? .50 : .58; L.push(c('dal', 1, n % 2, Math.cos(u) * r, .05, Math.sin(u) * r, -Math.cos(u) * .05, y, -Math.sin(u) * .05, .034, .024)); } return L; },
   /** Yontma yeri: örs taşı ile iki oturma taşı */
@@ -65,6 +81,8 @@ const PLAN = {
   /** Dokuma tezgâhı: iki dikme, üstte merdane, sarkan çözgü ipleri, dipte kil ağırlıklar */
   dokuma() { const L = []; for (const x of [-.82, .82]) { L.push(c('dal', 0, 0, x, 0, .10, x, 2.02, -.12, .050, .040)); L.push(c('dal', 0, 0, x, 0, -.62, x, 1.50, -.08, .036, .030)); } L.push(c('dal', 1, 1, -1.02, 1.94, -.10, 1.02, 1.94, -.10, .048, .044), c('dal', 1, 1, -.92, .92, .02, .92, .92, .02, .024, .022), c('dal', 1, 1, -.88, .30, .08, .88, .30, .08, .024, .022), c('dal', 1, 1, -.90, 1.18, .10, .90, 1.18, .10, .020, .018)); for (let n = 0; n < 4; n++) L.push({ m: 'ip', a: 2, k: 2, b: 'z', v: [-.60 + n * .40, 1.92, -.06, .22, .10, .38] }); for (let n = 0; n < 6; n++) L.push(h('kil', 2, 3, -.66 + n * .264, .19, .12, .062, 0, 6.283, .075, .036, 1)); return L; },
   /** Çömlek ocağı: taş taban, kerpiç gövde, saz ile örtülen ağız */
+  /** Su küpü: altı taşın üstünde, kil halkalardan örülmüş karınlı küp */
+  kup() { const L = []; for (let n = 0; n < 6; n++) { const u = n / 6 * 6.283; L.push(t('tas', 0, 0, Math.cos(u) * .36, .06, Math.sin(u) * .36, .17, n + 1, u, .62)); } /* halkanın dilimi, tür 3: r açının başı, a0-a1 yüksekliğin başı ve sonu, ka kulp */ const T = [0, .17, .34, .52, .70, .86, 1]; for (let r = 0; r < 6; r++) for (let n = 0; n < 4; n++) L.push(h('kil', 2, 1 + r, 0, .13, 0, n * Math.PI / 2 + (r % 2) * .785, T[r], T[r + 1], .17, r === 4 && n % 2 ? 1 : 0, 3)); return L; },
   comlek() { const L = []; for (let n = 0; n < 12; n++) { const u = n / 12 * 6.283; L.push(t('tas', 0, 0, Math.cos(u) * .92, .08, Math.sin(u) * .92, .22, n + 2, u, .66)); } for (let r = 0; r < 4; r++) for (let n = 0; n < 6; n++) { const u = n / 6 * 6.283 + (r % 2) * .5 + .3, R = [.86, .84, .76, .62]; L.push(h('kerpic', 2, 1 + r, 0, .14 + r * .235, 0, R[r], u, u + 1.05, .245, .16, 2)); } for (let n = 0; n < 4; n++) { const u = n / 4 * 6.283 + .4; L.push(s(3, 6, [Math.cos(u) * .02, 1.42, Math.sin(u) * .02], [Math.cos(u) * .66, 1.06, Math.sin(u) * .66], .70, [Math.cos(u) * .4, .9, Math.sin(u) * .4], .10)); } return L; },
   /** Çit: üç kazık, üç sırık */
   cit() { const L = []; for (const x of [-1.9, 0, 1.9]) L.push(c('dal', 0, 0, x, 0, 0, x + .02, 1.18, 0, .062, .050)); for (const [y, z] of [[.40, .05], [.74, -.05], [1.04, .05]]) L.push(c('dal', 1, 1, -2.1, y, z, 2.1, y + .03, z, .040, .034)); return L; },
@@ -80,7 +98,13 @@ export function parcalar(id) {
 }
 export const elPlanli = id => !!PLAN[id];
 /** Parça listesinden malzeme toplamı. islenmis: kiriş ile kapı ayrı sayılır */
-export const parcaVer = (id, islenmis) => { const v = {}; for (const q of parcalar(id)) { const m = islenmis ? q.is || q.m : q.m; v[m] = (v[m] || 0) + 1; } return v; };
+export const parcaVer = (id, islenmis) => { const v = {}; for (const q of parcalar(id)) { if (q.m === 'emek') continue; const m = islenmis ? q.is || q.m : q.m; v[m] = (v[m] || 0) + gerekP(q); } return v; };
+/** Yapının emekle ilerleyen işi, saniye: { dikit: 2592, … } */
+export const parcaIs = id => { const v = {}; for (const q of parcalar(id)) if (q.m === 'emek') v[q.is] = (v[q.is] || 0) + gerekP(q); return v; };
+/** Yapının bir kişiye bütün işi, saniye */
+export const toplamSn = id => { let t = 0; for (const q of parcalar(id)) t += parcaSn(q); return t; };
+/** Kalan iş, saniye. em: yarım parçaların kaydı { no: birim } */
+export const kalanSn = (id, p, em) => { let t = 0; for (const q of parcalar(id)) if (p !== undefined && p !== null && !konmus(p, q.no)) t += parcaSn(q) * (1 - Math.min(1, (em?.[q.no] || 0) / gerekP(q))); return t; };
 
 // ---------- şantiyenin kaydı: q.p konan parçaların işareti (onaltılık, her basamak dört parça) ----------
 export const bosP = id => '0'.repeat(Math.ceil(parcalar(id).length / 4));
@@ -90,14 +114,16 @@ export function koyP(p, n, v = 1) { const i = n >> 2, b = parseInt(p[i] || '0', 
 export function temizP(id, p) { const L = parcalar(id); if (typeof p !== 'string' || !/^[0-9a-f]+$/.test(p) || !L.length) return null; p = p.slice(0, Math.ceil(L.length / 4)).padEnd(Math.ceil(L.length / 4), '0'); return L.every(q => konmus(p, q.no)) ? '' : p; }
 /** Sıradaki aşama ve kat: bir kat bitmeden üstüne konmaz. Aynı katın malzemeleri karışık konabilir */
 export function siradaki(id, p) {
-  const L = parcalar(id), bos = L.filter(q => !konmus(p, q.no)); if (!bos.length) return []; const a = bos[0].a, ac = bos.filter(q => q.a === a), en = {}; for (const q of ac) en[q.is || q.m] = Math.min(en[q.is || q.m] ?? 1e9, q.k); const k0 = Math.min(...ac.map(q => q.k));
+  const L = parcalar(id), bos = L.filter(q => !konmus(p, q.no)); if (!bos.length) return []; const a = bos[0].a, ac = bos.filter(q => q.a === a), en = {}; if (ac.some(q => q.gr)) return ac.filter(q => !ust(L, p, q)); for (const q of ac) en[q.is || q.m] = Math.min(en[q.is || q.m] ?? 1e9, q.k); const k0 = Math.min(...ac.map(q => q.k));
   return ac.filter(q => q.k === en[q.is || q.m] && (q.k === k0 || !ust(L, p, q)));
 }
 /** Bu parçanın altında daha konmamış, onu taşıyan bir şey var mı: duvarın üst sırası alt sırayı bekler, saz iskeleti bekler */
-const ust = (L, p, q) => L.some(w => w.a === q.a && w.k < q.k && !konmus(p, w.no));
+const ust = (L, p, q) => L.some(w => w.a === q.a && w.gr === q.gr && w.k < q.k && !konmus(p, w.no));
 /** Malzeme sayımı: { kutuk: [konan, hepsi], … } */
-export function sayim(id, p, islenmis) { const r = {}; for (const q of parcalar(id)) { const m = islenmis ? q.is || q.m : q.m, w = r[m] ??= [0, 0]; w[1]++; if (!p || konmus(p, q.no)) w[0]++; } return r; }
-export const oranP = (id, p) => { const L = parcalar(id); let n = 0; for (const q of L) if (konmus(p, q.no)) n++; return n / Math.max(1, L.length); };
+export function sayim(id, p, islenmis) { const r = {}; for (const q of parcalar(id)) { if (q.m === 'emek') continue; const m = islenmis ? q.is || q.m : q.m, w = r[m] ??= [0, 0]; w[1]++; if (!p || konmus(p, q.no)) w[0]++; } return r; }
+export const oranP = (id, p, em) => { const L = parcalar(id); if (L.some(q => q.m === 'emek')) { const t = toplamSn(id); return t ? 1 - kalanSn(id, p, em) / t : 1; } let n = 0; for (const q of L) if (konmus(p, q.no)) n++; return n / Math.max(1, L.length); };
+/** Aşamadaki işin aynı anda istediği el sayısı ve o kadar el yoksa hızı */
+export const elNe = (w, em, var_) => { const son = w.is === 'dikit' ? (em || 0) / gerekP(w) >= 1 - DIKME : w.is === 'kiris'; const g = son ? w.el || 1 : 1; return { gerek: g, hiz: elHiz(var_, g), dikiliyor: son && w.is === 'dikit' }; };
 /** Aşama bitti mi. Yarım yapı da işe yarar: duvarı biten rüzgârı keser, çatısı biten yağmuru tutar */
 export const asamaTam = (id, p, a) => { const L = parcalar(id).filter(q => q.a === a); return !p || L.length > 0 && L.every(q => konmus(p, q.no)); };
 export const siperNe = (id, p) => { const d = asamaTam(id, p, 2) || !!p && !parcalar(id).some(q => q.a === 2) && asamaTam(id, p, 1), t = asamaTam(id, p, 3) || !!p && !parcalar(id).some(q => q.a === 3) && d; return { duvar: d, dam: t }; };
@@ -113,9 +139,7 @@ export function geriDoner(id, p, dy = GERI) { const w = sayim(id, p), r = {}; fo
 /** Çağ sırasıyla kişi başı ev */
 export const EV_HAK = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6];
 /** Uyunan yapılar ve kurulabildikleri en erken çağ. yatak: kaç kişi yatar */
-export const EVLER = { cadir: { cag: 0, yatak: 1 }, kulube: { cag: 1, yatak: 4 }, ev: { cag: 3, yatak: 5 }, konak: { cag: 4, yatak: 5 } };
-/** Deneme köyü bugün Dikilitaş çağında sayılır; çağ düzeni kurulunca bu sayının yerini topluluğun çağı alır */
-export const KOY_CAG = 1;
+export const EVLER = { cadir: { cag: 0, yatak: 1 }, kerpicev: { cag: 1, yatak: 4 }, kulube: { cag: 1, yatak: 4 }, avlulu: { cag: 2, yatak: 4 }, ev: { cag: 3, yatak: 5 }, konak: { cag: 4, yatak: 5 } };
 /** Aynı anda en çok bu kadar yarım yapın olabilir */
 export const SANTIYE_EN = 6;
 export const evHak = cag => EV_HAK[kis(cag | 0, 0, EV_HAK.length - 1)];

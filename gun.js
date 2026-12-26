@@ -1,5 +1,5 @@
 // Günlük hayat: iskeleye yanaşan gezgin gemi ve Nene'nin ateş başında anlattıkları
-import { ESYA, SAKIN, ISTEK, hash } from './veri.js?v=bf5f890b';
+import { ESYA, SAKIN, ISTEK, hash } from './veri.js?v=7e281116';
 const zar = t => { let s = (t * 7919 + 13) % 2147483647 || 1; for (let i = 0; i < 4; i++) s = s * 16807 % 2147483647; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 
 // ---- gezgin gemi: on oyun gününde bir gelir (gerçekte dört saat), iki buçuk gün kalır. Saatler herkeste aynıdır

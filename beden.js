@@ -78,7 +78,9 @@ export const vurGuc = b => 1 + .15 * b.oz.guc, elHiz = b => 1 + .20 * b.oz.el, g
 
 // ---------- su ----------
 /** Suyun yeri ve hasta etme ihtimali */
-export const SU_YER = { kaynamis: [0, 'Kaynamış su'], yagmur: [0, 'Yağmur suyu'], kuyu: [0, 'Kuyu suyu'], irmak: [.25, 'Irmak suyu'], gol: [.6, 'Göl suyu'], durgun: [.9, 'Durgun su'], deniz: [1, 'Deniz suyu'] };
+export const SU_YER = { kaynamis: [0, 'Kaynamış su'], yagmur: [0, 'Yağmur suyu'], kuyu: [0, 'Kuyu suyu'], irmak: [.25, 'Irmak suyu'], gol: [.6, 'Göl suyu'], durgun: [.9, 'Durgun su'], deniz: [1, 'Deniz suyu'], kullu: [.95, 'Küllü su'], dinlen: [0, 'Dinlenmiş su'] };
+/** Su küpü kaç ölçek alır, su kaç milisaniyede durulur (bir oyun günü) */
+export const KUP_EN = 40, KUP_DIN = 144e4;
 /** Kaplar: kaç ölçek su alır, ağzı açık mı. Açık tas koşarken dökülür */
 export const KAP = { kabuktas: { n: 1, acik: 1 }, ahsaptas: { n: 2, acik: 1 }, sukabagi: { n: 3 }, tas_testi: { n: 4 }, kova: { n: 5, acik: 1 }, tulum: { n: 6 } };
 /** Üstündeki kaplar ve içlerindeki su. env.su: temiz, env.hamsu: temizlenmemiş */
@@ -91,7 +93,7 @@ export const mideBoz = b => { b.mide = MIDE_SN; };
 
 // ---------- ev ve uyku ----------
 /** Uyunan evler: sn uykunun süresi, tav tavana eklenen, kg sandığın aldığı, ay: başka evde uyanmak kaç oyun gününde bir */
-export const EV = { cadir: { sn: 40, tav: 25, kg: 60 }, kulube: { sn: 30, tav: 50, kg: 120 }, ev: { sn: 25, tav: 50, kg: 240 }, konak: { sn: 20, tav: 100, kg: 360 } }, SANDIK = { ...Object.fromEntries(Object.entries(EV).map(([k, q]) => [k, q.kg])), ambar: 400 };
+export const EV = { cadir: { sn: 40, tav: 25, kg: 60 }, kerpicev: { sn: 30, tav: 50, kg: 120 }, kulube: { sn: 30, tav: 50, kg: 120 }, avlulu: { sn: 28, tav: 60, kg: 180 }, ev: { sn: 25, tav: 50, kg: 240 }, konak: { sn: 20, tav: 100, kg: 360 } }, SANDIK = { ...Object.fromEntries(Object.entries(EV).map(([k, q]) => [k, q.kg])), ambar: 400 };
 /** Başka evde uyanma en çok üç oyun gününde bir; bir oyun gününden uzun ara verene girişte de sorulur */
 export const GUN_MS = 144e4, EV_ARA = 3 * GUN_MS, BOHCA_OZEL = 864e5;
 export function uyan(c, b, ev) { c.uyku = 100; c.tav = Math.min(100, c.tav + (EV[ev]?.tav ?? 25)); b.us = 0; b.nef = 1; b.ust = tavanNe(c, b); c.din = b.ust; }

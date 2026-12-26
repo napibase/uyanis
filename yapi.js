@@ -1,6 +1,6 @@
 // Yapılar, eşyalar, kayalar. Hepsi ölçülü parçalardan kurulur; her yüz kendi yönünde doku alır.
-import { aoPis } from './ao.js?v=bf5f890b';
-import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=bf5f890b';
+import { aoPis } from './ao.js?v=7e281116';
+import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=7e281116';
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), YUK = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E = new THREE.Euler();
 export const M = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(E.set(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 export const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
@@ -10,9 +10,9 @@ export class Kalip {
   constructor() { this.p = []; this.n = []; this.u = []; this.r = []; this.kok = new THREE.Matrix4(); this.yig = []; }
   it(m) { this.yig.push(this.kok.clone()); this.kok.multiply(m); return this; }
   cek() { this.kok = this.yig.pop(); return this; }
-  /** geo: üçgenler (yerel, metre). s: { k: katman, r: renk, o: dokunun metre boyu, d: 90 derece çevir, ao, yum: yumuşak normal, yk: bitki, ışığı göğe bakar gibi alır } */
+  /** geo: üçgenler (yerel, metre). s: { k: katman, r: renk, o: dokunun metre boyu, d: 90 derece çevir, ao, yum: yumuşak normal, nor: biçimin kendi normali, yk: bitki, ışığı göğe bakar gibi alır } */
   ekle(geo, s, m) {
-    const P = geo.attributes.position, I = geo.index?.array, say = I ? I.length : P.count, o = 1 / (s.o || 1.4), R = hx(s.r || '#ffffff'), k = s.k ?? KAT.tahta, T = m ? this.kok.clone().multiply(m) : this.kok, ters = T.determinant() < 0, N = s.yum && (geo.computeVertexNormals(), geo.attributes.normal), Nm = new THREE.Matrix3().getNormalMatrix(T), of = (P.count * 13 % 7) * .17;
+    const P = geo.attributes.position, I = geo.index?.array, say = I ? I.length : P.count, o = 1 / (s.o || 1.4), R = hx(s.r || '#ffffff'), k = s.k ?? KAT.tahta, T = m ? this.kok.clone().multiply(m) : this.kok, ters = T.determinant() < 0, N = s.nor ? geo.attributes.normal : s.yum && (geo.computeVertexNormals(), geo.attributes.normal), Nm = new THREE.Matrix3().getNormalMatrix(T), of = (P.count * 13 % 7) * .17;
     for (let i = 0; i < say; i += 3) {
       const ix = [0, 1, 2].map(e => I ? I[i + e] : i + e); _a.fromBufferAttribute(P, ix[0]); _b.fromBufferAttribute(P, ix[1]); _c.fromBufferAttribute(P, ix[2]); _n.crossVectors(_u.subVectors(_b, _a), _w.subVectors(_c, _a)); if (_n.lengthSq() < 1e-14) continue; _n.normalize();
       if (Math.abs(_n.y) > .93) { _u.set(1, 0, 0); _w.set(0, 0, 1); } else { _u.crossVectors(YUK, _n).normalize(); _w.crossVectors(_n, _u); }

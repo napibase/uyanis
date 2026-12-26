@@ -1,5 +1,5 @@
 // Yakın görünüşün kontrolü: yön çubuğu, koşu düğmesi ve iş tuşu. Uzakta görünmezler. Bilgisayarda çubuk yoktur, tuşun yerine E de basılır.
-import { s, e, varE, kac } from './simge.js?v=bf5f890b';
+import { s, e, varE, kac } from './simge.js?v=7e281116';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 export function tusKur(o, A) {
   const B = document.body, Y = o.yon, T = {}; let K = null, im = '', cub = null, isP = null, kosP = 0, basZ = 0;
@@ -27,7 +27,7 @@ export function tusKur(o, A) {
   /** Her karede: tuşun resmi, sözü, nefes halkası */
   T.ciz = () => {
     if (!K) return; const q = o.tusNe(), g = K.querySelector('#isT'), i = q ? `${q.ik}|${q.soz}|${q.ad}|${q.yok ? 1 : 0}|${q.is ? 1 : 0}|${q.bek ? 1 : 0}|${q.acil ? 1 : 0}|${q.kilit ? 1 : 0}|${o.S?.ist.tusN > 5 ? 1 : 0}` : '';
-    if (i !== im) { im = i; g.classList.toggle('yok', !q); if (q) { g.querySelector('.isR').innerHTML = varE(q.ik) ? e(q.ik) : s(q.ik); const il = !q.kilit && q.is || ['al', 'su', 'koy', 'yar'].includes(q.tur); g.querySelector('.isS b').textContent = il && !(o.S.ist.tusN > 5) && !q.yok ? `Basılı tut: ${q.soz.toLocaleLowerCase('tr')}` : q.soz; g.querySelector('.isS small').textContent = q.kilit && !(o.S.ist.kilN > 5) ? 'Bırakmak için dokun' : q.ad === q.soz ? '' : q.ad; g.setAttribute('aria-label', `${q.soz}, ${q.ad}`); for (const [c, v] of [['eks', q.yok], ['bek', q.bek], ['acil', q.acil]]) g.classList.toggle(c, !!v); } }
+    if (i !== im) { im = i; g.classList.toggle('yok', !q); if (q) { g.querySelector('.isR').innerHTML = varE(q.ik) ? e(q.ik) : s(q.ik); const il = !q.kilit && q.is || ['al', 'su', 'koy', 'yar', 'at'].includes(q.tur); g.querySelector('.isS b').textContent = il && !(o.S.ist.tusN > 5) && !q.yok ? `Basılı tut: ${q.soz.toLocaleLowerCase('tr')}` : q.soz; g.querySelector('.isS small').textContent = q.kilit && !(o.S.ist.kilN > 5) ? 'Bırakmak için dokun' : q.ad === q.soz ? '' : q.ad; g.setAttribute('aria-label', `${q.soz}, ${q.ad}`); for (const [c, v] of [['eks', q.yok], ['bek', q.bek], ['acil', q.acil]]) g.classList.toggle(c, !!v); } }
     { const y = !q?.is && q?.yan || null, im2 = y ? `${y.ik}|${y.soz}` : '', k = K.querySelector('#yanT'); if (im2 !== k.im) { k.im = im2; k.classList.toggle('yok', !y); if (y) { k.querySelector('.isR').innerHTML = varE(y.ik) ? e(y.ik) : s(y.ik); k.querySelector('small').textContent = y.soz; k.setAttribute('aria-label', y.soz); } } }
     if (!q) return; const n = q.nef ?? 1, yz = q.kilit ? 100 : n * 100; if (g.nz !== Math.round(yz)) { g.nz = Math.round(yz); g.querySelector('.nfB').style.strokeDasharray = `${yz.toFixed(1)} 100`; } g.classList.toggle('cal', q.guc > 0); g.classList.toggle('tik', q.guc > 0 && !q.kilit && n <= .001); g.classList.toggle('kil', !!q.kilit); g.classList.toggle('dol', !q.guc && n < .995);
   };

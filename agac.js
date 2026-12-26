@@ -1,6 +1,6 @@
 // Ağaçlar. Her ağaç bir iskelet ile aynı yaprak kümesinin döndürülmüş kopyalarından kurulur (agac_arac/uret.py).
 // Yakında her sürgün ayrı durur, ortada küme üç resme iner, uzakta ağacın on iki yönden çekilmiş resmi çizilir. Üçü de aynı kümelerden çıktığı için birinden ötekine geçerken biçim değişmez.
-import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=bf5f890b';
+import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=7e281116';
 
 const OL = 16.3835, OLC = OL.toFixed(4); // köşe yeri tam sayı olarak durur: 1 = 16,38 metre
 /* Yaprağın ışığı: ön yüz, arkadan vuran güneşin süzülmesi, gölgeye düşen gök ışığı. Üç uzaklıkta da aynı hesap. g1: güneşten gelen (gölgeyle çarpılır), g2: gökten gelen. uz: gölge haritasının yetmediği yerde 1, taç kendi arkasını kendi karartır. gc: yaprak güneşi ne kadar geçirir (servinin pulu az, meşenin yaprağı çok) */
@@ -89,6 +89,7 @@ void main(){
 #else
     c=lin(t.rgb);
 #endif
+    c=mix(c,vec3(.27,.26,.245),uKul*(.34+.22*t.g));
   } else c=lin(texture(uRenk,vec3(vU*vec2(1.,.5),uKabuk)).rgb)*uKt;
 #ifdef GOLGE
   gl_FragColor=golgeYaz(vC.x);
@@ -145,7 +146,7 @@ void main(){ float k=smoothstep(.22,.78,vK.x); vec4 t=mix(texture2D(uTR,vU.xy),t
 #else
   if(a<.42||fract(esik()+uTit)>=gecis(vC.w)) discard; a=1.;
 #endif
-  if(pencere(vP)) discard; float ta=1./max(t.a,.05); vec3 c=t.rgb*ta; c*=c; vec4 q=mix(texture2D(uTN,vU.xy),texture2D(uTN,vU.zw),k)*ta; vec3 n=q.rgb*2.-1.; n.xz=vec2(vK.y*n.x+vK.z*n.z,vK.y*n.z-vK.z*n.x); n=normalize(n);
+  if(pencere(vP)) discard; float ta=1./max(t.a,.05); vec3 c=t.rgb*ta; c*=c; vec4 q=mix(texture2D(uTN,vU.xy),texture2D(uTN,vU.zw),k)*ta; vec3 n=q.rgb*2.-1.; n.xz=vec2(vK.y*n.x+vK.z*n.z,vK.y*n.z-vK.z*n.x); n=normalize(n); c=mix(c,vec3(.27,.26,.245),uKul*.62*smoothstep(-.35,.65,n.y));
   float yk=smoothstep(.25,.31,q.a), ao=mix(q.a*4.,(q.a-.30)*1.4286,yk); ao=clamp(ao,0.,1.); vec3 g1,g2; yaprakI(n,vP,ao,1.,vC.x,g1,g2); if(yk<1.){ g1=mix(uGunR*(max(dot(n,uL),0.)*mix(1.,smoothstep(.55,.95,ao),smoothstep(.15,.5,uL.y))),g1,yk); g2=mix(mix(uYerR,uGokR,n.y*.5+.5)*ao,g2,yk); } c*=mix(vec3(.84,.90,.82),vec3(1.20,1.12,.94),vC.y)*(g1*vGu+g2+atesI(vP,n)); gl_FragColor=vec4(ton(c*vPs.w+vPs.xyz),a); }
 #endif`;
 // tür: [model adları, kabuk katmanı, esneklik]

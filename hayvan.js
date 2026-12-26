@@ -1,6 +1,6 @@
 // Hayvanlar: uzaklık alanından yontulmuş kendi modellerimiz, sürü tek çizimde gelir.
 // Nerede oldukları saatten hesaplanır, herkes aynı koyunu aynı yerde görür. Ürkünce kaçar, sevilince peşinden gelirler.
-import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=bf5f890b';
+import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=7e281116';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 let J = null, BIN = null;
@@ -14,6 +14,8 @@ export const HAYVAN = {
   kopek: { ad: 'Karabaş', oz: [.10, 0, 0, .55], tip: 1, ton: '#c8a878', tonE: 2, tuy: [1.7, .7], hiz: 1.4, adim: .82, per: [20, 10], kac: null },
   kedi: { ad: 'Tekir', oz: [.05, 0, 0, .6], tip: 1, ton: '#8a7a68', tonE: 2, tuy: [6, .3], hiz: .7, adim: .30, per: [20, 10], kac: null },
   esek: { ad: 'Boz eşek', oz: [.42, .5, 0, .4], tip: 0, ton: '#8a7a68', tonE: 2, tuy: [1.2, .5], hiz: .8, adim: .95, per: [30, 20], kac: null },
+  ceylan: { ad: 'Ceylan', oz: [.30, .30, 0, .56], tip: 0, ton: '#c89a66', tonE: 2, tuy: [1.8, .45], hiz: .9, adim: .72, per: [20, 14], kac: null },
+  ykeci: { ad: 'Yaban keçisi', oz: [.34, .42, 0, .48], tip: 0, ton: '#8a6a4c', tonE: .75, tuy: [1.5, .8], hiz: .8, adim: .74, per: [20, 14], kac: null },
   kurt: { ad: 'Kurt', oz: [.26, 0, 0, .58], tip: 1, ton: '#6e6a66', tonE: 2, tuy: [1.9, .9], hiz: 2, adim: .95, per: [20, 10], kac: null },
 };
 const HV = P4 + N4 + `
@@ -66,12 +68,14 @@ export function yerBul(W, YUR, dugum, yuk) {
 
 export class Hayvanlar {
   constructor(sahne, golgeS, o) { // o: { yer, yuk, gec(x, z), gor(x, z) }
-    this.o = o; this.L = []; this.S = {}; for (const [ad, en] of [['koyun', 12], ['keci', 8], ['tavuk', 40], ['kopek', 1], ['kedi', 1], ['esek', 1]]) this.S[ad] = new Suru(sahne, golgeS, ad, en); const y = o.yer, ekle = (tur, n, yer, no) => { for (let i = 0; i < n; i++) this.yeni(tur, yer, no * 20 + i); };
-    if (y.mera) ekle('koyun', 10, y.mera, 0); if (y.keci) ekle('keci', 5, y.keci, 1); y.tavuk.forEach((q, i) => ekle('tavuk', 4, q, 2 + i)); if (y.esek) ekle('esek', 1, y.esek, 6); if (y.kedi) ekle('kedi', 1, y.kedi, 7); if (y.coban) ekle('kopek', 1, [y.coban[0], y.coban[1], 1], 8); this.kumes = new Map();
+    this.o = o; this.L = []; this.S = {}; for (const [ad, en] of [['koyun', 12], ['keci', 26], ['tavuk', 40], ['kopek', 1], ['kedi', 1], ['esek', 1]]) this.S[ad] = new Suru(sahne, golgeS, ad, en); const y = o.yer, ekle = (tur, n, yer, no) => { for (let i = 0; i < n; i++) this.yeni(tur, yer, no * 20 + i); };
+    if (y.mera) ekle('koyun', 10, y.mera, 0); if (y.keci) ekle('keci', 5, y.keci, 1); y.tavuk.forEach((q, i) => ekle('tavuk', 4, q, 2 + i)); if (y.esek) ekle('esek', 1, y.esek, 6); if (y.kedi) ekle('kedi', 1, y.kedi, 7); if (y.coban) ekle('kopek', 1, [y.coban[0], y.coban[1], 1], 8); this.kumes = new Map(); this.agilK = new Map();
   }
   yeni(tur, yer, i, ek) { const T = HAYVAN[tur], h = { tur, i, id: `${tur}${i}`, ad: T.ad, yer, td: hash(i, 3, 5), boy: tur === 'tavuk' ? .92 + .2 * hash(i, 1) : .9 + .2 * hash(i, 1), x: yer[0], z: yer[1], y: 0, ac: hash(i, 7) * 6, faz: hash(i, 2) * 6, gc: 0, ot: 0, otu: 0, kirk: 0, kuy: .1, bak: 0, urk: 0, pes: 0, sesZ: 5 + hash(i, 9) * 20, ...ek }; this.L.push(h); return h; }
   /** Oyuncuların kümeslerine üçer tavuk */
   kumesler(L) { const var_ = new Set(); for (const q of L) { const k = `${q.x}:${q.z}`; var_.add(k); if (this.kumes.has(k) || this.kumes.size > 6) continue; const a = q.d || 0, n = 300 + Math.floor(Math.abs(q.x * 7 + q.z * 13)) % 5000; this.kumes.set(k, [0, 1, 2].map(i => this.yeni('tavuk', [q.x + Math.sin(a) * 3, q.z + Math.cos(a) * 3, 2], n + i))); } for (const [k, H] of this.kumes) if (!var_.has(k)) { this.L = this.L.filter(h => !H.includes(h)); this.kumes.delete(k); } }
+  /** Oyuncuların ağıllarındaki keçiler. L: [{ x, z, n }] */
+  agiller(L) { const v = new Set(); for (const q of L) for (let i = 0; i < q.n; i++) { const k = `${q.x}:${q.z}:${i}`; v.add(k); if (!this.agilK.has(k)) this.agilK.set(k, this.yeni('keci', [q.x, q.z, 2.3], 100 + Math.floor(Math.abs(q.x * 7 + q.z * 13)) % 800 + i)); } for (const [k, w] of this.agilK) if (!v.has(k)) { this.L = this.L.filter(q => q !== w); this.agilK.delete(k); } }
   durak(h, k) { const [x, z, R] = h.yer, i = h.i, s = h.tur === 'koyun' ? .52 : h.tur === 'esek' ? .5 : .95, a = hash(i, k, 1) * 6.283, q = R * s * Math.sqrt(hash(i, k, 2)), m = h.tur === 'koyun' ? Math.floor(k / 2) : 0; return [x + Math.cos(a) * q + (m ? Math.sin(m * 1.7) * R * .42 : 0), z + Math.sin(a) * q + (m ? Math.cos(m * 2.3) * R * .42 : 0)]; }
   /** Saate göre nerede olmalı: [x, z, yön, yürüyor mu, otluyor mu, oturuyor mu] */
   hedef(h, sn, gece) {
