@@ -1,5 +1,5 @@
 // Yakın görünüşün kontrolü: yön çubuğu, koşu düğmesi ve iş tuşu. Uzakta görünmezler. Bilgisayarda çubuk yoktur, tuşun yerine E de basılır.
-import { s, e, varE, kac } from './simge.js?v=75cfa4f4';
+import { s, e, varE, kac } from './simge.js?v=bf5f890b';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 export function tusKur(o, A) {
   const B = document.body, Y = o.yon, T = {}; let K = null, im = '', cub = null, isP = null, kosP = 0, basZ = 0;

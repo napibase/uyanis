@@ -1,6 +1,6 @@
 // İnsan: açık bir beden tabanından türettiğimiz kadın ve erkek, benzetimle dökülmüş giysiler, tel tel saç, gerçek hareketler.
-import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=75cfa4f4';
-import { Kalip, M, kutu, sil, torna, kure, bukum } from './yapi.js?v=75cfa4f4';
+import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=bf5f890b';
+import { Kalip, M, kutu, sil, torna, kure, bukum } from './yapi.js?v=bf5f890b';
 let VERI = null, BIN = null, KLIP = {}; const NK = 21; const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 const kr = h => { const c = parseInt(h.slice(1), 16); return [c >> 16, c >> 8 & 255, c & 255]; };
 
@@ -138,7 +138,7 @@ varying vec3 vP,vN,vO,vC; varying vec2 vU; varying float vZ,vA,vG; uniform vec3 
 uniform sampler2D uYuz;
 void main(){ int z=int(vZ+.5); vec4 tl=vec4(1.); if(z==6){ tl=texture2D(uYuz,vec2(.5+vU.x*.5,vU.y)); vec2 dx=dFdx(vU*512.),dy=dFdy(vU*512.); float mip=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))); if(tl.r*(1.+mip*.55)<.38) discard; }
 #ifdef GOLGE
-  gl_FragColor=vec4(1.);
+  gl_FragColor=golgeYaz(0.);
 #else
   vec3 n=normalize(vN); if(!gl_FrontFacing&&z!=6) n=-n; vec3 v=normalize(uKam-vP), h=normalize(uL+v), c=lin(vC); float ao=vA, sp=0., gl=20., sar=0.;
 #ifndef DUSUK

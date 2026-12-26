@@ -1,8 +1,8 @@
 // Hareket defteri: heybeye giren ve heybeden çıkan her mal bir harekettir.
 // Bir hareket: [ne, ayrıntı, heybedeki değişiklik, saat]. Oyun her hareketi yazar, sunucu aynı sırayla kendi defterinde işler.
 // Kazanç yalnız kuralı tutarsa sayılır: işin süresi, tarifin malzemesi, sakinin malı, günün isteği burada denetlenir. Harcamak serbesttir.
-import { ESYA, TARIF, KURULUM, SAKIN, ALET, SART, EL_HIZ, IS, YERDE, basamak } from './veri.js?v=75cfa4f4';
-import { SIR } from './sir.js?v=75cfa4f4'; import { gemiNe, gunNo, istekL, sakinIlanL, MASAL } from './gun.js?v=75cfa4f4'; import { IMB } from './imece.js?v=75cfa4f4'; import { YAR_SN, GARIP_B } from './yardimci.js?v=75cfa4f4'; import { KAP, SANDIK } from './beden.js?v=75cfa4f4'; import * as PR from './parca.js?v=75cfa4f4';
+import { ESYA, TARIF, KURULUM, SAKIN, ALET, SART, EL_HIZ, IS, YERDE, basamak } from './veri.js?v=bf5f890b';
+import { SIR } from './sir.js?v=bf5f890b'; import { gemiNe, gunNo, istekL, sakinIlanL, MASAL } from './gun.js?v=bf5f890b'; import { IMB } from './imece.js?v=bf5f890b'; import { YAR_SN, GARIP_B } from './yardimci.js?v=bf5f890b'; import { KAP, SANDIK } from './beden.js?v=bf5f890b'; import * as PR from './parca.js?v=bf5f890b';
 const DK = 6e4, SA = 36e5, YAPI = Object.fromEntries(KURULUM.map(k => [k.id, k])), YARI_GUN = 432e5;
 /** Heybeyi değiştirmese de yazılan hareketler: işin başı, vuruş, emek, tezgâha koyma */
 export const HEP = new Set(['is+', 'ims', 'ur+', 'ur', 'el+', 'el', 'yar+', 'kur', 'koy', 'koyb', 'gal', 'sok', 'ag', 'yr']);

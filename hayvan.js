@@ -1,6 +1,6 @@
 // Hayvanlar: uzaklık alanından yontulmuş kendi modellerimiz, sürü tek çizimde gelir.
 // Nerede oldukları saatten hesaplanır, herkes aynı koyunu aynı yerde görür. Ürkünce kaçar, sevilince peşinden gelirler.
-import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=75cfa4f4';
+import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=bf5f890b';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 let J = null, BIN = null;
@@ -26,13 +26,13 @@ void main(){ // iB: yön, adım, yürüyüş gücü, otlama | iC: oturma, kırkm
   else if(g>1){ bool on=g<4; vec3 k=on?uOn:uArk; float f=iB.y+(g==2?0.:g==3?3.14159:g==4?3.75:.61), t=uOz.w*gc*sin(f)*a; if(uTip.x>.5) t+=on?.62*otu*a:-1.15*otu*a; vec2 q=l.yz-k.yz; if(uTip.x<.5) q.x*=1.-.72*otu*a; vec3 e=dx(vec3(0.,q),t); n=dx(n,t); l.yz=k.yz+e.yz; l.y+=max(0.,-cos(f))*gc*a*a*uOn.y*.16; }
   if(uTip.x>.5&&otu>0.&&g!=4&&g!=5){ vec3 q=l-uArk; q=dx(q,-.62*otu); n=dx(n,-.62*otu); l=uArk+q; }
   l.y+=abs(sin(iB.y))*gc*uOn.y*.035-otu*uOz.y; l.y+=sin(uT*1.7+sd*20.)*.004*step(1.,float(1-int(min(gc*9.,1.))));
-  float cs=cos(iB.x),sn=sin(iB.x),e=smoothstep(.34,.74,kesif(iA.xz)); l.xz=vec2(cs*l.x+sn*l.z,cs*l.z-sn*l.x); n.xz=vec2(cs*n.x+sn*n.z,cs*n.z-sn*n.x); vec3 r=renk.rgb; float lm=dot(r,vec3(.35,.45,.2)); if(vZ<2.5&&sd>uTip.y&&lm>.12) r=uTon*lm*1.9; vC=min(vec3(1.),r*(vZ>2.5?1.:.88+.22*fract(sd*7.31)));
+  float cs=cos(iB.x),sn=sin(iB.x),e=smoothstep(.62,.90,kesif(iA.xz)); l.xz=vec2(cs*l.x+sn*l.z,cs*l.z-sn*l.x); n.xz=vec2(cs*n.x+sn*n.z,cs*n.z-sn*n.x); vec3 r=renk.rgb; float lm=dot(r,vec3(.35,.45,.2)); if(vZ<2.5&&sd>uTip.y&&lm>.12) r=uTon*lm*1.9; vC=min(vec3(1.),r*(vZ>2.5?1.:.88+.22*fract(sd*7.31)));
   vN=n; vG=gunesG(iA.xz); vP=bend(iA.xyz+l*iA.w*e); ${SON} }`;
 const HF = `
 varying vec3 vP,vN,vO,vC; varying float vZ,vG; uniform vec2 uTuy; uniform vec3 uBas;
 void main(){
 #ifdef GOLGE
-  gl_FragColor=vec4(1.);
+  gl_FragColor=golgeYaz(0.);
 #else
   vec3 n=normalize(vN), v=normalize(uKam-vP), h=normalize(uL+v), c=lin(vC); float ao=1., sp=.02, gl=10., yn=step(.5,vZ)*step(vZ,1.5);
   if(vZ>2.5){ c=vec3(.004); sp=2.2; gl=120.; } else { float an=atan(vO.x,vO.y-uBas.y*.86); vec2 q=vec2(vO.z,an*.34)*uTuy.x; vec2 e=yn>.5?q*1.5:q*vec2(1.2,4.2); vec3 t=texture(uRenk,vec3(e,21.)).rgb; float k=yn>.5?t.g*.55+t.b*.45:t.b; float ka=t.r*.6+t.g*.4; c*=yn>.5?.62+.70*k:(.52+.92*k)*(.80+.42*ka); ao=.58+.56*k;

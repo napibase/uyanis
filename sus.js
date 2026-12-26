@@ -1,7 +1,9 @@
 // Köyün ve kırın ayrıntısı: çamaşır ipi, kuruyan biber, kovan, bostan, balık ağı, saksılar; yerde gelincik, papatya, eğreltiotu, çakıl, kuru yaprak.
-import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=75cfa4f4';
-import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=75cfa4f4';
-const AH = (r = '#8a6a4a', o = .8) => ({ k: KAT.tahta, r, o }), DAL = (r = '#b8a488', o = .5) => ({ k: KAT.mesekabuk, r, o }), BEZ = (r, o = .7) => ({ k: KAT.dokuma, r, o }), TOP = (r, o = .6) => ({ k: KAT.siva, r, o, yum: 1 }), YES = (r = '#7f9c4e', o = .5) => ({ k: KAT.kece, r, o, yk: 1 }), CIC = (r, o = .2) => ({ k: KAT.kece, r, o, yk: 1 }), DUZ = (r, o = .3) => ({ k: KAT.kece, r, o });
+import { RUZGAR, THREE, KAT, mal, golgeMal, SON } from './temel.js?v=bf5f890b';
+import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=bf5f890b';
+/** Gerçek yaprak ışığın onda birini yansıtır: seçilen yeşil o koyuluğa iner */
+const yap = h => { const c = parseInt(h.slice(1), 16), L = [c >> 16, c >> 8 & 255, c & 255], g = (L[0] + L[1] + L[2]) / 3; return '#' + L.map(v => Math.round((v * .86 + g * .14) * .68).toString(16).padStart(2, '0')).join(''); };
+const AH = (r = '#8a6a4a', o = .8) => ({ k: KAT.tahta, r, o }), DAL = (r = '#b8a488', o = .5) => ({ k: KAT.mesekabuk, r, o }), BEZ = (r, o = .7) => ({ k: KAT.dokuma, r, o }), TOP = (r, o = .6) => ({ k: KAT.siva, r, o, yum: 1 }), YES = (r = '#7f9c4e', o = .5) => ({ k: KAT.kece, r: yap(r), o, yk: 1 }), CIC = (r, o = .2) => ({ k: KAT.kece, r, o, yk: 1 }), DUZ = (r, o = .3) => ({ k: KAT.kece, r, o });
 const SAP = (w, h) => new THREE.PlaneGeometry(w * 1.3, h), daire = (r, n = 6) => new THREE.CircleGeometry(r, n), YAT = -Math.PI / 2;
 
 /** İpteki çamaşırlar: [yeri, eni, boyu, rengi]. Kumaşın kendisi rüzgârda oynar, Kumas çizer */
@@ -85,13 +87,13 @@ export class Kelebek {
 }
 
 // ---------- rüzgârda oynayan kumaş: çamaşır ve köy sancağı ----------
-const UV_ = `attribute vec4 iA,iB; varying vec3 vP; varying vec2 vU; varying vec4 vB; varying float vG; void main(){ float u=position.x, t=position.y, T=uT, s=iA.x*1.7+iA.z*2.3, w=iB.x, h=iB.y, gu=.8+uHava.y*.9; vec3 l; float y=iA.w;
+const UV_ = RUZGAR + `attribute vec4 iA,iB; varying vec3 vP; varying vec2 vU; varying vec4 vB; varying float vG; void main(){ float u=position.x, t=position.y, T=uT, s=iA.x*1.7+iA.z*2.3, w=iB.x, h=iB.y, es=esinti(iA.xz)*ruzG(), gu=.52+.95*es+uHava.y*.5; vec3 l; float y=iA.w;
   if(iB.w<.5) l=vec3((u-.5)*w*(1.-.05*t), -t*h*(1.-.05*gu*t), t*t*h*gu*(.20+.15*sin(T*1.3+s)+.09*sin(T*3.1+u*2.4+s))+.035*sin(u*9.+T*3.7+s)*t);
-  else { y+=.32*sin(T*.31)+.10*sin(T*.9); l=vec3(u*w*.95, (.5-t)*h-.16*u*u*w+.03*sin(u*7.-T*6.)*u, (sin(u*5.2-T*5.1)*.13+sin(u*10.5-T*8.3+t*2.)*.045)*u*w); }
-  float c=cos(y),n=sin(y); l.xz=vec2(c*l.x+n*l.z,c*l.z-n*l.x); l*=smoothstep(.34,.74,kesif(iA.xz)); vU=vec2(u,t); vB=iB; vG=gunesG(iA.xz); vP=bend(iA.xyz+l); ${SON} }`;
+  else { y+=.32*sin(T*.31)+.10*sin(T*.9); l=vec3(u*w*.95, (.5-t)*h-.16*u*u*w+.03*sin(u*7.-T*6.)*u, (sin(u*5.2-T*5.1)*.13+sin(u*10.5-T*8.3+t*2.)*.045)*(.55+1.1*es)*u*w); }
+  float c=cos(y),n=sin(y); l.xz=vec2(c*l.x+n*l.z,c*l.z-n*l.x); l*=smoothstep(.62,.90,kesif(iA.xz)); vU=vec2(u,t); vB=iB; vG=gunesG(iA.xz); vP=bend(iA.xyz+l); ${SON} }`;
 const UF_ = `varying vec3 vP; varying vec2 vU; varying vec4 vB; varying float vG; void main(){
 #ifdef GOLGE
-  gl_FragColor=vec4(1.);
+  gl_FragColor=golgeYaz(0.);
 #else
   vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); if(pencere(vP)||yakinda(vP)) discard; if(dot(n,uKam-vP)<0.) n=-n; vec2 q=vU*vB.xy; vec3 c=vB.z<.5?vec3(.80,.74,.60):vB.z<1.5?vec3(.52,.055,.032):vB.z<2.5?vec3(.055,.14,.34):vec3(.50,.045,.030);
   if(vB.w<.5){ float k=min(min(vU.x,1.-vU.x)*vB.x,(1.-vU.y)*vB.y); if(vB.z<.5){ float r=abs(fract(q.y*3.1)-.5); if(k<.10||r<.05) c=mix(c,vec3(.48,.07,.05),.75); } else if(k>.05&&k<.075) c=vec3(.78,.70,.50); }

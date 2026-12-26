@@ -1,19 +1,19 @@
 // Arayüz: yükleme, uyanış, karakter tasarımı, oyun ekranı, pencereler, harita kipi. Telefon, tablet ve bilgisayar aynı kodla çalışır.
-import { EK } from './temel.js?v=75cfa4f4';
-import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=75cfa4f4';
-import { sureY, isSureY, saatYaz } from './takvim.js?v=75cfa4f4';
-import { cagYolu } from './cagyolu.js?v=75cfa4f4';
-import { icSesKur } from './icses.js?v=75cfa4f4';
-import { tusKur } from './tus.js?v=75cfa4f4';
-import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=75cfa4f4';
-import { IMB } from './imece.js?v=75cfa4f4';
-import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=75cfa4f4';
+import { EK } from './temel.js?v=bf5f890b';
+import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=bf5f890b';
+import { sureY, isSureY, saatYaz } from './takvim.js?v=bf5f890b';
+import { cagYolu } from './cagyolu.js?v=bf5f890b';
+import { icSesKur } from './icses.js?v=bf5f890b';
+import { tusKur } from './tus.js?v=bf5f890b';
+import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=bf5f890b';
+import { IMB } from './imece.js?v=bf5f890b';
+import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=bf5f890b';
 const GIYSI = GIYSI_.slice(0, TEMEL_RENK), SAC_T = SAC_R.slice(0, 8);
-import { haritaKur } from './haritaUI.js?v=75cfa4f4';
-import { penKur } from './pencereler.js?v=75cfa4f4';
-import { rehberKur } from './rehber.js?v=75cfa4f4';
-import { ses } from './ses.js?v=75cfa4f4';
-import { sozBak, adBak, SOZ_NE } from './soz.js?v=75cfa4f4';
+import { haritaKur } from './haritaUI.js?v=bf5f890b';
+import { penKur } from './pencereler.js?v=bf5f890b';
+import { rehberKur } from './rehber.js?v=bf5f890b';
+import { ses } from './ses.js?v=bf5f890b';
+import { sozBak, adBak, SOZ_NE } from './soz.js?v=bf5f890b';
 const $ = q => document.querySelector(q), kis = (x, a, b) => x < a ? a : x > b ? b : x, yap = (h, ek) => { const d = document.createElement('div'); d.innerHTML = h; const c = d.firstElementChild; ek?.append(c); return c; }, rast = L => L[Math.floor(Math.random() * L.length)];
 const IPUCU = ['Ayak izin kırk dakika sonra silinir. İz bırakmadan kimse yürüyemez.', 'Yardımcına iş sırası ver, sonra çık. Sen yokken de çalışır.', 'Sis, ancak senin ayağın bastığı yerden kalkar.', 'Ay yirmi gündür, yıl on iki ay. Zaman sen yokken de akar.', 'Zanaatların yalnız ikisinde ustalaşırsın. Gerisi için komşu gerek.', 'Çok uzaklaşınca bütün adalar bir küre olur.', 'Burada savaş yok, parayla alınan güç de yok.', 'Yüz kişi bir ömür çalışsa elektriğe varamaz. Acele yok.', 'Tarif menüden açılmaz. Bilen birine selam ver, dost ol, öğren.', 'Baltasız ağaç kesilmez, kazmasız kaya kırılmaz. Önce aletini yap.', 'Köy ortak işlerle büyür. Verdiğin her taş yapıyı biraz daha yükseltir.', 'Kütük heybeye girmez. Omzuna al, yapının yanında iş tuşuna basılı tut.', 'Uzun kirişi iki kişi taşır. Yanındaki dostun öteki ucundan tutar.', 'Can dostları aynı dokumadan kuşak bağlar. Deseni ikinizin adı belirler.', 'Burada görev yok. Çağ yolu, bir sonraki çağa ne kaldığını söyler.', 'Uzağa azıkla gidilir: biraz yemek, bir testi su.', 'Koyunun yünü bir buçuk ayda yeniden uzar.', 'Eğilirken yürürsen eşya yerinde kalır.', 'Adını bilmediğin kişi Yabancı görünür. Selam ver, tanış.', 'Pazara astığın mal sen uyurken bile alıcı bulabilir.', 'Tohumu ektikten sonra sula, beş gün erken biçersin.'];
 
@@ -240,7 +240,7 @@ export function arayuzKur(o) {
   A.uzak = bit => { const k = bit - Date.now(); A.kapat(true, 1); kart('Köyden uzaklaştırıldın', `Muhtar böyle uygun gördü.${k > 3e10 ? '' : ` ${sureY(k)} sonra dönebilirsin.`} O zamana kadar ada senin, ama köyde kimse seni görmez.`, '', 'Anladım', () => { }); };
   document.addEventListener('focusin', q => { if (/^soz[IP]$/.test(q.target.id) && o.S && !o.S.sozB) { o.S.sozB = 1; A.bildir('Yazdığını yakındaki herkes duyar. Küfür, bağlantı ve telefon numarası geçmez.', '', 6500); } });
   EY.yarSec = D_('yar', t => { D.yar.t = t; }); EY.yarKac = D_('yar', n => { D.yar.n = +n; }); EY.yarVer = D_('yar', v => { D.yar.v = D.yar.v === v ? '' : v; }); EY.yarEm = D_('yar', () => { D.yar.em = 1; }); EY.yarEkle = () => { if (o.yarEkle(D.garip.id, D.yar.t, D.yar.n)) ses.kagit(); hepC(); }; EY.yarSil = i => { o.yarSil(D.garip.id, +i); hepC(); }; EY.yarOne = i => { o.yarOne(D.garip.id, +i); hepC(); }; EY.yarAzik = k => { o.yarAzik(D.garip.id, k); hepC(); }; EY.yarAlet = k => { o.yarAletVer(D.garip.id, k); hepC(); }; EY.yarImece = k => { o.yarImece(D.garip.id, k); hepC(); }; EY.yarCik = () => { D.yar.em = 0; o.yarBirak(D.garip.id); A.kapat(true, 1); };
-  EY.ayarS = D_('ayar', k => { D.ayar.s = k; if (k === 'goruntu') hizSor(); }); const hizSor = () => setTimeout(() => ACIK.has('ayar') && o.ekranOlc(), 450); A.hizSor = hizSor; A.hizGeldi = () => { if (ACIK.has('ayar')) cizP('ayar'); }; EY.ayar = D_('ayar', k => { AY[k] = !AY[k]; A.uygula(); }); EY.cizim = k => o.cizSec(k); EY.kip = D_('ayar', k => { o.kipSec(k); A.uygula(); }); /** Kamera düğmesi: sıradaki açıya geçer, kamerayı karakterin arkasına toplar */
+  EY.ayarS = D_('ayar', k => { D.ayar.s = k; if (k === 'goruntu') hizSor(); }); const hizSor = () => setTimeout(() => ACIK.has('ayar') && o.ekranOlc(), 450); A.hizSor = hizSor; A.hizGeldi = () => { if (ACIK.has('ayar')) cizP('ayar'); }; EY.ayar = D_('ayar', k => { AY[k] = !AY[k]; A.uygula(); }); EY.cizim = k => o.cizSec(k); EY.olcParca = () => o.parcaOlc(A.hizGeldi); EY.kip = D_('ayar', k => { o.kipSec(k); A.uygula(); }); /** Kamera düğmesi: sıradaki açıya geçer, kamerayı karakterin arkasına toplar */
   EY.aci = k => { const ad = o.aciSec(k); if (!A.haritaKip) o.C.yawh = o.ben.ac + Math.PI; A.bildir(`Kamera: ${ad}`, '', 1300); ses.tik(); titre(8); A.uygula(); if (ACIK.has('ayar')) cizP('ayar'); }; EY.kalite = D_('ayar', k => { AY.kalite = k; o.kaliteSec(k); A.uygula(); }); EY.tamEkran = () => { const d = document.documentElement; document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen?.().catch(() => A.bildir('Bu tarayıcı tam ekrana izin vermiyor.')); if (!d.requestFullscreen) A.bildir('Bu tarayıcı tam ekrana izin vermiyor.'); }; EY.kaydet = () => { o.kaydet(true); A.bildir('Kaydedildi.'); }; EY.kodAl = async () => { const k = o.ortak?.anahtar; if (!k) return; try { await navigator.clipboard.writeText(k); A.bildir('Taşıma kodu kopyalandı. Kimseyle paylaşma.'); } catch { A.bildir('Tarayıcı kopyalamaya izin vermedi.'); } }; EY.kodAc = D_('ayar', () => { D.ayar.kod = !D.ayar.kod; }); EY.kodGir = () => { if (!o.ortak?.tasi?.($('#kodY').value)) A.bildir('Kod eksik ya da yanlış. 64 harf ve rakam olmalı.'); }; EY.bastan = D_('ayar', () => { if (!D.ayar.emin) { D.ayar.emin = 1; return; } D.ayar.emin = 0; A.kapat(true, 1); o.bastanUyan(); });
   A.uygula = () => { B.parentNode.style.setProperty('--o', AY.olcek); ses.ac(+AY.ses); ses.muzik(+AY.muzik); olc(); if (o.S) o.S.ayar = { ...AY }; try { localStorage.setItem('adsiz-ada-ayar', JSON.stringify(AY)); } catch { } };
 

@@ -1,9 +1,9 @@
 // Dostluğun görünüşü: adların arasındaki dokuma, bilezik ile kuşak, iki renkli ayak izi, yere serilen örtü, tokalaşma ve kucaklaşma.
 // Köylülerle de oyuncularla da aynıdır. En çok altı bağ birden çizilir; ayarlardan kapatılabilir.
-import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=75cfa4f4';
-import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=75cfa4f4';
-import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=75cfa4f4';
-import { kac } from './simge.js?v=75cfa4f4';
+import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=bf5f890b';
+import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=bf5f890b';
+import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=bf5f890b';
+import { kac } from './simge.js?v=bf5f890b';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, BAG_EN = 6, SIRA = 8, W_ = 1024, H_ = 96, DB = ['Tanış', 'Ahbap', 'Dost', 'Can dostu'];
 export const UZAK_BAG = 8, YORUL = [1, 1, .9, .85];
 
@@ -24,7 +24,7 @@ const VV = N4 + `varying vec3 vP,vN; varying vec2 vU; varying float vA,vG; void 
 const VF = `varying vec3 vP,vN; varying vec2 vU; varying float vA,vG; uniform sampler2D uDk;
 void main(){
 #ifdef GOLGE
-  gl_FragColor=vec4(1.);
+  gl_FragColor=golgeYaz(0.);
 #else
   vec3 n=normalize(vN), c=lin(texture2D(uDk,vU).rgb); if(dot(n,uKam-vP)<0.) n=-n; float g=golge(vP,dot(n,uL))*vG; gl_FragColor=vec4(ton(pus(isik(c,n,vP,g,vA),vP)),1.);
 #endif

@@ -1,5 +1,6 @@
 // Yapılar, eşyalar, kayalar. Hepsi ölçülü parçalardan kurulur; her yüz kendi yönünde doku alır.
-import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=75cfa4f4';
+import { aoPis } from './ao.js?v=bf5f890b';
+import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=bf5f890b';
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), YUK = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E = new THREE.Euler();
 export const M = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(E.set(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 export const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
@@ -263,7 +264,7 @@ uniform vec3 uKon; uniform vec2 uDon;
 #endif
 void main(){ vec3 l=position, n=normal.xyz; vY=l.y;
 #ifdef ORNEK
-  float cs=cos(iB.x),sn=sin(iB.x); l.xz=vec2(cs*l.x+sn*l.z,cs*l.z-sn*l.x); n.xz=vec2(cs*n.x+sn*n.z,cs*n.z-sn*n.x); l.y+=dot(l.xz,iB.zw); float e=smoothstep(.34,.74,kesif(iA.xz)); vec3 w=iA.xyz+l*iA.w*e;
+  float cs=cos(iB.x),sn=sin(iB.x); l.xz=vec2(cs*l.x+sn*l.z,cs*l.z-sn*l.x); n.xz=vec2(cs*n.x+sn*n.z,cs*n.z-sn*n.x); l.y+=dot(l.xz,iB.zw); float e=smoothstep(.62,.90,kesif(iA.xz)); vec3 w=iA.xyz+l*iA.w*e;
   vC=renk.rgb*(1.+(iB.y-.5)*.18); vW=l.xz;
 #else
   if(uDon.y>-9.){ float ca=cos(uDon.x),sa=sin(uDon.x),cd=cos(uDon.y),sd=sin(uDon.y); l.xy=vec2(ca*l.x-sa*l.y,sa*l.x+ca*l.y); n.xy=vec2(ca*n.x-sa*n.y,sa*n.x+ca*n.y); l.xz=vec2(cd*l.x+sd*l.z,cd*l.z-sd*l.x); n.xz=vec2(cd*n.x+sd*n.z,cd*n.z-sd*n.x); vY=0.; }
@@ -276,7 +277,7 @@ varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; uniform fl
 float sira(){ vec2 q=floor(vec2(vW.x*.8+vW.y*.6,vW.y*.8-vW.x*.6)*1.7); return (floor(fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453)*3.)-1.)*.13; }
 void main(){ float us=uInsa.x>90.?1e4:uInsa.x+sira(); if(vY>us) discard;
 #ifdef GOLGE
-  gl_FragColor=vec4(1.);
+  gl_FragColor=golgeYaz(0.);
 #else
   if(pencere(vP)||yakinda(vP)) discard; int da=damAc(vP); if(da==1) discard; vec3 n=normalize(vN), c=lin(vC); float k=floor(vK+.5), ao=vA, sp=0.;
   if(k<29.5){ vec3 t=lin(texture(uRenk,vec3(vU,k)).rgb); c*=t;
@@ -300,7 +301,7 @@ void main(){ float us=uInsa.x>90.?1e4:uInsa.x+sira(); if(vY>us) discard;
 export function sabitMesh(sahne, golgeS, kalip, yer, isi = 1, hep = false) {
   const u = { uKon: { value: yer }, uIsi: { value: isi }, uDon: { value: new THREE.Vector2(0, -99) }, uInsa: { value: new THREE.Vector4(999, 0, 0, 0) } }, mA = mal(YV, YF, u, { side: THREE.DoubleSide }), mB = golgeS ? golgeMal(YV, YF, u) : null;
   const parca = (K, iki) => (hep ? [null] : K.bol()).map(T => { const g = hep ? K.geo() : K.dikis(false, T), [x, y, z, r] = K.kure(T), kur = (S, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; if (S === golgeS && !hep) o.userData.duruk = true; S.add(o); return o; }; return { a: iki !== 2 ? kur(sahne, mA) : null, b: iki && golgeS ? kur(golgeS, mB) : null, g, x: yer.x + x, y: yer.y + y, z: yer.z + z, r }; });
-  const kb = !hep && golgeS && kalip.p.length > 5400 ? kalip.kaba(.12) : null, L = kb ? [...parca(kalip, 0), ...parca(kb, 2)] : parca(kalip, 1);
+  const kb = !hep && golgeS && kalip.p.length > 5400 ? kalip.kaba(.12) : null; if (!hep) kalip = aoPis(kalip, yer.x, yer.y, yer.z); const L = kb ? [...parca(kalip, 0), ...parca(kb, 2)] : parca(kalip, 1);
   const q = { a: L[0].a, b: L[0].b, u, L, hep, v: true, s: true, kirli: true, /** Dönen parça: kendi göbeği çevresindeki bütün yerini kaplar */ donen() { const [x, y, z, r] = kalip.kure(); L[0].x = yer.x; L[0].y = yer.y; L[0].z = yer.z; L[0].r = Math.hypot(x, y, z) + r; return q; }, goster(v, s = v) { if (q.v === v && q.s === s) return; q.v = v; q.s = s; q.kirli = true; for (const p of L) { if (p.a && (!v || hep)) p.a.visible = v; if (p.b && (!s || hep)) p.b.visible = s; } }, sil() { sabitSil(q); for (const p of L) { if (p.a) sahne.remove(p.a); if (p.b) golgeS.remove(p.b); p.g.dispose(); } mA.dispose(); mB?.dispose(); } };
   sabitEkle(q); return q;
 }
@@ -322,7 +323,7 @@ export class Cubuk {
 export class Kume extends Suzgec {
   /** kurU: uzaktan bakınca çizilen sade biçim, uzU metreden sonra. koy()'un son ikisi zeminin eğimi: yassı parçalar yamaca uyar */
   constructor(sahne, golgeS, kur, en, kurU = null, uzU = 40, duruk = false) {
-    const K = new Kalip(); kur(K); const [x, y, z, r] = K.kure(); super(en, r + Math.hypot(x, z), y); const o = { uIsi: { value: 1 }, uInsa: { value: new THREE.Vector4(999, 0, 0, 0) } }, mA = Kume.mA ??= mal(YV, YF, o, { side: THREE.DoubleSide, defines: { ORNEK: 1 } }), mB = Kume.mB ??= golgeMal(YV, YF, o, { defines: { ORNEK: 1 } });
+    let K = new Kalip(); kur(K); const [x, y, z, r] = K.kure(); if (r > .3) K = aoPis(K, 0, 0, 0, null); super(en, r + Math.hypot(x, z), y); const o = { uIsi: { value: 1 }, uInsa: { value: new THREE.Vector4(999, 0, 0, 0) } }, mA = Kume.mA ??= mal(YV, YF, o, { side: THREE.DoubleSide, defines: { ORNEK: 1 } }), mB = Kume.mB ??= golgeMal(YV, YF, o, { defines: { ORNEK: 1 } });
     const ekle = (g, m, S, gl, d0, d1) => { const e = new THREE.Mesh(g, m); e.frustumCulled = false; e.visible = false; S.add(e); this.kart(g, e, gl, d0, d1); return e; }, g = K.dikis(true); this.a = ekle(g, mA, sahne, false, 0, kurU ? uzU : 1e9); this.b = ekle(ortakGeo(g), mB, golgeS, true, 0, 1e9); this.b.userData.duruk = duruk; if (kurU) { const U_ = new Kalip(); kurU(U_); ekle(U_.dikis(true), mA, sahne, false, uzU, 1e9); }
   }
 }
@@ -330,7 +331,7 @@ export class Kume extends Suzgec {
 export class Ekin extends Suzgec {
   constructor(sahne, en) {
     super(en, .9, .5, true); const demet = (say, kal, L) => { const p = [], ix = [], r = zar(17); for (let i = 0; i < say; i++) { const a = r() * 6.28, q = r() * .34, x = Math.cos(a) * q, z = Math.sin(a) * q, d = r() * 6.28, cx = Math.cos(d), cz = Math.sin(d), h = .78 + r() * .22, e = .06 + r() * .12; for (const D of L) { const B = p.length / 4; for (const [t, w] of D) for (const s of [-1, 1]) p.push(x + cx * e * t * t - cz * w * kal * s, h * t, z + cz * e * t * t + cx * w * kal * s, t); for (let k = 0; k < D.length - 1; k++) ix.push(B + k * 2, B + k * 2 + 1, B + k * 2 + 2, B + k * 2 + 1, B + k * 2 + 3, B + k * 2 + 2); } } const g = new THREE.InstancedBufferGeometry(); g.setAttribute('pos4', new THREE.Float32BufferAttribute(p, 4)); g.setIndex(ix); return g; };
-    const m = mal(P4 + `attribute vec4 iA; varying vec3 vP,vC; varying float vG; void main(){ float t=position.w, e=smoothstep(.34,.74,kesif(iA.xz)), ye=floor(iA.w*.1), bo=iA.w-ye*10.; ye/=9.; float a=iA.x*7.+iA.z*3.; vec3 l=position.xyz*bo*e; l.xz=vec2(cos(a)*l.x+sin(a)*l.z,cos(a)*l.z-sin(a)*l.x); float r=sin(uT*1.6+iA.x*.4+iA.z*.3)*.6+sin(uT*2.9+iA.x)*.3; l.xz+=vec2(.12,.06)*(r+.4)*t*t*(.7+uHava.y); float tn=.86+.28*fract(sin(dot(iA.xz,vec2(12.98,78.23)))*437.5); vC=mix(vec3(.15,.12,.03),mix(vec3(.42,.29,.080),vec3(.78,.49,.105),step(.71,t)),smoothstep(0.,.5,t))*tn; vC=mix(vC,mix(vec3(.045,.080,.014),vec3(.17,.32,.055),t),ye); vG=gunesG(iA.xz); vP=bend(iA.xyz+l); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`, `varying vec3 vP,vC; varying float vG; void main(){ float g=golge(vP,1.)*vG; vec3 v=normalize(vP-uKam); float s=max(dot(v,uL),0.); vec3 r=vC*(uGunR*.62*g+uGokR*.85)+vC*uGunR*s*s*s*.6*g; gl_FragColor=vec4(ton(pus(r,vP)),1.); }`, {}, { side: THREE.DoubleSide });
+    const m = mal(P4 + RUZGAR + `attribute vec4 iA; varying vec3 vP,vC; varying float vG; void main(){ float t=position.w, e=smoothstep(.62,.90,kesif(iA.xz)), ye=floor(iA.w*.1), bo=iA.w-ye*10.; ye/=9.; float a=iA.x*7.+iA.z*3.; vec3 l=position.xyz*bo*e; l.xz=vec2(cos(a)*l.x+sin(a)*l.z,cos(a)*l.z-sin(a)*l.x); float r=sin(uT*1.9+iA.x*.6+iA.z*.4)*.6+sin(uT*3.1+iA.x*1.4)*.3, es=esinti(iA.xz)*ruzG(); l.xz+=uHava.zw*((es*.62+.05+r*(.03+.10*es))*t*t); l.y*=1.-.14*es*t; float tn=.86+.28*fract(sin(dot(iA.xz,vec2(12.98,78.23)))*437.5); vC=mix(vec3(.15,.12,.03),mix(vec3(.42,.29,.080),vec3(.78,.49,.105),step(.71,t)),smoothstep(0.,.5,t))*tn; vC=mix(vC,mix(vec3(.045,.080,.014),vec3(.17,.32,.055),t),ye); vG=gunesG(iA.xz); vP=bend(iA.xyz+l); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`, `varying vec3 vP,vC; varying float vG; void main(){ float g=golge(vP,1.)*vG; vec3 v=normalize(vP-uKam); float s=max(dot(v,uL),0.); vec3 r=vC*(uGunR*.62*g+uGokR*.85)+vC*uGunR*s*s*s*.6*g; gl_FragColor=vec4(ton(pus(r,vP)),1.); }`, {}, { side: THREE.DoubleSide });
     const ekle = (g, d0, d1) => { const e = new THREE.Mesh(g, m); e.frustumCulled = false; e.visible = false; sahne.add(e); this.kart(g, e, false, d0, d1); }; ekle(demet(11, 1, [[[0, .008], [.74, .007]], [[.72, .012], [.81, .037], [.94, .032], [1.09, .003]]]), 0, 15); ekle(demet(6, 1.75, [[[0, .007], [.72, .007], [.85, .034], [1.08, .003]]]), 15, 42); ekle(demet(4, 3.6, [[[0, .007], [.76, .013], [1.07, .012]]]), 42, 1e9);
   }
   koy(x, y, z, s, yesil = 0) { super.koy(x, y, z, s + Math.round(yesil * 9) * 10); }

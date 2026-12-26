@@ -29,7 +29,9 @@ export const daireler = f => { daire = f; };
 const alan = K => { const { t, x, z, d = 0 } = K, c = Math.cos(d), s = Math.sin(d); let a = 1e9, b = 1e9, e = -1e9, f = -1e9; for (const i of [t.X, t.X + t.w]) for (const j of [t.Z, t.Z + t.d]) { const lx = i * GOZ, lz = j * GOZ, wx = x + c * lx + s * lz, wz = z + c * lz - s * lx; a = Math.min(a, wx); b = Math.min(b, wz); e = Math.max(e, wx); f = Math.max(f, wz); } return [a, b, e, f]; };
 const parcalar = ([a, b, e, f], is, pay = 0) => { for (let j = Math.max(0, Math.floor((b - pay + YAR) / PB)); j <= Math.min(PS - 1, Math.floor((f + pay + YAR) / PB)); j++) for (let i = Math.max(0, Math.floor((a - pay + YAR) / PB)); i <= Math.min(PS - 1, Math.floor((e + pay + YAR) / PB)); i++) is(j * PS + i); };
 /** Alandaki parçalar bir daha gerekince baştan kurulur */
-export const kirlet = (a, b, e, f) => parcalar([a, b, e, f], n => { par[n] = undefined; }, MENZIL + GOZ);
+/** Her yapı değişikliğinde artar: saklanan gölgeler buna bakar */
+export let surum = 0;
+export const kirlet = (a, b, e, f) => { surum++; parcalar([a, b, e, f], n => { par[n] = undefined; }, MENZIL + GOZ); };
 /** K: { t: kalıp, x, z, d: yön, y: kalıbın sıfırı, ... } Bilinen alanlar dışındakiler dokununca geri verilir */
 export function ekle(K) { if (!K.t) return K; K.y ??= 0; K.a = alan(K); parcalar(K.a, n => { const L = yigin.get(n); L ? L.push(K) : yigin.set(n, [K]); }); kirlet(...K.a); return K; }
 export function cikar(K) { if (!K?.a) return; parcalar(K.a, n => { const L = yigin.get(n); if (!L) return; const i = L.indexOf(K); if (i >= 0) L.splice(i, 1); if (!L.length) yigin.delete(n); }); kirlet(...K.a); K.a = null; }

@@ -6,8 +6,9 @@ Her kaynak oyuna girmeden önce değiştirildi: yeniden boyandı, yeniden biçim
   Kadın ve erkek bedeni, giysiler, saçlar, sakallar ve başlıklar bu tabanın üstüne bizim için üretildi.
 - Zemin ve kaya yüzeyleri: ambientCG (eski adı CC0 Textures), CC0 1.0. https://ambientcg.com
   Renkleri, dokuları ve kabartmaları yeniden hesaplandı. Dünyadaki yapı, kumaş ve kilim yüzeyleri sıfırdan üretildi.
-- Ağaçlar: ez-tree, Dan Greenheck, MIT. https://github.com/dgreenheck/ez-tree
-  Üreteç kendi tür ayarlarımızla çalıştırıldı, kabuk ve yaprak resimleri yeniden boyandı.
+- Ağaç kabuğu resimleri: ez-tree, Dan Greenheck, MIT. https://github.com/dgreenheck/ez-tree
+  Yeniden boyandı. Gövdeler, dallar ve yapraklar kendi üretecimizle sıfırdan yapıldı.
+- Gök, bulut ve sis: kendi hesabımız. Havanın ışığı nasıl dağıttığı ve bulutun içinden geçişi önceden hesaplanıp tabloya yazıldı.
 - Hareketler: CMU Graphics Lab Motion Capture Database. http://mocap.cs.cmu.edu
   The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
   Hareketler kendi iskeletimize aktarıldı, kesildi, döngüye alındı ve düzeltildi.
