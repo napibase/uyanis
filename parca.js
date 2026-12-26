@@ -1,8 +1,8 @@
 // Parça düzeni: her yapının hangi parçadan, hangi sırayla, nereye kurulduğu; elde taşınan malzeme; ev hakkı; yıkınca geri dönen.
 // Yalnız kural ve sayı: ekranı, dünyayı bilmez. Oyun ile sunucu aynı dosyayı kullanır.
-import { KURULUM } from './veri.js?v=91b92705';
-import { plan2 } from './plan2.js?v=91b92705';
-import { KOY_K, elHiz } from './cag.js?v=91b92705';
+import { KURULUM } from './veri.js?v=8e44b163';
+import { plan2 } from './plan2.js?v=8e44b163';
+import { KOY_K, elHiz } from './cag.js?v=8e44b163';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t;
 const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
@@ -144,7 +144,7 @@ export const EVLER = { cadir: { cag: 0, yatak: 1 }, kerpicev: { cag: 1, yatak: 4
 export const SANTIYE_EN = 6;
 export const evHak = cag => EV_HAK[kis(cag | 0, 0, EV_HAK.length - 1)];
 /** Bitmiş de olsa yarım da olsa her ev haktan düşer */
-export const evSay = yapi => yapi.filter(q => EVLER[q.t]).length;
+export const evSay = yapi => yapi.filter(q => EVLER[q.t] && !q.aile).length;
 /** Yeni ev kurulabilir mi. Döner: '' ya da sebebi */
 export function evOlmaz(id, yapi, cag) { if (!EVLER[id]) return ''; if (cag < 1 && id !== 'cadir') return 'Bu çağın evi yalnız çadırdır'; return evSay(yapi) >= evHak(cag) ? 'Önce birini yık' : ''; }
 /** Levhanın malzemesi: ilk çağda deri, Dikilitaş'ta ahşap, Bakır'dan sonra taş */

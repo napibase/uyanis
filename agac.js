@@ -1,6 +1,6 @@
 // Ağaçlar. Her ağaç bir iskelet ile aynı yaprak kümesinin döndürülmüş kopyalarından kurulur (agac_arac/uret.py).
 // Yakında her sürgün ayrı durur, ortada küme üç resme iner, uzakta ağacın on iki yönden çekilmiş resmi çizilir. Üçü de aynı kümelerden çıktığı için birinden ötekine geçerken biçim değişmez.
-import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=91b92705';
+import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=8e44b163';
 
 const OL = 16.3835, OLC = OL.toFixed(4); // köşe yeri tam sayı olarak durur: 1 = 16,38 metre
 /* Yaprağın ışığı: ön yüz, arkadan vuran güneşin süzülmesi, gölgeye düşen gök ışığı. Üç uzaklıkta da aynı hesap. g1: güneşten gelen (gölgeyle çarpılır), g2: gökten gelen. uz: gölge haritasının yetmediği yerde 1, taç kendi arkasını kendi karartır. gc: yaprak güneşi ne kadar geçirir (servinin pulu az, meşenin yaprağı çok) */

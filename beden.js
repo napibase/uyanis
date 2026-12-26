@@ -41,13 +41,13 @@ export function canTemiz(c, b) {
 /** Üşüme bu kadar olunca dinçlik gider, ısınana dek dolmaz */
 export const USUR = .4, MIDE_SN = 180;
 /** Çizginin varacağı tavan: yara, uykusuzluk ve inen tavan birlikte */
-export const tavanNe = (c, b) => Math.max(TAV_EN, (c.tav - (b.yara ? 15 : 0)) * (c.uyku < 20 ? .5 : 1));
+export const tavanNe = (c, b) => Math.max(TAV_EN, Math.min(b.ek?.tavan ?? 100, c.tav - (b.yara ? 15 : 0)) * (c.uyku < 20 ? .5 : 1));
 /** Tavan neden inik? Çizginin yanında bu yazar */
-export const nedenNe = (c, b) => b.mide > 0 ? 'Miden bozuk' : b.us > USUR ? 'Üşüyorsun' : c.su <= 0 ? 'Susuz kaldın' : c.tok <= 0 ? 'Aç kaldın' : b.yara ? 'Yaran açık' : c.uyku < 20 ? 'Uykun var' : c.tav < 97 ? 'Toparlanıyorsun' : '';
+export const nedenNe = (c, b) => b.mide > 0 ? 'Miden bozuk' : b.us > USUR ? 'Üşüyorsun' : c.su <= 0 ? 'Susuz kaldın' : c.tok <= 0 ? 'Aç kaldın' : b.yara ? 'Yaran açık' : c.uyku < 20 ? 'Uykun var' : c.tav < Math.min(97, b.ek?.tavan ?? 100) ? 'Toparlanıyorsun' : b.ek?.soz || '';
 /** Bedenin bir adımı. ne: { m: işin ağırlığı, ks: susama çarpanı, soguk: dakikada kaç dinçlik (0: üşütmez), sicak: ateş başında mı, yorul: yorgunluk çarpanı } */
 export function bedenAdim(c, b, ne, dt) {
-  const dk = dt / 60, m = ne.m, s = ne.soguk || 0; c.su = Math.max(0, c.su - suHiz(m, ne.ks || 1) * dk); c.tok = Math.max(0, c.tok - tokHiz(m) * dk); c.uyku = Math.max(0, c.uyku - 100 / UYKU_DK * dk);
-  b.us = kis(b.us + dk * (s > 0 ? .22 * s : ne.sicak ? -5 : -1.4), 0, 1); const us = b.us > USUR; let h = dincHiz(m, c.su, c.uyku, b.oz.day); if (h < 0) h *= ne.yorul || 1;
+  const dk = dt / 60, m = ne.m, s = ne.soguk || 0; c.su = Math.max(0, c.su - suHiz(m, ne.ks || 1) * dk); c.tok = Math.max(0, c.tok - tokHiz(m) * (b.ek?.ac || 1) * dk); c.uyku = Math.max(0, c.uyku - 100 / UYKU_DK * dk);
+  b.us = kis(b.us + dk * (s > 0 ? .22 * s : ne.sicak ? -5 : -1.4), 0, 1); const us = b.us > USUR; let h = dincHiz(m, c.su, c.uyku, b.oz.day); if (h < 0) h *= (ne.yorul || 1) * (b.ek?.yor || 1);
   if (b.mide > 0) { b.mide = Math.max(0, b.mide - dt); h = Math.min(h, 0) - 4; } if (us) h = Math.min(h, 0) - (s > 0 ? kis(s, 2, 6) : 2);
   const t = (c.su <= 0 ? -4 : 0) + (c.tok <= 0 ? -1.5 : 0) + (us ? -1 : 0); c.tav = kis(c.tav + (t || 2) * dk, TAV_EN, 100);
   const T = tavanNe(c, b); b.ust += kis(T - b.ust, -30 * dk, 30 * dk); c.din = h > 0 ? c.din < b.ust ? Math.min(b.ust, c.din + h * dk) : c.din : Math.max(0, c.din + h * dk); if (c.din > b.ust) c.din = Math.max(b.ust, c.din - 30 * dk); return h;

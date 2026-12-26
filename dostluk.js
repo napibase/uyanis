@@ -1,14 +1,14 @@
 // Dostluğun görünüşü: adların arasındaki dokuma, bilezik ile kuşak, iki renkli ayak izi, yere serilen örtü, tokalaşma ve kucaklaşma.
 // Köylülerle de oyuncularla da aynıdır. En çok altı bağ birden çizilir; ayarlardan kapatılabilir.
-import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=91b92705';
-import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=91b92705';
-import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=91b92705';
-import { kac } from './simge.js?v=91b92705';
+import { THREE, mal, golgeMal, N4, SON } from './temel.js?v=8e44b163';
+import { YV, YF, YAPI, Kalip, M } from './yapi.js?v=8e44b163';
+import { BOYA, YUN, MOTIF, bag } from './dokuma.js?v=8e44b163';
+import { kac } from './simge.js?v=8e44b163';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, BAG_EN = 6, SIRA = 8, W_ = 1024, H_ = 96, DB = ['Tanış', 'Ahbap', 'Dost', 'Can dostu'];
 export const UZAK_BAG = 8, YORUL = [1, 1, .9, .85];
 
 /** Bir sıra dokuma: sekiz motif yan yana, her düğüm eğik iplik gibi gölgelenir. Sol ucu sağ ucuna bağlanır */
-function sira(x, Y, m, r1, r2) {
+export function sira(x, Y, m, r1, r2) {
   const M = MOTIF[m], h = M.length, w = M[0].length, N = 8, W = 128, H = 21, k = W_ / W, kh = H_ / H, bos = (W / N - w) / 2, y0 = (H - h) >> 1, A = BOYA[r1], B = BOYA[r2]; let s = 7 + m * 31 + r1 * 7 + r2; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, abraj = Array.from({ length: H }, () => 1 + (r() - .5) * .09); // zemin ikinci boya, motif yün ile birinci boya
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let c = B; if (j === 0 || j === H - 1) c = YUN; else if (j === 1 || j === H - 2) c = A; else if ((j === 2 || j === H - 3) && i % 4 < 2) c = A; else { const n = Math.floor(i / (W / N)), a = i - n * (W / N) - Math.floor(bos), b = j - y0, q = b >= 0 && b < h && a >= 0 && a < w ? M[b][a] : '.'; if (q !== '.') c = (q === 'A') !== (n % 2 === 1) ? YUN : A; } const g = abraj[j] * (.95 + r() * .10); for (const [d, z] of [[0, 1.05], [1, .80]]) { x.fillStyle = `rgb(${c.map(v => Math.min(255, v * g * z) | 0).join()})`; x.fillRect(i * k, Y + (j + d * .5 + (i & 1 ? .12 : 0)) * kh, k + .4, kh * .55); } }
 }
@@ -55,9 +55,9 @@ export function dostlukKur(o, A, sahne, golgeS) {
   // ---------- adların arasındaki bağ ----------
   const E = document.createElement('div'); E.id = 'dostE'; document.body.append(E); let im = '', z0 = 0;
   /** Bu kişiyle aramız: 0 tanış, 1 ahbap, 2 dost, 3 can dostu */
-  const bas = p => p.tur === 'ornek' && o.tanisMi(p) ? o.dostB(p.no) : 0; D.bas = bas;
+  const bas = p => p.bagS !== undefined ? p.bagS : p.tur === 'ornek' && o.tanisMi(p) ? o.dostB(p.no) : 0; D.bas = bas;
   /** Yanındaki dostlar: en çok altı, en yakından uzağa */
-  function topla() { const b = o.ben, L = []; if (o.asama !== 'oyun' || o.AY.bag === false || !b || b.binek || o.C.z > 26 || o.gv?.kilitli()) return L; for (const p of o.sakin()) { if (!p.a.visible) continue; const d = Math.hypot(p.x - b.x, p.z - b.z); if (d > UZAK_BAG) continue; const s = bas(p); if (s) L.push({ p, s, d, ad: o.adi(p) }); } return L.sort((a, c_) => a.d - c_.d).slice(0, BAG_EN); }
+  function topla() { const b = o.ben, L = []; if (o.asama !== 'oyun' || o.AY.bag === false || !b || b.binek || o.C.z > 26 || o.gv?.kilitli()) return L; for (const p of o.ekler.length ? [...o.sakin(), ...o.ekKisi()] : o.sakin()) { if (!p.a.visible) continue; const d = Math.hypot(p.x - b.x, p.z - b.z); if (d > UZAK_BAG) continue; const s = bas(p); if (s) L.push({ p, s, d, ad: o.adi(p) }); } return L.sort((a, c_) => a.d - c_.d).slice(0, BAG_EN); }
   /** Dostunun yanında daha geç yorulursun */
   D.yorul = () => { let k = 1; for (const q of D.bag) k = Math.min(k, YORUL[q.s]); return k; };
   /** İki renkli ayak izi: yanında dostunla yürürken */
@@ -66,7 +66,7 @@ export function dostlukKur(o, A, sahne, golgeS) {
   /** Ahbabın seni görünce uzaktan el kaldırır; oyun saatiyle beş saatte bir */
   const elK = new Map(); function elKaldir(p, tt) { if (p.poz !== 'dur' || p.yol || p.rota || p.usta || tt - (elK.get(p.no) ?? -1e9) < 300) return; elK.set(p.no, tt); p.ac = Math.atan2(o.ben.x - p.x, o.ben.z - p.z); p.poz = 'el'; p.pozZ = tt + 2.4; }
   D.adim = (dt, tt, z) => {
-    if ((z0 -= dt) < 0) { z0 = .25; D.bag = topla(); for (const q of D.bag) q.no = satirNe(o.S.ad, q.ad); if (o.asama === 'oyun' && !o.gv?.kilitli()) for (const p of o.sakin()) { const u_ = Math.hypot(p.x - o.ben.x, p.z - o.ben.z); if (u_ > 7 && u_ < 18 && p.a.visible && bas(p)) { elKaldir(p, tt); break; } } const acik = document.body.classList.contains('pence') && document.body.classList.contains('dar'), k = D.bag.map(q => `${q.ad}|${q.s}`).join() + acik + o.S?.ad; if (k !== im) { im = k; E.innerHTML = acik ? '' : D.bag.map(q => `<div class="dbE b${q.s}"><span>${kac(o.S.ad)}</span><i${q.s > 1 ? ` style="background-image:url(${D.resim(o.S.ad, q.ad)})"` : ` style="--r1:rgb(${BOYA[q.no.r[0]].join()});--r2:rgb(${BOYA[q.no.r[1]].join()})"`}></i><span>${kac(q.ad)}</span><small>${DB[q.s]}</small></div>`).join(''); } }
+    if ((z0 -= dt) < 0) { z0 = .25; D.bag = topla(); for (const q of D.bag) q.no = satirNe(...(q.p.dokA || [o.S.ad, q.ad])); if (o.asama === 'oyun' && !o.gv?.kilitli()) for (const p of o.sakin()) { const u_ = Math.hypot(p.x - o.ben.x, p.z - o.ben.z); if (u_ > 7 && u_ < 18 && p.a.visible && bas(p)) { elKaldir(p, tt); break; } } const acik = document.body.classList.contains('pence') && document.body.classList.contains('dar'), k = D.bag.map(q => `${q.ad}|${q.s}|${q.p.bagAd || ''}`).join() + acik + o.S?.ad; if (k !== im) { im = k; E.innerHTML = acik ? '' : D.bag.map(q => `<div class="dbE b${q.s}${q.p.bagSin ? ' ' + q.p.bagSin : ''}"><span>${kac(o.S.ad)}</span><i${q.s > 1 ? ` style="background-image:url(${D.resim(...(q.p.dokA || [o.S.ad, q.ad]))})"` : ` style="--r1:rgb(${BOYA[q.no.r[0]].join()});--r2:rgb(${BOYA[q.no.r[1]].join()})"`}></i><span>${kac(q.ad)}</span><small>${q.p.bagAd || DB[q.s]}</small></div>`).join(''); } }
     for (const q of D.bag) if (q.s > 2 && q.d < 4 && o.ben.hiz > .8 && q.p.hiz > .8) { let f = (o.ben.faz - q.p.faz) % 6.2832; if (f > 3.1416) f -= 6.2832; if (f < -3.1416) f += 6.2832; q.p.faz += f * Math.min(1, dt * 1.6); } // can dostları eş adım yürür
     D.ser(A.takasKim?.()); nv = ni = 0; const yakin = z < 16; if (yakin) for (const q of D.bag) { if (q.s < 2) continue; for (const p of q === D.bag[0] ? [o.ben, q.p] : [q.p]) { if (!p.P || !p.a.visible) continue; bilezik(p, 8, 7, q.no.no); bilezik(p, 12, 11, q.no.no); if (q.s > 2) kusak(p, q.no.no); } }
     { const w = D.ortu; D.ortuT = kis(D.ortuT + (w ? dt * 2.4 : -dt * 3), 0, 1); if (w) D.ortuS = w; if (w && !esya) esyaKur(); if (esya) { const g_ = D.ortuT > .9 && !!D.ortuS; esya.a.visible = esya.b.visible = g_; if (g_) { const a = o.ben, q = D.ortuS.p, X = (a.x + q.x) / 2, Z = (a.z + q.z) / 2; esya.u.uKon.value.set(X, o.yuk(X, Z), Z); esya.u.uDon.value.set(0, Math.atan2(q.x - a.x, q.z - a.z)); } } if (D.ortuT > .02 && D.ortuS) ortu(o.ben, D.ortuS.p, D.ortuS.s, satirNe(o.S.ad, D.ortuS.ad).no); }

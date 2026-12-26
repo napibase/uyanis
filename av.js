@@ -1,12 +1,12 @@
 // Küçük av ve yaban keçisi. Sürülerin nerede olduğu saatten hesaplanır: herkes aynı sürüyü aynı yerde bulur.
 // Yerde toynak izi görür, okur, parlayan izi sürersin. Yavaş yürüyen, rüzgârı yüzüne alan yaklaşır; koşan ürkütür. Mızrak elden atılır, sonra yerden alınır.
-import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=91b92705';
-import { Kalip, YV, YF } from './yapi.js?v=91b92705';
-import { ALET } from './insan.js?v=91b92705';
-import { HAYVAN, Suru } from './hayvan.js?v=91b92705';
-import { Yer } from './doga.js?v=91b92705';
-import { ESYA, AV } from './veri.js?v=91b92705';
-import { kuc } from './simge.js?v=91b92705';
+import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=8e44b163';
+import { Kalip, YV, YF } from './yapi.js?v=8e44b163';
+import { ALET } from './insan.js?v=8e44b163';
+import { HAYVAN, Suru } from './hayvan.js?v=8e44b163';
+import { Yer } from './doga.js?v=8e44b163';
+import { ESYA, AV } from './veri.js?v=8e44b163';
+import { kuc } from './simge.js?v=8e44b163';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 /** Sürü bir otlakta kaç saniye kalır, izi kaç saniyede silinir, vurulanın yerine kaç saatte yenisi gelir */
@@ -59,7 +59,7 @@ export function avKur(o, A, ses, sahne, golgeS, h_) {
     if (s.kac && t - s.kac.t > s.kac.sn) { const h = s.H.find(h => !h.hal && h !== G.evc); if (h) s.yr = { x: h.x, z: h.z, bit: sn + 110, k: s.kac.t }; s.kac = null; s.ted = .35; }
     for (const h of s.H) {
       let v = 0, yon = h.ac, ot = 0, otu = 0, tx = h.x, tz = h.z; const T = h.T;
-      if (h === G.evc) { const a = B.ac + 2.7, u = Math.hypot(h.x - B.x, h.z - B.z); tx = B.x + Math.sin(a) * 1.9; tz = B.z + Math.cos(a) * 1.9; const d = Math.hypot(tx - h.x, tz - h.z); if (d > .5 && u > 1.6) { v = kis(d * 1.6, .7, 7.6); yon = Math.atan2(tx - h.x, tz - h.z); } else yon = Math.atan2(B.x - h.x, B.z - h.z); h.kuy = .9; }
+      if (h === G.evc) { const a = B.ac + 2.7, u = Math.hypot(h.x - B.x, h.z - B.z), L = G.kir ??= [], sn_ = L.at(-1); if (!sn_ || Math.hypot(sn_[0] - B.x, sn_[1] - B.z) > .9) L.push([B.x, B.z]); while (L.length && (L.length > 70 || Math.hypot(L[0][0] - h.x, L[0][1] - h.z) < .8)) L.shift(); /* geride kalınca senin bastığın yerden gelir: ağaca, kayaya takılmaz */ if (u > 4.2 && L.length > 1) { tx = L[0][0]; tz = L[0][1]; } else { tx = B.x + Math.sin(a) * 1.9; tz = B.z + Math.cos(a) * 1.9; } const d = Math.hypot(tx - h.x, tz - h.z); if (d > .5 && u > 1.6) { v = kis(Math.max(d, u > 4.2 ? u : 0) * 1.6, .7, 7.6); yon = Math.atan2(tx - h.x, tz - h.z); } else yon = Math.atan2(B.x - h.x, B.z - h.z); h.kuy = .9; }
       else if (h.hal === 'vur') { v = kar(6.4, 1.2, yum(0, h.sure, t - h.ht)); yon = h.yn + Math.sin(t * 5 + h.i) * .22; if (t - h.ht > h.sure) { h.hal = 'yat'; h.ht = t; if (h.mz) { h.mz.x = +h.x.toFixed(2); h.mz.z = +h.z.toFixed(2); } ses.dus?.(); } }
       else if (h.hal === 'yat') { otu = 1; ot = .85; }
       else if (s.kac) { v = (s.tur === 'ceylan' ? 9.2 : 7.8) * (1 - .55 * yum(s.kac.sn - 2, s.kac.sn, t - s.kac.t)) * (.93 + .12 * h.td); yon = s.kac.a + (h.td - .5) * .5 + (h.dn || 0); }
@@ -98,13 +98,13 @@ export function avKur(o, A, ses, sahne, golgeS, h_) {
 
   // ---------- keçiyi alıştırma ----------
   const agil = () => S().yapi.find(q => q.t === 'agil' && q.p === undefined && (q.hay || 0) < 4);
-  function besle(h) { const b = o.ben, t = U.uT.value; b.ac = Math.atan2(h.x - b.x, h.z - b.z); o.elIsi({ poz: 'ver', al: 'bohca', sn: 3.2, an: 3.0, tut: 1, on: -1, f: () => { let ok = false; o.hareket('-', 0, () => { ok = o.harca({ bugday: 2 }); }); if (!ok) return; h.guv = Math.min(3, h.guv + 1); h.besle = t + 9; h.bz = t + 14; h.s.ted = 0; S().evc = { id: h.id, n: h.guv, t: Date.now() }; ses.hayvan?.('keci', .6); if (h.guv >= 3) { G.evc = h; A.bildir('Sana alıştı, peşinden geliyor. Onu ağılına götür, koşma.', 'nisan', 6200); } else A.bildir(h.guv === 1 ? 'Elinden yedi ama hâlâ çekiniyor. Kıpırdama, biraz sonra yine ver.' : 'Artık senden kaçmıyor. Bir avuç daha ver.', '', 4800); o.kaydet(); } }); }
+  function besle(h) { const b = o.ben, t = U.uT.value; b.ac = Math.atan2(h.x - b.x, h.z - b.z); o.elIsi({ poz: 'ver', al: 'bohca', sn: 3.2, an: 3.0, tut: 1, on: -1, f: () => { let ok = false; o.hareket('-', 0, () => { ok = o.harca({ bugday: 2 }); }); if (!ok) return; h.guv = Math.min(3, h.guv + 1); h.besle = t + 9; h.bz = t + 14; h.s.ted = 0; S().evc = { id: h.id, n: h.guv, t: Date.now() }; ses.hayvan?.('keci', .6); if (h.guv >= 3) { G.evc = h; G.kir = []; A.bildir('Sana alıştı, peşinden geliyor. Onu ağılına götür, koşma.', 'nisan', 6200); } else A.bildir(h.guv === 1 ? 'Elinden yedi ama hâlâ çekiniyor. Kıpırdama, biraz sonra yine ver.' : 'Artık senden kaçmıyor. Bir avuç daha ver.', '', 4800); o.kaydet(); } }); }
   function evcAdim(t) { const h = G.evc; if (!h) return; const b = o.ben, u = Math.hypot(h.x - b.x, h.z - b.z); if (u > 30 || b.binek) { G.evc = null; h.guv = 2; S().evc = { id: h.id, n: 2, t: Date.now() }; return A.bildir('Keçi senden ayrı düştü, sürüsüne döndü.'); } const q = agil(); if (!q || Math.hypot(h.x - q.x, h.z - q.z) > o.kurB.agil.r - .4) return; G.evc = null; h.s.H = h.s.H.filter(w => w !== h); (S().avl ??= {})[h.id] = Date.now(); q.hay = (q.hay || 0) + 1; delete S().evc; S().ist.evcil = (S().ist.evcil || 0) + 1; o.xp('ciftci', 18); o.agilBak?.(); o.oba?.taze(); ses.seviye(); A.bildir(q.hay === 1 ? 'Yaban keçisi ağılına girdi. Artık senin: günü gelince sütünü sağarsın.' : `Ağılında ${q.hay} keçi oldu.`, 'nisan', 6800); o.gunluk('Bir yaban keçisini ağılına alıştırdın.'); o.nisanBak(); o.kaydet(true); A.tazele(); }
 
   // ---------- iş tuşu ----------
   G.hedef = bak => {
     const b = o.ben, t = U.uT.value, el = S().kus.el === 'mizrak' && S().env.mizrak > 0; if (b.binek || S().omuz) return; let en = null, eu = 1e9; for (const s of G.yakin) for (const h of s.H) { const u = Math.hypot(h.x - b.x, h.z - b.z); if (h.hal === 'yat') { if (u < 3) bak(u - 1.2, 1.9, () => { const y = !((S().env.tasbicak || 0) > 0); return { tur: 'koy', ad: y ? 'Taş bıçak gerek' : ad(h), soz: 'Yüz', ik: 'deri', yok: y, yer: [h.x, h.z, .6], r: 1, no: 'av' + h.id, yap: () => y ? A.bildir('Yüzmek için taş bıçak gerek.') : yuz(h) }; }); continue; } if (h.hal || h === G.evc) continue; if (h.tur === 'ykeci' && u < 3.5 && !s.kac && (S().env.bugday || 0) > 1 && !(h.bz > t) && !el && (h.guv || !s.H.some(w => w.guv))) { const q = agil(); bak(u - 2.6, 1, () => ({ tur: 'el', ad: q ? `Yaban keçisi ${h.guv}/3` : 'Önce ağıl kur', soz: 'Elinden yedir', ik: 'bugday', yok: !q, yer: [h.x, h.z, 1.2], r: 1, no: 'bs' + h.id, yap: () => q ? besle(h) : A.bildir('Keçiyi koyacak bitmiş bir ağılın olmalı.') })); } const f = Math.abs(fark(Math.atan2(h.x - b.x, h.z - b.z), o.C.yaw + Math.PI)); if (u < eu && u < 19 && f < .8 && gorus(h.x, h.z)) { eu = u; en = h; } }
-    if (el && en && !G.uc) { const p = tutma(eu, !!en.s.kac, oz().dik || 0, S().can.din < 20); bak(-1, 3, () => ({ tur: 'at', ad: `${ad(en)}, ${Math.round(eu / .75)} adım`, soz: p > .72 ? 'Fırlat' : en.s.kac ? 'Kaçıyor, yine de at' : p > .4 ? 'Uzak, yine de at' : 'Çok uzak', ik: 'mizrak', yer: [en.x, en.z, 1.1], r: .9, no: 'at' + en.id, yap: () => { b.ac = Math.atan2(en.x - b.x, en.z - b.z); o.elIsi({ poz: 'at', al: 'mizrak', sn: 1.25, an: .86, tut: 1, on: -1, f: () => { if (!en.hal) firlat(en, Math.hypot(en.x - b.x, en.z - b.z)); } }); } })); }
+    if (el && en && !G.uc) { const p = tutma(eu, !!en.s.kac, oz().dik || 0, S().can.din < 20); bak(-1, 3, () => ({ tur: 'at', ad: `${ad(en)}, ${Math.round(eu / .75)} adım`, soz: p > .72 ? 'Fırlat' : en.s.kac ? 'Kaçıyor, yine de at' : p > .4 ? 'Uzak, yine de at' : 'Çok uzak', ik: 'mizrak', yer: [en.x, en.z, 1.1], r: .9, no: 'at' + en.id, yap: () => { { const n = o.ekSor('olmaz', 'av'); if (n) { ses.hata?.(); return A.bildir(n + '.'); } } b.ac = Math.atan2(en.x - b.x, en.z - b.z); o.elIsi({ poz: 'at', al: 'mizrak', sn: 1.25, an: .86, tut: 1, on: -1, f: () => { if (!en.hal) firlat(en, Math.hypot(en.x - b.x, en.z - b.z)); } }); } })); }
     const iz = G.izL?.[0]; if (iz && !(G.sur && G.sur.s === iz[4] && G.sur.bit - 70 > t)) { const u = Math.hypot(iz[0] - b.x, iz[1] - b.z); if (u < 1.7) bak(u + .2, 2, () => ({ tur: 'el', ad: iz[3] < .3 ? 'Taze iz' : 'Eski iz', soz: 'İzi oku', ik: 'iz', yer: [iz[0], iz[1], .2], r: .5, no: 'iz' + iz[4].no, yap: () => izSur(iz) })); }
   };
   /** En yakın otlak: rehber oraya yollar */

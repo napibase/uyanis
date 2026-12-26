@@ -6,4 +6,5 @@ export const MOTIF = [[".....A.....", "....ABA....", "...AB.BA...", "..AB.A.BA..
 /** Adlardan çıkan sayı: sıra önemli değildir, Türkçe harfler ayrı sayılır */
 const say = t => { let a = 0x811c9dc5, b = 0x1b873593; for (const c of t) { const k = c.codePointAt(0); a = Math.imul(a ^ k, 0x01000193) >>> 0; b = Math.imul(b ^ k, 0x85ebca6b) >>> 0; b ^= b >>> 13; } a ^= b >>> 16; a = Math.imul(a, 0xc2b2ae35) >>> 0; return [(a ^ a >>> 15) >>> 0, (b ^ a >>> 7) >>> 0]; };
 /** İkilinin dokuması: [motif, boya, boya]. Sekiz motif, yedi boya: 336 çeşit */
-export function bag(a, b) { const [h, g] = say([String(a), String(b)].sort().join('|')), n = BOYA.length, i = h % n, j = (i + 1 + (h >>> 9) % (n - 1)) % n; return [(g >>> 5) % MOTIF.length, i, j]; }
+export const OZEL = new Map(); // ad ikilisi: [motif, boya, boya]. Yeni kurulan ailenin dokuması iki aileden birer renk alır, addan çıkmaz
+export function bag(a, b) { const an = [String(a), String(b)].sort().join('|'), oz = OZEL.get(an); if (oz) return oz; const [h, g] = say(an), n = BOYA.length, i = h % n, j = (i + 1 + (h >>> 9) % (n - 1)) % n; return [(g >>> 5) % MOTIF.length, i, j]; }

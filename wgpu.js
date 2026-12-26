@@ -1,7 +1,7 @@
 /** WebGPU çizicisi: three.js'in sahnesini, malzemesini ve geometrisini okur, kendi çizer. Gölgelendiriciler golgeler.json'da hazır gelir (wgpu/cevir.mjs GLSL kaynağından üretir).
  *  Dokuya çizerken görüntü baş aşağı çevrilir: satır sırası WebGL'dekiyle aynı kalır, gölgelendiriciler iki yolda da aynıdır. */
 import * as THREE from './three.module.min.js?v=c8692da0';
-import { golgeAd } from './golge_ad.js?v=91b92705';
+import { golgeAd } from './golge_ad.js?v=8e44b163';
 const SAR = { 1000: 'repeat', 1001: 'clamp-to-edge', 1002: 'mirror-repeat' }, KARS = { [THREE.LessEqualCompare]: 'less-equal', [THREE.LessCompare]: 'less', [THREE.GreaterEqualCompare]: 'greater-equal' };
 const BICIM = { [THREE.RGBAFormat]: { [THREE.UnsignedByteType]: ['rgba8unorm', 4], [THREE.HalfFloatType]: ['rgba16float', 8] }, [THREE.RGFormat]: { [THREE.UnsignedByteType]: ['rg8unorm', 2], [THREE.HalfFloatType]: ['rg16float', 4] }, [THREE.RedFormat]: { [THREE.UnsignedByteType]: ['r8unorm', 1], [THREE.HalfFloatType]: ['r16float', 2] } };
 const SIKI = { 37810: ['astc-5x5-unorm', 5], 37812: ['astc-6x6-unorm', 6], 33776: ['bc1-rgba-unorm', 4] }, MIP = new Set([THREE.LinearMipmapLinearFilter, THREE.LinearMipmapNearestFilter, THREE.NearestMipmapNearestFilter, THREE.NearestMipmapLinearFilter]);

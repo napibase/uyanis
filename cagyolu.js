@@ -1,8 +1,8 @@
 // Çağ yolu: bir sonraki çağa ne kaldığı. Dört başlık vardır: nüfus, bilgi, eser, sınav. Görev listesinin yerini tutar; ödülü eşya değil, çağın kendisidir.
-import { TARIF, KURULUM } from './veri.js?v=91b92705';
-import { MASAL } from './gun.js?v=91b92705';
-import { CAGLAR, CAG_NUFUS, HAZIR, BILGI_ID, ESER, SINAV, gercekGun, emekNe, EMEK_TAM, EMEK_YARIM } from './cag.js?v=91b92705';
-import * as PR from './parca.js?v=91b92705';
+import { TARIF, KURULUM } from './veri.js?v=8e44b163';
+import { MASAL } from './gun.js?v=8e44b163';
+import { CAGLAR, CAG_NUFUS, HAZIR, BILGI_ID, ESER, SINAV, gercekGun, emekNe, EMEK_TAM, EMEK_YARIM } from './cag.js?v=8e44b163';
+import * as PR from './parca.js?v=8e44b163';
 export { CAGLAR, CAG_NUFUS };
 const tarif = al => TARIF.find(t => t.al === al).ver, yapi = id => KURULUM.find(k => k.id === id).ver, bitmis = (S, t) => S.yapi.some(q => q.t === t && q.p === undefined) ? 1 : 0, var1 = v => [v ? 1 : 0, 1];
 /** Hünerler: v: [var, gerek] senin bilgin, ac: sen nasıl öğrenirsin, nasil: satıra dokununca açılan, izle: adım adım gösterilecek iş */
@@ -48,5 +48,5 @@ export function yaklasanlar(o) {
   const kes = Object.values(S.kes || {}).map(h => (h + 8) * SA - n).filter(k => k > 0).sort((a, b) => a - b); if (kes.length) ek(kes.length > 1 ? `Kestiğin ${kes.length} ağaç` : 'Kestiğin ağaç', 'Fidanı eski boyuna varacak', kes[0]);
   if (sn && sn.hal !== 'gecti') { const a = SINAV.find(q => q.id === sn.id).ad; if (sn.hal === 'haber') ek(a, sn.id === 'firtina' ? 'Haberi geldi, gece çökünce kopacak' : 'Haberi geldi, kilere azık yığın', sn.bas - n); else if (sn.hal === 'surer') ek(a, 'Kül dinecek', sn.son - n); else ek(a, 'Yeniden denenebilir', sn.bas - n); } if (S.oba?.sol > n) ek('Şölen', 'Konuklar evine dönecek', S.oba.sol - n);
   if (S.ders) ek(`${S.ders.kim} ders veriyor`, 'Anlattığını öğrenmiş olacaksın', S.ders.bas + S.ders.sure - n);
-  return L.sort((a, b) => a[2] - b[2]);
+  for (const e of o.ekler || []) e.takvim?.(ek); return L.sort((a, b) => a[2] - b[2]);
 }

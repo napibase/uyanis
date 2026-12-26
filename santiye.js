@@ -1,12 +1,12 @@
 // Şantiye: parça parça kurmanın oyundaki işleyişi. Omuzda kütük, kucakta taş, yerdeki yığın; saydam yapıya parça koyma, geri alma, vazgeçme, yıkma;
 // köylülerin yardımı, iki kişilik kiriş, yarım yapının siperi, evin levhası. Kurallar parca.js'te, biçimler parca3d.js'te.
-import { THREE } from './temel.js?v=91b92705';
-import { Kume } from './yapi.js?v=91b92705';
-import { ESYA } from './veri.js?v=91b92705';
-import * as PR from './parca.js?v=91b92705';
-import { Santiye, Levha, TASI3 } from './parca3d.js?v=91b92705';
-import { DikitM } from './dikit.js?v=91b92705';
-import { e, s, kuc } from './simge.js?v=91b92705';
+import { THREE } from './temel.js?v=8e44b163';
+import { Kume } from './yapi.js?v=8e44b163';
+import { ESYA } from './veri.js?v=8e44b163';
+import * as PR from './parca.js?v=8e44b163';
+import { Santiye, Levha, TASI3 } from './parca3d.js?v=8e44b163';
+import { DikitM } from './dikit.js?v=8e44b163';
+import { e, s, kuc } from './simge.js?v=8e44b163';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const KOY_SOZ = { kutuk: 'Kütüğü koy', iritas: 'Taşı yerleştir', kiris: 'Kirişi oturt', kapi: 'Kapıyı tak', tas: 'Taşı diz', dal: 'Dalı çat', saz: 'Sazı ört', ip: 'Bağla', kil: 'Kili sıva', kerpic: 'Kerpici ör', kereste: 'Keresteyi çak', tugla: 'Tuğlayı ör', odun: 'Odunu diz', bugday: 'Yığ' };
 const SES = { kutuk: 'odun', kiris: 'odun', kapi: 'odun', dal: 'odun', odun: 'odun', kereste: 'odun', iritas: 'tas', tas: 'tas', tugla: 'tas' };
@@ -41,11 +41,11 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
   const bosalt = () => { S().omuz = null; o.ben.tasi = null; G.es = null; for (const u of G.usta) if (u.hal === 'es') u.hal = 'bos'; o.elAyar(); o.yukTaze(); A.tazele(); };
   /** Yerdeki kütüğü, taşı alır */
   G.al = q => {
-    if (S().omuz || !kaldirir(q.m)) return; const b = o.ben, uz = () => Math.hypot(q.x - b.x, q.z - b.z), al = () => { if (!S().yg.includes(q)) return; b.ac = Math.atan2(q.x - b.x, q.z - b.z); const es = q.m === 'kiris' ? esBul() : null, ek = q.m === 'kiris' ? es ? { es: 1 } : { tek: 1 } : undefined; o.elIsi({ poz: 'al', sn: 1.25, an: .62, uz: [.16, kis(uz(), .4, .72)], yuklu: 1, f: () => { const L = S().yg, i = L.indexOf(q); if (i < 0) return; L.splice(i, 1); G.kirli = true; ses.vur(SES[q.m] || 'odun'); omuzla(q.m, ek); if (es) esKur(es); if (ek) A.bildir(ek.es ? `${G.es.ad} öteki ucundan tuttu. Yavaş yürü.` : 'Kirişi tek başına sürüklüyorsun, üç kat yavaş gidersin. Yanında biri olsa ucundan tutardı.', '', 5200); o.kaydet(); } }); };
+    { const n = o.ekSor('olmaz', q.m); if (n) { ses.hata?.(); return A.bildir(n + '.'); } } if (S().omuz || !kaldirir(q.m)) return; const b = o.ben, uz = () => Math.hypot(q.x - b.x, q.z - b.z), al = () => { if (!S().yg.includes(q)) return; b.ac = Math.atan2(q.x - b.x, q.z - b.z); const es = q.m === 'kiris' ? esBul() : null, ek = q.m === 'kiris' ? es ? { es: 1 } : { tek: 1 } : undefined; o.elIsi({ poz: 'al', sn: 1.25, an: .62, uz: [.16, kis(uz(), .4, .72)], yuklu: 1, f: () => { const L = S().yg, i = L.indexOf(q); if (i < 0) return; L.splice(i, 1); G.kirli = true; ses.vur(SES[q.m] || 'odun'); omuzla(q.m, ek); if (es) esKur(es); if (ek) A.bildir(ek.es ? `${G.es.ad} öteki ucundan tuttu. Yavaş yürü.` : 'Kirişi tek başına sürüklüyorsun, üç kat yavaş gidersin. Yanında biri olsa ucundan tutardı.', '', 5200); o.kaydet(); } }); };
     if (uz() < 1.25) return al(); const k = .85 / uz(); o.git(q.x + (b.x - q.x) * k, q.z + (b.z - q.z) * k, () => { if (uz() < 2) al(); });
   };
   /** Taşlıkta duran iri taş: kucağa alınır */
-  G.yerdenKucak = (m, f) => { if (S().omuz || !kaldirir(m)) return false; f(); omuzla(m); return true; };
+  G.yerdenKucak = (m, f) => { { const n = o.ekSor('olmaz', m); if (n) { ses.hata?.(); A.bildir(n + '.'); return false; } } if (S().omuz || !kaldirir(m)) return false; f(); omuzla(m); return true; };
   /** Önüne bırakır. sus: başka işe geçerken */
   G.birak = sus => { const w = S().omuz; if (!w) return false; const b = o.ben, a = b.ac, u = w.m === 'kiris' ? .4 : 1.0; let x = b.x + Math.sin(a) * u, z = b.z + Math.cos(a) * u; if (!o.kara(x, z)) { x = b.x; z = b.z; } G.yereKoy(w.m, x, z, w.m === 'kiris' ? G.kirD ?? a : w.m === 'kutuk' ? a + 1.571 : a); bosalt(); if (!sus) { ses.vur(SES[w.m] || 'odun'); o.kaydet(); } return true; };
   /** Baltayla yarılan kütük dört odun verir */
@@ -89,7 +89,7 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
   };
   /** Emekle ilerleyen parça: tuşa basılı tuttukça kazılır, yontulur, boyanır. Alet şarttır */
   G.isle = (q, m) => {
-    const p = parcaBul(q, m); if (!p) return; const E = PR.ISLEK[m], al = E.al.find(a => S().env[a]), h = o.oba.emekHiz(q, p.w); if (E.al.length && !al) { ses.hata(); return A.bildir(m === 'dikit' ? 'Taş yontmak için çekiç ya da taş bıçak gerek.' : 'Kazmak için kürek ya da taş kazma gerek.'); } if (!h.gun) { ses.hata(); return A.bildir('Bu mevsim eserde yapabileceğin kadar çalıştın. Yeni mevsimde sürdürürsün.', '', 5200); }
+    { const n = o.ekSor('olmaz', m); if (n) { ses.hata(); return A.bildir(n + '.'); } } const p = parcaBul(q, m); if (!p) return; const E = PR.ISLEK[m], al = E.al.find(a => S().env[a]), h = o.oba.emekHiz(q, p.w); if (E.al.length && !al) { ses.hata(); return A.bildir(m === 'dikit' ? 'Taş yontmak için çekiç ya da taş bıçak gerek.' : 'Kazmak için kürek ya da taş kazma gerek.'); } if (!h.gun) { ses.hata(); return A.bildir('Bu mevsim eserde yapabileceğin kadar çalıştın. Yeni mevsimde sürdürürsün.', '', 5200); }
     const b = o.ben, yap = () => { const p = parcaBul(q, m); if (!p || q.p === undefined) return; const h = o.oba.emekHiz(q, p.w), g = al === 'kazma' ? 1.5 : 1; b.ac = Math.atan2(p.d[0] - b.x, p.d[2] - b.z); if (h.dikiliyor && G.dkt) { const y = G.dkt.cekYer(q, p.w, 0); if (Math.hypot(b.x - y[0], b.z - y[1]) > .9) { if (G.cekZ && U.uT.value - G.cekZ < 5) { b.ac = Math.atan2(p.d[0] - b.x, p.d[2] - b.z); } else { G.cekZ = U.uT.value; return o.git(y[0], y[1], () => { if (o.TUS.b || o.TUS.kilit) yap(); }); } } else G.cekZ = 0; } G.is_ = { q, w: p.w, t: U.uT.value }; if (h.dikiliyor && h.eller < h.gerek && G.elS !== p.w.no) { G.elS = p.w.no; A.bildir(`Taşı dikmek beş el ister, ${h.eller} kişisiniz. Kütük ve kaldıraçla üç katı sürer.`, '', 5200); }
       o.elIsi({ poz: h.dikiliyor ? 'olta' : E.poz, al: h.dikiliyor || !al ? null : ESYA[al].el || al, sn: 5, an: 5, tut: 1, efor: 1, on: -1, f: () => { }, her: (dt, guc) => { if (q.p === undefined) return; G.is_.t = U.uT.value; const sn = dt * guc / 1.4 * g; if (al && ESYA[al].day) o.aletEskit(al, dt / 3600 * .6); G.isT = (G.isT || 0) + dt; if (E.ses && G.isT > .92) { G.isT = 0; ses.vur(E.ses); const d = p.d; o.toz(d[0] + (Math.random() - .5) * .5, d[1], d[2] + (Math.random() - .5) * .5, m === 'dikit' ? 'tas' : 'kil'); } BDoz(dt * .5); G.emekVer(q, p.w, o.oba.emekYaz(q, p.w, sn), S().ad, 1); } }); };
     if (p.u < (h.dikiliyor ? 6 : 1.7)) return yap(); const M = mesh(q), c = Math.atan2(b.x - p.d[0], b.z - p.d[2]), R = Math.min(1.5, .75 + M.yari[p.w.no] * .5), y = o.KT.yakinBos(p.d[0] + Math.sin(c) * R, p.d[2] + Math.cos(c) * R, .3, o.kara, 8) || [p.d[0], p.d[2]]; o.git(y[0], y[1], () => { if (o.TUS.b || o.TUS.kilit) yap(); });
@@ -170,7 +170,7 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
   // ---------- mülk levhası ----------
   const LV = new Map();
   /** Yakındaki evlerin levhası asılır, uzaklaşınca kalkar. Levha evin kurulduğu çağın malzemesindendir */
-  function levhalar(z) { const b = o.ben, g = new Set(); if (z < 60) for (const m of o.yapiM()) { const q = m.q, w = PR.EVLER[q.t]; if (!w || q.p !== undefined || Math.hypot(q.x - b.x, q.z - b.z) > 46) continue; const ad_ = m.komsu ? o.komsuAd(m.komsu) : S().ad, k = `${no(q)}|${q.t}|${ad_}|${q.e || 0}`; g.add(k); if (!LV.has(k)) LV.set(k, new Levha(sahne, golgeS, q, m.y, o.yapB(q).m, PR.mulkSoz(ad_), PR.levhaNe(q.t === 'cadir' ? 0 : KB[q.t].cag), o.yuk)); } for (const [k, L] of LV) if (!g.has(k)) { L.sil(); LV.delete(k); } }
+  function levhalar(z) { const b = o.ben, g = new Set(); if (z < 60) for (const m of o.yapiM()) { const q = m.q, w = PR.EVLER[q.t]; if (!w || q.p !== undefined || Math.hypot(q.x - b.x, q.z - b.z) > 46) continue; const ad_ = q.aile?.ad || (m.komsu ? o.komsuAd(m.komsu) : S().ad), k = `${no(q)}|${q.t}|${ad_}|${q.e || 0}`; g.add(k); if (!LV.has(k)) LV.set(k, new Levha(sahne, golgeS, q, m.y, o.yapB(q).m, PR.mulkSoz(ad_), PR.levhaNe(q.t === 'cadir' ? 0 : KB[q.t].cag), o.yuk)); } for (const [k, L] of LV) if (!g.has(k)) { L.sil(); LV.delete(k); } }
   G.levha = () => [...LV.values()];
 
   // ---------- yapı yanındaki yazılar ----------
@@ -179,7 +179,7 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
   function etiket() {
     const b = o.ben, L = []; if (o.asama === 'oyun' && o.C.z < 40 && !o.kurma && !o.haritaMi() && !o.gv.kilitli()) {
       let en = null, eu = 9; for (const q of G.kalan()) { const u = uzakta(q); if (u < eu) { eu = u; en = q; } } if (en) { const M = mesh(en), w = PR.sayim(en.t, en.p), sr = new Set(PR.siradaki(en.t, en.p).map(v => v.m)); if (M) for (const m in w) { const bos = M.L.filter(v => v.m === m && !PR.konmus(en.p, v.no)), dolu = !bos.length, tk = no(en) + m; if (!dolu) delete TMZ[tk]; else if ((TMZ[tk] ??= en.kim && w[m][1] ? U.uT.value : -99) + 9 < U.uT.value) continue; const R = dolu ? M.L.filter(v => v.m === m) : bos; let x = 0, y = -1e9, z = 0; for (const v of R) { const c = M.orta[v.no]; x += c[0]; z += c[2]; y = Math.max(y, c[1]); } const d = dunya(en, M, [x / R.length, y + .25, z / R.length]), is = bos.length && bos.every(v => v.is) ? bos[0].is : null, si = is ? M.L.filter(v => v.is === is) : null; L.push([`m${m}`, d, is || m, is ? `${ad(is)} ${si.filter(v => PR.konmus(en.p, v.no)).length}/${si.length}` : `${ad(m)} ${w[m][0]}/${w[m][1]}`, dolu ? 'tm' : sr.has(m) ? 'sr' : '']); } }
-      for (const m of o.yapiM()) { const q = m.q; if (!PR.EVLER[q.t] || q.p !== undefined) continue; const u = Math.hypot(q.x - b.x, q.z - b.z) - KB[q.t].r; if (u > 7) continue; L.push([`e${no(q)}`, [q.x, m.y + m.boy + .35, q.z], 'ev', PR.mulkSoz(m.komsu ? o.komsuAd(m.komsu) : S().ad), 'mulk']); }
+      for (const m of o.yapiM()) { const q = m.q; if (!PR.EVLER[q.t] || q.p !== undefined) continue; const u = Math.hypot(q.x - b.x, q.z - b.z) - KB[q.t].r; if (u > 7) continue; L.push([`e${no(q)}`, [q.x, m.y + m.boy + .35, q.z], 'ev', PR.mulkSoz(q.aile?.ad || (m.komsu ? o.komsuAd(m.komsu) : S().ad)), 'mulk']); }
     }
     const im = L.map(q => `${q[0]}|${q[3]}|${q[4]}`).join(); if (im !== etK) { etK = im; E.innerHTML = L.map(q => `<div class="snE ${q[4]}">${q[4] === 'mulk' ? s('ev') : e(q[2])}<b>${q[3]}</b></div>`).join(''); } G.etL = L;
   }

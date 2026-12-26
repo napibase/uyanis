@@ -1,8 +1,8 @@
 // Gövde: beden kurallarının (beden.js) oyundaki işleyişi. Yorulma ve yorgun düşme, soluk, üşüme, yara, mide, su içme ve doldurma, uyku, uyanma, ev sandığı.
-import * as BD from './beden.js?v=91b92705';
-import { ESYA } from './veri.js?v=91b92705';
-import { DUS, dusEgri } from './insan.js?v=91b92705';
-import { kuc, sureY } from './simge.js?v=91b92705';
+import * as BD from './beden.js?v=8e44b163';
+import { ESYA } from './veri.js?v=8e44b163';
+import { DUS, dusEgri } from './insan.js?v=8e44b163';
+import { kuc, sureY } from './simge.js?v=8e44b163';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
 export function govdeKur(o, A, ses) {
@@ -22,17 +22,17 @@ export function govdeKur(o, A, ses) {
   G.hizK = () => { const c = can(), b = bed(); return G.zem * (b.mide > 0 ? .65 : 1) * (b.us > BD.USUR ? .92 : 1) * (c.din < BD.TITRE ? .9 : 1) * (G.sen ? .5 : 1) * (G.ogur > 0 ? .15 : 1) * (o.gs?.hizK() ?? 1); };
   G.isK = () => (bed().mide > 0 ? .6 : 1) * (can().tok < 25 ? .8 : 1);
   /** Koşamaz: mide bozukken, 42 kilonun üstünde, sendelerken */
-  G.kosmaz = () => bed().mide > 0 || !!S().omuz || o.yukK.i >= 3 || !!G.sen;
-  G.kilitli = () => !!(G.dus || G.uyk || G.soru); G.mesgul = () => G.kilitli();
+  G.kosmaz = () => !!o.ekSor('olmaz', 'kos') || bed().mide > 0 || !!S().omuz || o.yukK.i >= 3 || !!G.sen;
+  G.kilitli = () => !!(G.dus || G.uyk || G.soru || G.otL > 0 || o.ekler.length && o.ekSor('kilitli')); G.mesgul = () => G.kilitli();
 
   // ---------- her adımda ----------
   G.adim = (dt, t) => {
-    const s = S(), c = s.can, b = s.bed, ben = o.ben; cevre(dt); G.zem += (G.zemH - G.zem) * Math.min(1, dt * 3); if (G.uyk) return uykuAdim(dt); if (G.soru) return;
+    const s = S(), c = s.can, b = s.bed, ben = o.ben; cevre(dt); G.zem += (G.zemH - G.zem) * Math.min(1, dt * 3); if (G.otL > 0) G.otL -= dt; if (G.uyk) return uykuAdim(dt); if (G.soru) return;
     const gid = ben.hiz > .3 && !G.dus, y = o.yukK; let m, gd = false; if (G.dus) m = BD.MET.otur; else if (ben.binek) m = ben.hiz > .5 ? BD.MET.kurek : BD.MET.otur; else if (gid) { m = BD.metHiz(Math.max(G.ist, 1)); gd = true; } else if (G.calis) m = BD.MET[G.calis] || 3; else if (o.elIs) m = BD.MET.topla; else m = ben.poz === 'otur' || o.uretCalisir ? BD.MET.otur : BD.MET.dur;
     const din0 = c.din; BD.bedenAdim(c, b, { m: BD.efor(m, y.t, gd), ks: y.su, soguk: G.soguk, sicak: G.sicak, yorul: (G.calis && b.nef <= 0 ? 1.35 : 1) * (o.dst?.yorul() || 1) }, dt); if (G.ates < .95 && !G.dus && !ben.binek) { c.din = Math.max(0, c.din - BD.ATES_SN * dt); uyar('yan', 'Ateş yakıyor, geri çekil.', 6); }
     if ((G.oz += dt) > 1) { const dk = G.oz / 60; G.oz = 0; if (gid) { BD.ozGelis(b, 'day', dk * (m > 5 ? 2 : 1)); BD.ozGelis(b, 'dik', dk * .7); if (y.t > 20) BD.ozGelis(b, 'guc', dk * .6); } if (G.calis && G.calis !== 'el') { BD.ozGelis(b, 'guc', dk * (m > 5 ? 1 : .3)); BD.ozGelis(b, 'day', dk * .5); } if (G.calis === 'el' || G.calis === 'imece') BD.ozGelis(b, 'el', dk); }
     belirti(c, b, ben, dt, t, gid, y); mideAdim(c, b, ben, dt, t); if (G.dus) return dusAdim(dt, t); dokul(dt, ben, gid);
-    if (G.sen) { G.sen.t += dt; G.sap = Math.sin(t * 3.1) * .55; if (ben.poz === 'otur' && c.din > 0) G.sen = null; else if (G.sen.t >= G.sen.sn) { G.sen = null; dusBasla(); } } else { G.sap = 0; if (c.din <= 0 && din0 >= 0 && !ben.at && !ben.binek && ben.poz !== 'otur') { const sn = BD.dusmeSn(); if (sn) { G.sen = { t: 0, sn }; o.elIptal(); if (s.is) o.isiBirak(true); A.titre?.([30, 60, 30]); } else dusBasla(); } }
+    if (G.sen) { G.sen.t += dt; G.sap = Math.sin(t * 3.1) * .55; if (ben.poz === 'otur' && c.din > 0) G.sen = null; else if (G.sen.t >= G.sen.sn) { G.sen = null; dusBasla(); } } else { G.sap = 0; if (c.din <= 0 && din0 >= 0 && !ben.at && !ben.binek && ben.poz !== 'otur') { if (b.ek?.otur) { o.elIptal(); if (s.is) o.isiBirak(true); o.tusBirak(true); o.durt(ben); ben.hiz = 0; c.din = .5; G.otL = 3.4; o.pozVer('otur'); A.bildir('Dizlerin tutmadı, oturdun. Soluklan, biraz sonra kalkarsın.', '', 5200); return; } const sn = BD.dusmeSn(); if (sn) { G.sen = { t: 0, sn }; o.elIptal(); if (s.is) o.isiBirak(true); A.titre?.([30, 60, 30]); } else dusBasla(); } }
   };
   /** Çizgiden önce beden söyler: soluk sesi, inip kalkan omuz, kararan kenar */
   function belirti(c, b, ben, dt, t, gid, y) {
@@ -106,8 +106,8 @@ export function govdeKur(o, A, ses) {
   G.sar = () => { const b = bed(); if (!b.yara) return A.bildir('Sarılacak yaran yok.'); o.elIsi({ poz: 'dik', sn: 3.4, an: 3.1, al: 'kumas', f: () => { if (!o.harca({ sargi: 1 })) return; b.yara = 0; A.bildir('Yaranı sardın.'); A.tazele(); o.kaydet(); } }); };
 
   // ---------- ev, sandık, uyku ----------
-  const evler = G.evler = () => S().yapi.filter(q => BD.EV[q.t] && o.yapiBitti(q)), evYakin = G.evYakin = m => evler().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.yapB(q).r + m) || null;
-  const sandiklar = () => S().yapi.filter(q => BD.SANDIK[q.t] && o.yapiBitti(q)), evNo = q => `${q.x}:${q.z}`; G.sandikYakin = m => sandiklar().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.yapB(q).r + m) || null;
+  const evler = G.evler = () => S().yapi.filter(q => BD.EV[q.t] && !q.aile && o.yapiBitti(q)), evYakin = G.evYakin = m => evler().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.yapB(q).r + m) || null;
+  const sandiklar = () => S().yapi.filter(q => BD.SANDIK[q.t] && !q.aile && o.yapiBitti(q)), evNo = q => `${q.x}:${q.z}`; G.sandikYakin = m => sandiklar().find(q => Math.hypot(q.x - o.ben.x, q.z - o.ben.z) < o.yapB(q).r + m) || null;
   G.sanKg = q => BD.kilo(q.san || {}, kg); G.sanEn = q => BD.SANDIK[q.t];
   /** Sandığa koyar, sandıktan alır. zorla: sığmasa da koyar (uyanırken heybe hiç kaybolmaz) */
   G.sanKoy = (q, id, n, zorla) => { const s = S(); n = Math.min(n, s.env[id] || 0); if (!zorla) { const yer = G.sanEn(q) - G.sanKg(q), en = kg(id) ? Math.floor(yer / kg(id) + 1e-6) : n; if (en < 1) { A.bildir('Sandık doldu.'); return 0; } n = Math.min(n, en); } if (n < 1 || !o.hareket('snk', [evNo(q)], () => o.harca({ [id]: n }))) return 0; const e = q.san ??= {}; e[id] = (e[id] || 0) + n; return n; };

@@ -1,10 +1,10 @@
 // Oba: topluluğun oyundaki işleyişi. Köylüyü çağırma, kiler ve odun yığını, nüfusun hesabı, çağın dört şartı, eserde emek, akşam ateş başı,
 // şölen, iki sınav (Büyük fırtına, Yanardağ) ve çağın açılışı. Kurallar cag.js'te; burada yalnız dünya, ekran ve ses vardır.
-import { ESYA, SAKIN } from './veri.js?v=91b92705';
-import * as CG from './cag.js?v=91b92705';
-import * as PR from './parca.js?v=91b92705';
-import { bilgiNe } from './cagyolu.js?v=91b92705';
-import { s, kuc } from './simge.js?v=91b92705';
+import { ESYA, SAKIN } from './veri.js?v=8e44b163';
+import * as CG from './cag.js?v=8e44b163';
+import * as PR from './parca.js?v=8e44b163';
+import { bilgiNe } from './cagyolu.js?v=8e44b163';
+import { s, kuc } from './simge.js?v=8e44b163';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), GUN = 24 * 6e4, SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On'];
 /** Köylünün obadaki işi: azık getirir, odun yığar, su taşır, ötekiler eserde çalışır */
 export const KOYLU_IS = { 0: 'azik', 4: 'azik', 10: 'azik', 13: 'azik', 1: 'odun', 3: 'su' }, IS_SOZ = { azik: 'azık getirir', odun: 'ateşe odun yığar', su: 'temiz su taşır', el: 'eserde çalışır' };
@@ -23,10 +23,10 @@ export function obaKur(o, A, ses) {
 
   // ---------- nüfus, bilgi, eser ----------
   /** Obadaki herkes: sen, komşu oyuncular, çağrılan köylüler */
-  G.kisi = () => { const q = O(), L = [{ ad: S().ad, tur: 'sen', yatak: S().yapi.some(y => PR.EVLER[y.t] && y.p === undefined), ac: S().can.tok <= 0 }]; for (const [id, k] of o.komsular()) if (k.oba === q.ad) L.push({ ad: k.ad, id, tur: 'oyuncu', yatak: k.yapi.some(y => PR.EVLER[y.t]), ac: false }); for (const u of q.uye) L.push({ ad: SAKIN[u.no].ad, is: KOYLU_IS[u.no] || 'el', no: u.no, tur: 'koylu', yatak: true, ac: !!u.ac }); return L; };
+  G.kisi = () => { const q = O(), L = [{ ad: S().ad, tur: 'sen', yatak: S().yapi.some(y => PR.EVLER[y.t] && y.p === undefined), ac: S().can.tok <= 0 }]; for (const [id, k] of o.komsular()) if (k.oba === q.ad) L.push({ ad: k.ad, id, tur: 'oyuncu', yatak: k.yapi.some(y => PR.EVLER[y.t]), ac: false }); for (const u of q.uye) L.push({ ad: SAKIN[u.no].ad, is: KOYLU_IS[u.no] || 'el', no: u.no, tur: 'koylu', yatak: true, ac: !!u.ac }); for (const e of o.ekler) e.hane?.(L); return L; };
   G.nufus = () => CG.nufusSay(G.kisi());
   /** Obada bilinen hünerler: { hüner: bilenlerin adları } */
-  G.bilen = () => { const r = {}, ek = (k, ad) => (r[k] ??= []).push(ad); for (const L of CG.BILGI_ID) for (const k of L) if (bilgiNe(k, S())) ek(k, 'Sen'); for (const u of O()?.uye || []) for (const k of KOYLU_BIL[u.no] || []) ek(k, SAKIN[u.no].ad); return r; };
+  G.bilen = () => { const r = {}, ek = (k, ad) => (r[k] ??= []).push(ad); for (const L of CG.BILGI_ID) for (const k of L) if (bilgiNe(k, S())) ek(k, 'Sen'); for (const u of O()?.uye || []) for (const k of KOYLU_BIL[u.no] || []) ek(k, SAKIN[u.no].ad); for (const e of o.ekler) e.bilen?.(ek); return r; };
   G.bilinen = () => new Set(Object.keys(G.bilen()));
   /** Çağın eseri: { es, q: yapının kaydı, oran, kal: kalan saniye } */
   G.eser = () => { const es = CG.ESER[G.cag()], q = bul(es.id) || null; return { es, q, oran: !q ? 0 : q.p === undefined ? 1 : PR.oranP(q.t, q.p, q.em), kal: q ? PR.kalanSn(q.t, q.p, q.em) : PR.toplamSn(es.id) }; };
@@ -74,7 +74,7 @@ export function obaKur(o, A, ses) {
   G.emekHiz = (q, w) => { const b = KB[q.t], e = q.em?.[w.no] || 0, eser = b.eser && b.id !== 'kurulus', L = eser ? G.yardimL(q) : (o.gs?.usta || []).filter(u => u.q === q), el = PR.elNe(w, e, 1 + L.length), g = eser ? CG.emekNe(O().em, S().ad, CG.gercekGun(Date.now())) : 1; return { ...el, eller: 1 + L.length, gun: g, toplam: g * el.hiz * (1 + (eser ? G.yardimK(q) : L.length * .5)) }; };
   G.emekYaz = (q, w, sn) => { const h = G.emekHiz(q, w); if (KB[q.t].eser && q.t !== 'kurulus') { const es = CG.ESER.find(e => e.id === q.t), say = CG.emekYaz(O().em, S().ad, sn, CG.gercekGun(Date.now()), CG.santiyeGun(es)); return say * h.hiz * (1 + G.yardimK(q)); } return sn * h.toplam; };
   /** Eserin başına en çok dört köylü gelir; dikerken beş el olur */
-  function eserCagir() { const { q } = G.eser(), gs = o.gs; if (!gs) return; const L = gs.usta.filter(u => u.tur === 'eser'), b = o.ben, u = q && q.p !== undefined && q.t !== 'kurulus' ? Math.hypot(q.x - b.x, q.z - b.z) - KB[q.t].r : 1e9; if (u > 30 || G.f || o.saat() < 5.5 || o.saat() > 21) { if (L.length && (u > 60 || G.f || o.saat() > 21)) for (const w of L) gs.ustaBirak(w); return; } const en = CG.YARDIM_EN + (G.solenMi() ? 2 : 0); if (L.length >= en) return; for (const p of o.sakin()) { if (L.length + gs.usta.filter(u => u.tur === 'eser' && !L.includes(u)).length >= en) break; if (p.usta || !(G.uyeMi(p.no) || G.solenMi() && o.tanisMi(p)) || p.no === 10 || G.uyeMi(p.no) && KOYLU_IS[p.no] === 'azik' && O().uye.length > 6) continue; if (p.oba) birak(p); yakinla(p, q); gs.ustaEkle(p, q, 'eser'); } }
+  function eserCagir() { const { q } = G.eser(), gs = o.gs; if (!gs) return; const L = gs.usta.filter(u => u.tur === 'eser'), b = o.ben, u = q && q.p !== undefined && q.t !== 'kurulus' ? Math.hypot(q.x - b.x, q.z - b.z) - KB[q.t].r : 1e9; if (u > 30 || G.f || o.saat() < 5.5 || o.saat() > 21) { if (L.length && (u > 60 || G.f || o.saat() > 21)) for (const w of L) gs.ustaBirak(w); return; } const en = CG.YARDIM_EN + (G.solenMi() ? 2 : 0); if (L.length >= en) return; for (const p of o.sakin()) { if (L.length + gs.usta.filter(u => u.tur === 'eser' && !L.includes(u)).length >= en) break; if (p.usta || !(G.uyeMi(p.no) || G.solenMi() && o.tanisMi(p)) || p.no === 10 || G.uyeMi(p.no) && KOYLU_IS[p.no] === 'azik' && O().uye.length > 6) continue; if (p.oba) birak(p); yakinla(p, q); gs.ustaEkle(p, q, 'eser'); } for (const p of o.ekSor('eserde') || []) { if (gs.usta.filter(u => u.tur === 'eser').length >= en) break; if (!p.usta) { yakinla(p, q); gs.ustaEkle(p, q, 'eser'); } } }
 
   // ---------- köylünün taşı ve akşam ateş başı ----------
   /** Gözden uzaktaki köylünün yolu kısalır: obanın kırk beş metre dışında belirir, oradan yürüyerek gelir */
