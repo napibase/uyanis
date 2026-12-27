@@ -1,6 +1,6 @@
 // Para, piyasa ve devlet. Oyunun içini bilmez; sunucu da bu dosyayı kullanacak.
 // Bütün para tam sayıdır ve mangırla tutulur: on mangır bir gümüş sikke. Para yalnız darphanede doğar, sonra yalnız el değiştirir.
-import { ESYA, SAKIN, hash } from './veri.js?v=c3d310e5';
+import { ESYA, SAKIN, hash } from './veri.js?v=06bd192c';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, GG = 864e5, r2 = x => Math.round(x * 100) / 100;
 /** Devletin alışı ve satışı (piyasanın kaçı), rafının ve kişi hakkının sınırı, pazar vergisi (yüzde), kasanın ilk parası */
 export const SIKKE = 10, ALIS = .35, SATIS = 1.5, RAF = 10, HAK = 3, VERGI = 5, KASA0 = 20000;

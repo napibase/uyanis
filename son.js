@@ -1,6 +1,6 @@
 // Sahne ekrandan küçük bir dokuya çizilir, her karede yarım noktadan az kaydırılır. Kareler üst üste birleşince ekranın tam çözünürlüğü ve yumuşak kenar çıkar (BIR).
 // Sonra ışık taşması, sabah ve akşam ışık demetleri, keskinlik ve renk düzeni. İki çizicide de aynı yol: satırlar aşağıdan yukarı.
-import { THREE, U, topla, KR, YC, YARICAP, egri } from './temel.js?v=c3d310e5'; import { KisiHiz } from './insan.js?v=c3d310e5';
+import { THREE, U, topla, KR, YC, YARICAP, egri } from './temel.js?v=06bd192c'; import { KisiHiz } from './insan.js?v=06bd192c';
 const V = `varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(uv*2.-1.,0.,1.); }`;
 // dörtte bire küçült: rgb parlak yerler, a gök perdesi (cisimler a=1 yazar, gök 0)
 const PAR = `varying vec2 vU; uniform sampler2D uG; uniform vec4 uP; void main(){ vec2 q=vU, p=uP.xy; vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*p; vec4 t=texture2D(uG,q+o); float l=max(t.r,max(t.g,t.b)); s+=vec4(t.rgb*smoothstep(.80,1.,l)*(l*l),(1.-t.a)*(.25+.75*smoothstep(.35,1.,l))); } gl_FragColor=s*.25; }`;

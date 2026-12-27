@@ -1,5 +1,5 @@
 // Gezegen işçisi: veriyi açar, uzak kürenin renk ve yön dokularını kurar, sonra istenen pencereleri üretir. Açık kalır.
-import { GN, GR, gezegenOku, gYuk, yon, kureye, yuzBul } from './gezegen.js?v=c3d310e5'; import { pencereKur, gezegenEk, gz1, gz2, yerOz } from './pencere.js?v=c3d310e5';
+import { GN, GR, gezegenOku, gYuk, yon, kureye, yuzBul } from './gezegen.js?v=06bd192c'; import { pencereKur, gezegenEk, gz1, gz2, yerOz } from './pencere.js?v=06bd192c';
 const ys = (a, b, x) => { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 /** Kuşakların uzaktan rengi, doğrusal ışıkta: açık yer ve orman */
 const RNK = [[.74, .78, .83], [.165, .140, .080], [.085, .098, .046], [.100, .118, .036], [.235, .185, .066], [.140, .138, .046], [.430, .285, .135], [.060, .112, .026]], ORM = [[.7, .7, .7], [.10, .10, .05], [.026, .044, .024], [.032, .056, .016], [.09, .10, .03], [.052, .072, .024], [.16, .15, .05], [.018, .052, .012]];
