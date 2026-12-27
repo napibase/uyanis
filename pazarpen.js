@@ -1,9 +1,9 @@
 // Pazarın sayfaları: tezgâhlar, muhtarın tezgâhı, senin sergin, fiyat yazma, alışveriş defteri.
-import { ESYA, SAKIN } from './veri.js?v=1a83c4df';
-import { s, e, kac, sayi, kuc, iye, uzakY } from './simge.js?v=1a83c4df';
-import { iyelik } from './parca.js?v=1a83c4df';
-import { birim, fiyatY } from './para.js?v=1a83c4df';
-import { tarih, tarihY } from './takvim.js?v=1a83c4df';
+import { ESYA, SAKIN } from './veri.js?v=c3d310e5';
+import { s, e, kac, sayi, kuc, iye, uzakY } from './simge.js?v=c3d310e5';
+import { iyelik } from './parca.js?v=c3d310e5';
+import { birim, fiyatY } from './para.js?v=c3d310e5';
+import { tarih, tarihY } from './takvim.js?v=c3d310e5';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 /** Köyün ödeme birimi: 5 sikke, 4 gümüş, 3 arpa, daha öncesi takas. Muhtarın olduğu yerde sikke geçer */
 let BR = 5; export const birimKur = c => { BR = c; };

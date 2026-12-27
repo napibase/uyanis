@@ -1,12 +1,12 @@
 // Şantiye: parça parça kurmanın oyundaki işleyişi. Omuzda kütük, kucakta taş, yerdeki yığın; saydam yapıya parça koyma, geri alma, vazgeçme, yıkma;
 // köylülerin yardımı, iki kişilik kiriş, yarım yapının siperi, evin levhası. Kurallar parca.js'te, biçimler parca3d.js'te.
-import { THREE } from './temel.js?v=1a83c4df';
-import { Kume } from './yapi.js?v=1a83c4df';
-import { ESYA } from './veri.js?v=1a83c4df';
-import * as PR from './parca.js?v=1a83c4df';
-import { Santiye, Levha, TASI3 } from './parca3d.js?v=1a83c4df';
-import { DikitM } from './dikit.js?v=1a83c4df';
-import { e, s, kuc } from './simge.js?v=1a83c4df';
+import { THREE } from './temel.js?v=c3d310e5';
+import { Kume } from './yapi.js?v=c3d310e5';
+import { ESYA } from './veri.js?v=c3d310e5';
+import * as PR from './parca.js?v=c3d310e5';
+import { Santiye, Levha, TASI3 } from './parca3d.js?v=c3d310e5';
+import { DikitM } from './dikit.js?v=c3d310e5';
+import { e, s, kuc } from './simge.js?v=c3d310e5';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const KOY_SOZ = { kutuk: 'Kütüğü koy', iritas: 'Taşı yerleştir', kiris: 'Kirişi oturt', kapi: 'Kapıyı tak', tas: 'Taşı diz', dal: 'Dalı çat', saz: 'Sazı ört', ip: 'Bağla', kil: 'Kili sıva', kerpic: 'Kerpici ör', kereste: 'Keresteyi çak', tugla: 'Tuğlayı ör', odun: 'Odunu diz', bugday: 'Yığ' };
 const SES = { kutuk: 'odun', kiris: 'odun', kapi: 'odun', dal: 'odun', odun: 'odun', kereste: 'odun', iritas: 'tas', tas: 'tas', tugla: 'tas' };

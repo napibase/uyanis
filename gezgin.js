@@ -1,7 +1,7 @@
 // Gezen pencere: oyuncu gezegende yürüdükçe çevresinin haritası işçide hazırlanır, ekran kartına parça parça yüklenir, hazır olunca tek karede değişir.
 // Ev bölgesi hep bellekte kalır; köy, sen uzaktayken de yaşar. Yerlerin kalıcı adresi evin haritasındaki koordinattır.
-import { THREE, U, KR, bolgeDokulari, dokuTak } from './temel.js?v=1a83c4df';
-import { EV, kureye, duze, tasi, cevir, aralik } from './gezegen.js?v=1a83c4df';
+import { THREE, U, KR, bolgeDokulari, dokuTak } from './temel.js?v=c3d310e5';
+import { EV, kureye, duze, tasi, cevir, aralik } from './gezegen.js?v=c3d310e5';
 const VV = 1025 * 1025, KK = 512 * 512, FO = 8192, BOS = [], C3 = [0, 0, 0];
 export const EV_CIK = 1985, EV_DON = 1950, EV_HAZ = 1500, GEZ_YENI = 760, GEZ_SON = 1500; // metre: evden çıkış, eve dönüş, hazırlığa başlama, yeni pencere, bekleme sınırı
 export function gezginKur(D) {

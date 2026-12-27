@@ -1,6 +1,6 @@
 // Gezegenin bütünü: pencerenin dışında kalan altı yüz. Yer yer parçalara ayrılır, uzaklaştıkça seyrek ağ çizilir; ufkun arkası hiç çizilmez.
-import { THREE, U, KR, YC, mal } from './temel.js?v=1a83c4df';
-import { GN, GR, YUZ_EKSEN, yon, yuzBul } from './gezegen.js?v=1a83c4df';
+import { THREE, U, KR, YC, mal } from './temel.js?v=c3d310e5';
+import { GN, GR, YUZ_EKSEN, yon, yuzBul } from './gezegen.js?v=c3d310e5';
 export const KN = 128, PAR = 8; // keşif ızgarası (yüz kenarı), yüz başına parça
 /** Yüksekliğin bayta yazılışı: deniz altı 0-63, kara 64-255 */
 export const kodAc = b => b < 64 ? -60 * (1 - b / 64) ** 2 : 270 * ((b - 64) / 191) ** 2, kodla = h => h <= 0 ? Math.max(0, Math.round(63 - 63 * Math.sqrt(Math.min(1, -h / 60)))) : Math.min(255, 65 + Math.round(190 * Math.sqrt(Math.min(1, h / 270))));

@@ -1,5 +1,5 @@
 // Uyanış Adası: ortak ışık, gölge, gezegen eğriliği ve doku takımı.
-import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=1a83c4df';
+import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=c3d310e5';
 THREE.ColorManagement.enabled = false;
 export { THREE };
 /** Ekranın eni ve boyu. Tarayıcıya her karede sorulmaz: her soru sayfa düzenini yeniden hesaplatır */
@@ -16,9 +16,9 @@ export const U = {
   uR: { value: YARICAP }, uT: { value: 0 }, uN: { value: 0 }, uZ: { value: 20 }, uPx: { value: .001 }, uAb: { value: 1 }, uKam: { value: v3(0, 10, 10) },
   uL: { value: v3(.5, .6, .5).normalize() }, uGunR: { value: v3(3, 2.8, 2.5) }, uGokR: { value: v3(.4, .5, .7) }, uYerR: { value: v3(.25, .22, .18) }, uUfuk: { value: v3(.6, .7, .8) }, uUst: { value: v3(.2, .4, .8) }, uHale: { value: v3(1, .8, .5) }, uSis: { value: v3(.8, .85, .9) },
   uPoz: { value: 1 }, uPusK: { value: .001 }, uPusA: { value: 1 }, uKure: { value: 0 }, uUzay: { value: 0 }, uHava: { value: new THREE.Vector4(.3, 0, 0, 0) }, // bulutluluk, yağmur, rüzgâr x, z
-  uE: { value: null }, uYer: { value: null }, uY1: { value: null }, uY2: { value: null }, uQ1: { value: null }, uQ2: { value: null }, uRenk: { value: null }, uYuzey: { value: null }, uYaprak: { value: null }, uYuz: { value: null },
+  uOt: { value: null }, uE: { value: null }, uYer: { value: null }, uY1: { value: null }, uY2: { value: null }, uQ1: { value: null }, uQ2: { value: null }, uRenk: { value: null }, uYuzey: { value: null }, uYaprak: { value: null }, uYuz: { value: null },
   uGolge: { value: null }, uGolgeO: { value: null }, uYerG: { value: null }, uYerU: { value: null }, uGM2: { value: new THREE.Matrix4() }, uSal: { value: new THREE.Vector4() }, uPis: { value: null }, uGM: { value: new THREE.Matrix4() }, uGB: { value: 1024 }, uGA: { value: 1 }, uGoz: { value: new THREE.Vector4(0, 1, 0, 0) }, uIsg: { value: 0 }, uLk: { value: new THREE.Vector2() }, uBen: { value: new THREE.Vector4(0, 0, 0, 0) }, uDus: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uKes: { value: new THREE.Vector4() }, uEv: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uEvK: { value: [new THREE.Vector2(), new THREE.Vector2()] }, // önü kapatan yapı: yer, yarı en ve boy | kesim yüksekliği, ne kadar açık
-  uAt: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uAtG: { value: 0 }, uTit: { value: 0 }, uKat: { value: new THREE.Vector4(0, 0, 0, 0) }, // harita katmanları
+  uAt: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uAtG: { value: 0 }, uTit: { value: 0 }, uMb: { value: 0 }, uKat: { value: new THREE.Vector4(0, 0, 0, 0) }, // harita katmanları
   uGs: { value: v3(.5, .6, .5).normalize() }, uKul: { value: 0 }, uGokT: { value: null }, uBulT: { value: null }, uBulR: { value: v3(1, 1, 1) }, uSisY: { value: new THREE.Vector4(0, .08, 0, 0) }, // güneşin gerçek yeri (gece ufkun altında), göğün dokusu, bulut, alçak sis (gözdeki yoğunluk, 1/boy)
 };
 
@@ -64,7 +64,7 @@ vec3 yerGolge(vec3 p){ if(uGA<.5) return vec3(1.,0.,1.); vec2 f=(uGM2*vec4(p,1.)
 #endif
 `, YERG_U = 'uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolgeO; uniform sampler2D uYerG,uYerU; uniform float uGA,uGB; uniform vec4 uSal;\n';
 export const ISIK = SISN + `
-uniform mediump vec3 uGunR,uGokR,uYerR,uUfuk,uUst,uHale,uSis; uniform mediump float uKul; uniform float uPoz,uPusK,uPusA,uKure,uUzay,uGB,uGA,uAtG,uTit; uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolge,uGolgeO; uniform sampler2D uYerG,uYerU; uniform vec4 uSal,uAt[4],uGoz,uKat,uEv[2]; uniform vec2 uEvK[2]; uniform sampler2DArray uRenk,uYuzey; uniform sampler2D uYaprak;
+uniform mediump vec3 uGunR,uGokR,uYerR,uUfuk,uUst,uHale,uSis; uniform mediump float uKul; uniform float uPoz,uPusK,uPusA,uKure,uUzay,uGB,uGA,uAtG,uTit,uMb; uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolge,uGolgeO; uniform sampler2D uYerG,uYerU; uniform vec4 uSal,uAt[4],uGoz,uKat,uEv[2]; uniform vec2 uEvK[2]; uniform sampler2DArray uRenk,uYuzey; uniform sampler2D uYaprak;
 mediump vec3 lin(mediump vec3 c){ return c*c*(c*.305+.695); }
 mediump vec3 ton(mediump vec3 c){ mediump float z=uPoz; c=min(c*z,vec3(60.)); c=(c*(2.51*c+.10))/(c*(2.43*c+.68)+.14); c=clamp(c,0.,1.); mediump vec3 s=sqrt(c), q=sqrt(s); return s*.948160+q*.098693-c*.046852; } // x^0.4545, üs almadan
 mediump float kenar(vec3 n,vec3 v){ mediump float k=1.-clamp(dot(n,v),0.,1.); k*=k; return k*k; } // yüzeyin kenarı. Eksiye düşen sayının üssü bazı telefonlarda siyah nokta basar
@@ -77,9 +77,9 @@ float golge(vec3 p,float ndl){
 #if defined(DUSUK)||defined(TEKG)
   r=texture(uGolge,s);
 #elif defined(TEL)
-  float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*3.1416; vec2 y=vec2(cos(a),sin(a))*1.15*t; r=.5*(texture(uGolge,s+vec3(y,0.))+texture(uGolge,s-vec3(y,0.)));
+  float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))+uTit)*3.1416; vec2 y=vec2(cos(a),sin(a))*1.15*t; r=.5*(texture(uGolge,s+vec3(y,0.))+texture(uGolge,s-vec3(y,0.)));
 #else
-  float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*1.5708, c=cos(a)*1.35*t, q=sin(a)*1.35*t; r=.25*(texture(uGolge,s+vec3(c,q,0.))+texture(uGolge,s+vec3(-q,c,0.))+texture(uGolge,s+vec3(-c,-q,0.))+texture(uGolge,s+vec3(q,-c,0.)));
+  float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))+uTit)*1.5708, c=cos(a)*1.35*t, q=sin(a)*1.35*t; r=.25*(texture(uGolge,s+vec3(c,q,0.))+texture(uGolge,s+vec3(-q,c,0.))+texture(uGolge,s+vec3(-c,-q,0.))+texture(uGolge,s+vec3(q,-c,0.)));
 #endif
   r=min(r,texture(uGolgeO,s)); return mix(1.,r,smoothstep(0.,.17,kn));
 #endif
@@ -93,14 +93,16 @@ mediump vec3 kulR(mediump vec3 c,mediump float y,vec3 p,mediump float ao){ if(uK
 mediump vec3 isik(mediump vec3 c,mediump vec3 n,vec3 p,mediump float g,mediump float ao){ mediump vec3 Lm=uL, yu=yukari(p); c=kulR(c,dot(n,yu),p,ao); mediump float d=max(dot(n,Lm),0.), y=dot(n,yu)*.5+.5; return c*((uGunR*d*g+mix(uYerR,uGokR,y)*ao)*gunduz(p)+atesI(p,n)); }
 mediump vec3 pus(mediump vec3 c,vec3 p){ vec4 s=sisN(p,uHale,uUst,uPusK,uPusA,uKure); return c*s.w+s.xyz; }
 vec3 tasNrm(vec3 n,vec3 T,vec3 B,vec2 t){ return normalize(n+T*t.x+B*t.y); }
-float esik(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); }
+float esik(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uTit); } // eşik her karede kayar: kareler birleşince noktalı geçiş pürüzsüz olur
 bool pencereK(vec3 p,float k){ if(uGoz.w<=0.) return false; vec3 g=uGoz.xyz-uKam, q=p-uKam; float L=length(g), t=dot(q,g)/(L*L); if(t<.02||(1.-t)*L<.45) return false; float d=length(q-g*t)/t; return d<(uGoz.w*.72+min(uGoz.w*.22,.28)*esik())*k; }
 bool pencere(vec3 p){ return pencereK(p,1.); }
 bool yakinda(vec3 p){ if(uGoz.w<=0.) return false; float d=length(p-uKam); return d<3.&&esik()>smoothstep(1.2,3.,d); } // merceğe yapışan dam ekranı kapatmaz
 /** Oyuncunun önüne giren yapı bel hizasından yukarısını açar. Dönen: 0 dokunma, 1 at, 2 kesitin altında kalan duvar */
 int damAc(vec3 p){ for(int i=0;i<2;i++){ if(uEvK[i].y<=0.) continue; vec2 d=abs(p.xz-uEv[i].xy); if(d.x<uEv[i].z&&d.y<uEv[i].w){ if(p.y>uEvK[i].x){ if(esik()<uEvK[i].y) return 1; } else if(uEvK[i].y>.5) return 2; } } return 0; }
 // k: modelin payı. 1'e kadar noktalar açılır, 2'den sonrası bir önceki modelin bıraktığı noktalardır: iki model birbirine karışarak değişir
-float gecis(float k){ if(k>=.999&&k<=1.5) return 1.; float g=k>1.5?3.-k:k; return clamp(g+(fract(esik()+uTit)-.5)*.25*step(.002,g)*step(g,.998),0.,1.); } // iki biçim birbirine karışırken bunun örtme payı
+/* Tek örnekli çizimde kısmi örtme: nokta ya çizilir ya çizilmez, kareler birleşince yumuşak kenar olur */
+bool ortme(float a){ return a<=fract(esik()+.37); }
+float gecis(float k){ if(k>=.999&&k<=1.5) return 1.; float g=k>1.5?3.-k:k; return clamp(g+(esik()-.5)*.25*step(.002,g)*step(g,.998),0.,1.); } // iki biçim birbirine karışırken bunun örtme payı
 `;
 /** Sis köşede bir kez hesaplanır: küçük yüzeylerde (yaprak, ot, duman) nokta nokta hesaplananla göz ayırt etmez. Renk = renk * vPs.w + vPs.xyz */
 export const SISV = `
@@ -130,8 +132,12 @@ export const esinti = (x, z, t = U.uT.value) => { x += U.uPw.value.z; z += U.uPw
 export const topla = m => { window.malListe?.push(m); return m; };
 const liste = []; let ozellik = {};
 /** Ortak malzeme kurucusu. Kalite değişince bütün malzemeler yeniden derlenir. */
+/** Yüzey dokuları ekranın gerçek çözünürlüğüne göre okunur: sahne küçük çizildiği için doku bir iki basamak daha keskin alınır (uMb) */
+const DOKU_K = /\btexture(?:2D)?\(\s*(?:uRenk|uYuzey|uYaprak|uPis|uYuz|uKm|uTR|uTN|uOt)\s*,/g;
+export const keskinOku = s => { let o = '', i = 0, m; DOKU_K.lastIndex = 0; while (m = DOKU_K.exec(s)) { let d = 0, j = m.index; for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && !--d) break; } o += s.slice(i, j) + ',uMb'; i = DOKU_K.lastIndex = j; } return o + s.slice(i); };
 export function mal(vs, fs, ek = {}, o = {}) {
-  const m = new THREE.ShaderMaterial({ vertexShader: ORTAK + vs, fragmentShader: ORTAK + ISIK + fs, uniforms: { ...U, ...ek }, ...o }); m.userData.taban = { ...(o.defines || {}) }; m.defines = { ...m.userData.taban, ...ozellik }; liste.push(m); return topla(m);
+  fs = keskinOku(fs); const ORT_I = keskinOku(ORTAK + ISIK);
+  const m = new THREE.ShaderMaterial({ vertexShader: ORTAK + vs, fragmentShader: ORT_I + fs, uniforms: { ...U, ...ek }, ...o }); m.userData.taban = { ...(o.defines || {}) }; m.defines = { ...m.userData.taban, ...ozellik }; liste.push(m); return topla(m);
 }
 export function golgeMal(vs, fs, ek = {}, o = {}) { // gölge haritası için aynı köşe gölgelendirici
   const m = new THREE.ShaderMaterial({ vertexShader: ORTAK + 'uniform mat4 uGM;\n' + vs, fragmentShader: ORTAK + ISIK + fs, uniforms: { ...U, ...ek }, side: THREE.DoubleSide, ...o }); m.defines = { ...(o.defines || {}), GOLGE: 1 }; return topla(m);
@@ -152,11 +158,11 @@ export const indir = ad => window.indir ? window.indir(ad) : fetch(new URL(ad, i
 async function resim(yol, sec) { const b = new Blob([await indir(yol)], { type: 'image/webp' }); try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...sec }); } catch { return createImageBitmap(b); } }
 /** 5 sütunlu atlası katmanlı dokuya çevirir */
 async function katmanli(yol, n, t, aniso) {
-  const im = await resim(yol), k = 512, c = document.createElement('canvas'); c.width = c.height = t; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const d = new Uint8Array(t * t * 4 * n);
+  const im = await resim(yol), k = im.width / 5, c = document.createElement('canvas'); c.width = c.height = t; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const d = new Uint8Array(t * t * 4 * n);
   for (let i = 0; i < n; i++) { x.drawImage(im, (i % 5) * k, Math.floor(i / 5) * k, k, k, 0, 0, t, t); d.set(x.getImageData(0, 0, t, t).data, i * t * t * 4); if (i % 4 === 3) await new Promise(r => setTimeout(r)); }
   im.close?.(); const T = new THREE.DataArrayTexture(d, t, t, n); T.format = THREE.RGBAFormat; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = aniso; T.needsUpdate = true; T.onUpdate = () => { T.image.data = null; }; return T;
 }
-/** Ekran kartının açmadan okuduğu dokular (ASTC): 61 MB yerine 7 MB. Yüklenince her katmandan bir nokta okunup beklenen renkle karşılaştırılır, tutmazsa null döner ve webp yolu kullanılır */
+/** Ekran kartının açmadan okuduğu dokular (ASTC): 244 MB yerine 15 MB. Yüklenince her katmandan bir nokta okunup beklenen renkle karşılaştırılır, tutmazsa null döner ve webp yolu kullanılır */
 async function sikiKatman(R, yol, t, aniso) {
   try {
     const u = new Uint8Array(await ikili(yol)), n = new DataView(u.buffer, u.byteOffset).getUint32(0, true), b = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), M = []; let p = 4 + n, k = b.t; for (const L of b.u) { if (k <= t) M.push({ data: u.subarray(p, p + L), width: k, height: k }); p += L; k >>= 1; }
@@ -169,9 +175,9 @@ async function sikiKatman(R, yol, t, aniso) {
 }
 async function tekDoku(yol, aniso) { const im = await resim(yol), T = new THREE.Texture(im); T.flipY = false; T.premultiplyAlpha = false; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = aniso; T.needsUpdate = true; return T; }
 export async function dokulariYukle(R, boy, aniso, ilerle) {
-  const kat = async (ad, n) => (window.ASTC && await sikiKatman(R, `./${ad}6.wasm`, boy, aniso)) || katmanli(`./${ad}.webp`, n, boy, aniso);
-  const n = 22; let k = 0; const say = p => p.then(v => { ilerle(++k / 4); return v; });
-  [U.uRenk.value, U.uYuzey.value, U.uYaprak.value, U.uYuz.value] = await Promise.all([say(kat('renk', n)), say(kat('yuzey', n)), say(tekDoku('./yaprak.webp', Math.min(4, aniso))), say(tekDoku('./yuz.webp', Math.min(4, aniso)))]);
+  const kat = async (ad, n) => (window.ASTC && await sikiKatman(R, `./${ad}8.wasm`, boy, aniso)) || katmanli(`./${ad}.webp`, n, boy, aniso);
+  const n = 22; let k = 0; const say = p => p.then(v => { ilerle(++k / 5); return v; });
+  [U.uRenk.value, U.uYuzey.value, U.uYaprak.value, U.uYuz.value, U.uOt.value] = await Promise.all([say(kat('renk', n)), say(kat('yuzey', n)), say(tekDoku('./yaprak.webp', Math.min(4, aniso))), say(tekDoku('./yuz.webp', Math.min(4, aniso))), say(tekDoku('./ot.webp', 1))]);
 }
 /** Bir bölgenin verisini dokulara yazar. f: 0 ev, 1 gezen pencere. Dönen: etkinleşince U'ya takılacak dokular */
 export function bolgeDokulari(d) {

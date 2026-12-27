@@ -1,12 +1,12 @@
 // Küçük av ve yaban keçisi. Sürülerin nerede olduğu saatten hesaplanır: herkes aynı sürüyü aynı yerde bulur.
 // Yerde toynak izi görür, okur, parlayan izi sürersin. Yavaş yürüyen, rüzgârı yüzüne alan yaklaşır; koşan ürkütür. Mızrak elden atılır, sonra yerden alınır.
-import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=1a83c4df';
-import { Kalip, YV, YF } from './yapi.js?v=1a83c4df';
-import { ALET } from './insan.js?v=1a83c4df';
-import { HAYVAN, Suru } from './hayvan.js?v=1a83c4df';
-import { Yer } from './doga.js?v=1a83c4df';
-import { ESYA, AV } from './veri.js?v=1a83c4df'; import { gozler, gozYon, karis } from './pencere.js?v=1a83c4df'; import { duze } from './gezegen.js?v=1a83c4df';
-import { kuc } from './simge.js?v=1a83c4df';
+import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=c3d310e5';
+import { Kalip, YV, YF } from './yapi.js?v=c3d310e5';
+import { ALET } from './insan.js?v=c3d310e5';
+import { HAYVAN, Suru } from './hayvan.js?v=c3d310e5';
+import { Yer } from './doga.js?v=c3d310e5';
+import { ESYA, AV } from './veri.js?v=c3d310e5'; import { gozler, gozYon, karis } from './pencere.js?v=c3d310e5'; import { duze } from './gezegen.js?v=c3d310e5';
+import { kuc } from './simge.js?v=c3d310e5';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 /** Sürü bir otlakta kaç saniye kalır, izi kaç saniyede silinir, vurulanın yerine kaç saatte yenisi gelir */

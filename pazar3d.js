@@ -1,8 +1,8 @@
 // Pazarın görünüşü: devlet tezgâhı ile terazisi, sikke kütüğü, yere serilen sergiler, üstündeki mallar, döşenen taşlar.
-import { THREE, KAT, mal, golgeMal } from './temel.js?v=1a83c4df';
-import { Kalip, M, YV, YF, YAPI, kutu, sil, kure, torna, bukum, uc, dort, zar } from './yapi.js?v=1a83c4df';
-import { ALET } from './insan.js?v=1a83c4df';
-import { ESYA } from './veri.js?v=1a83c4df';
+import { THREE, KAT, mal, golgeMal } from './temel.js?v=c3d310e5';
+import { Kalip, M, YV, YF, YAPI, kutu, sil, kure, torna, bukum, uc, dort, zar } from './yapi.js?v=c3d310e5';
+import { ALET } from './insan.js?v=c3d310e5';
+import { ESYA } from './veri.js?v=c3d310e5';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), kis = (x, a, b) => x < a ? a : x > b ? b : x;
 const AH = (r = '#b89878', o = .8) => ({ k: KAT.tahta, r, o }), AHY = (r = '#b89878', o = .9) => ({ k: KAT.tahta, r, o, d: 1 }), BEZ = (r = '#ffffff', o = .6) => ({ k: KAT.dokuma, r, o }), BZY = (r, o = .4) => ({ k: KAT.dokuma, r, o, yum: 1 }), DEM = (r = '#ffffff', o = .5) => ({ k: KAT.demir, r, o }), COM = (r = '#b9734a') => ({ k: KAT.kece, r, o: .5, yum: 1 }), KEC = (r, o = .4) => ({ k: KAT.kece, r, o, yum: 1 }), HAS = { k: KAT.hasir, r: '#d8c09a', o: .5, yum: 1 }, TAS = (r = '#d9d2c5', o = .9) => ({ k: KAT.taslik, r, o }), KIL = (o = 1, r = '#ffffff') => ({ k: KAT.kilim, r, o });
 const LACI = '#2c3f74', KREM = '#e6d9ba', TUNC = '#c9a24e', GUM = '#dfe3ea';

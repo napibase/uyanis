@@ -1,18 +1,18 @@
 // Arayüz: yükleme, uyanış, karakter tasarımı, oyun ekranı, pencereler, harita kipi. Telefon, tablet ve bilgisayar aynı kodla çalışır.
-import { EK } from './temel.js?v=1a83c4df';
-import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=1a83c4df';
-import { sureY, isSureY, saatYaz } from './takvim.js?v=1a83c4df';
-import { icSesKur } from './icses.js?v=1a83c4df';
-import { tusKur } from './tus.js?v=1a83c4df';
-import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=1a83c4df';
-import { IMB } from './imece.js?v=1a83c4df';
-import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=1a83c4df';
+import { EK } from './temel.js?v=c3d310e5';
+import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=c3d310e5';
+import { sureY, isSureY, saatYaz } from './takvim.js?v=c3d310e5';
+import { icSesKur } from './icses.js?v=c3d310e5';
+import { tusKur } from './tus.js?v=c3d310e5';
+import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=c3d310e5';
+import { IMB } from './imece.js?v=c3d310e5';
+import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=c3d310e5';
 const GIYSI = GIYSI_.slice(0, TEMEL_RENK), SAC_T = SAC_R.slice(0, 8);
-import { haritaKur } from './haritaUI.js?v=1a83c4df';
-import { pazarPen } from './pazarpen.js?v=1a83c4df'; import { penKur } from './pencereler.js?v=1a83c4df';
-import { rehberKur } from './rehber.js?v=1a83c4df';
-import { ses } from './ses.js?v=1a83c4df';
-import { sozBak, adBak, SOZ_NE } from './soz.js?v=1a83c4df';
+import { haritaKur } from './haritaUI.js?v=c3d310e5';
+import { pazarPen } from './pazarpen.js?v=c3d310e5'; import { penKur } from './pencereler.js?v=c3d310e5';
+import { rehberKur } from './rehber.js?v=c3d310e5';
+import { ses } from './ses.js?v=c3d310e5';
+import { sozBak, adBak, SOZ_NE } from './soz.js?v=c3d310e5';
 const $ = q => document.querySelector(q), kis = (x, a, b) => x < a ? a : x > b ? b : x, yap = (h, ek) => { const d = document.createElement('div'); d.innerHTML = h; const c = d.firstElementChild; ek?.append(c); return c; }, rast = L => L[Math.floor(Math.random() * L.length)];
 const IPUCU = ['Ayak izin kırk dakika sonra silinir. İz bırakmadan kimse yürüyemez.', 'Yardımcına iş sırası ver, sonra çık. Sen yokken de çalışır.', 'Sis, ancak senin ayağın bastığı yerden kalkar.', 'Ay yirmi gündür, yıl on iki ay. Zaman sen yokken de akar.', 'Zanaatların yalnız ikisinde ustalaşırsın. Gerisi için komşu gerek.', 'Çok uzaklaşınca bütün adalar bir küre olur.', 'Burada savaş yok, parayla alınan güç de yok.', 'Yüz kişi bir ömür çalışsa elektriğe varamaz. Acele yok.', 'Tarif menüden açılmaz. Bilen birine selam ver, dost ol, öğren.', 'Baltasız ağaç kesilmez, kazmasız kaya kırılmaz. Önce aletini yap.', 'Köy ortak işlerle büyür. Verdiğin her taş yapıyı biraz daha yükseltir.', 'Kütük heybeye girmez. Omzuna al, yapının yanında iş tuşuna basılı tut.', 'Uzun kirişi iki kişi taşır. Yanındaki dostun öteki ucundan tutar.', 'Can dostları aynı dokumadan kuşak bağlar. Deseni ikinizin adı belirler.', 'Burada görev yok. Çağ yolu, bir sonraki çağa ne kaldığını söyler.', 'Uzağa azıkla gidilir: biraz yemek, bir testi su.', 'Koyunun yünü bir buçuk ayda yeniden uzar.', 'Eğilirken yürürsen eşya yerinde kalır.', 'Adını bilmediğin kişi Yabancı görünür. Selam ver, tanış.', 'Pazara astığın mal sen uyurken bile alıcı bulabilir.', 'Tohumu ektikten sonra sula, beş gün erken biçersin.'];
 
@@ -140,7 +140,8 @@ export function arayuzKur(o) {
   const YENILIK = {
     16: [['*kam', 'Üç kamera açısı', 'Omuz, takip, kuş bakışı. Kamera düğmesine dokun, sıradakine geçer.'], ['*uret', 'Pencere yarım açılır', 'Üstte karakterin durur. Oka dokun, pencere büyür.']],
     17: [['cag', 'Görevler kalktı, Çağ yolu geldi', 'Bir sonraki çağa ne kaldığı tek sayfada: nüfus, bilgi, eser, sınav.'], ['gunes', 'Oyunun kendi takvimi var', 'Bir saniye bir dakika. Üstteki saate dokun, yaklaşanları gör.'], ['kisiler', 'Önce tanışırsın', 'Selamlaşmadığın kişi Yabancı görünür. Tanıştıkların Kişiler ve Pazar listene girer.'], ['hareket', 'Elin değmeden senin olmaz', 'Eğilirken yürürsen eşya yerde kalır. Yarım kalan el işi seni bekler.'], ['heybe', 'Kuşak heybenin altında', 'Sürükle ya da iki dokunuşla yer değiştir. Yük çizgisi ne kadar yavaşladığını söyler.']],
-    18: [['kos', 'Çubukla yürür, düğmeyle koşarsın', 'Yakında çubuk, uzakta dokunmak yürütür. Koşu düğmesi açıkken çubuğu sonuna kadar itersen depar atarsın.'], ['uret', 'İş tuşu', 'Basılı tut, çalış; bırak, soluklan. Yukarı kaydırırsan kilitlenir. Dokundukça hızlanmak kalktı.'], ['hareket', 'Can yok, dinçlik var', 'Üstteki altın çizgi. Biterse yorgun düşersin, taşıdığın yük saçılır.'], ['su', 'Suyun temizi, kirlisi var', 'Irmak ve göl suyunu ateş başında kaynat. Kabuk tas, ahşap tas ve tulum su taşır.'], ['ev', 'Evinde uyu, istediğin evinde uyan', 'Her evin bir sandığı var. Ağır malı orada sakla.']] }, SURUM = 18;
+    18: [['kos', 'Çubukla yürür, düğmeyle koşarsın', 'Yakında çubuk, uzakta dokunmak yürütür. Koşu düğmesi açıkken çubuğu sonuna kadar itersen depar atarsın.'], ['uret', 'İş tuşu', 'Basılı tut, çalış; bırak, soluklan. Yukarı kaydırırsan kilitlenir. Dokundukça hızlanmak kalktı.'], ['hareket', 'Can yok, dinçlik var', 'Üstteki altın çizgi. Biterse yorgun düşersin, taşıdığın yük saçılır.'], ['su', 'Suyun temizi, kirlisi var', 'Irmak ve göl suyunu ateş başında kaynat. Kabuk tas, ahşap tas ve tulum su taşır.'], ['ev', 'Evinde uyu, istediğin evinde uyan', 'Her evin bir sandığı var. Ağır malı orada sakla.']],
+    19: [['goz', 'Görüntü baştan çizildi', 'Kareler üst üste birleşir: kenarlar yumuşak, ekran tam çözünürlükte.'], ['cinar', 'Zemin, taş, ahşap ve çim yenilendi', 'Hepsi gerçek yüzeylerden. Çim otuz beş metreye kadar uzanır.'], ['ayar', 'Ayrıntı artık önce gelir', 'Akıcı kip 60 kareye döndü. 120 kare istersen Ayarlar, Görüntü, Akıcı.']] }, SURUM = 19;
   const yenilik = () => { if (o.S.surum === SURUM) return; const sr = o.S.surum || 0, eski = sr < 4; o.S.surum = SURUM; kart('Adada yenilik var', eski && (o.S.env.tasbalta || o.S.env.taskazma) ? 'Heybende bir taş balta ile bir taş kazma var, eli boş kalma diye.' : '', `<div class="kartY">${Object.entries(YENILIK).filter(([n]) => +n > sr).flatMap(q => q[1]).slice(-5).map(([i, a, y]) => `<div class="sat1"><div class="yz">${i[0] === '*' ? ne(i.slice(1)) : s(i)}</div><div><b>${a}</b><small>${y}</small></div></div>`).join('')}</div>`, 'Göreyim', () => o.kaydet(true)); };
   A.donus = (fark, is, kazanc, uret, yar) => { const od = is && kazanc ? `<div class="yuva">${e(is.t)}<b>+${kazanc}</b></div>` : ''; kart('Hoş geldin', `Sen yokken adada ${sureY(fark)} geçti.${uret ? ` Üretimden ${uret} parça çıktı.` : ''}`, `<div class="kartY">${od}${(yar || []).map(([G, gel, bit]) => { const d = o.yarDurum(G.id); return `<div class="ayS" style="align-items:flex-start"><span><b>${G.ad}</b><small>${d ? `Şimdi ${kuc(o.yarFiil(d.t))}, ${d.y}/${d.n}` : 'İşi bitti, senden haber bekliyor'}</small></span><span class="mlz" style="margin:0">${Object.entries(gel).map(([k, m]) => `<span>${e(k)}<b>${m}</b></span>`).join('')}</span></div>`; }).join('')}</div>`, 'Devam et', () => yenilik()); }; A.imeceBitti = (q, e_, od) => { const L = A.verenler(q.id).slice(0, 3); kart(`${q.ad} bitti`, q.bt || q.ac, `<div class="kartY">${L.length ? `<h3 class="bol">Emeği geçenler</h3>${L.map(([ad, n, b]) => `<div class="ayS"><span>${kac(ad)}${b ? ' (sen)' : ''}</span><b>${A.emekY(n)}</b></div>`).join('')}` : ''}${Object.keys(od).length ? `<h3 class="bol">Köyün sana teşekkürü</h3><div class="mlz">${Object.entries(od).map(([k, n]) => `<span>${e(k)}${ESYA[k].ad} ${n}</span>`).join('')}</div>` : ''}</div>`, 'Ne güzel oldu', () => { }); titre([60, 60, 60, 60, 120]); }; const titre = q => { if (AY.titres) try { navigator.vibrate?.(q); } catch { } };
 

@@ -1,8 +1,8 @@
 // Gövde: beden kurallarının (beden.js) oyundaki işleyişi. Yorulma ve yorgun düşme, soluk, üşüme, yara, mide, su içme ve doldurma, uyku, uyanma, ev sandığı.
-import * as BD from './beden.js?v=1a83c4df';
-import { ESYA } from './veri.js?v=1a83c4df';
-import { DUS, dusEgri } from './insan.js?v=1a83c4df';
-import { kuc, sureY } from './simge.js?v=1a83c4df';
+import * as BD from './beden.js?v=c3d310e5';
+import { ESYA } from './veri.js?v=c3d310e5';
+import { DUS, dusEgri } from './insan.js?v=c3d310e5';
+import { kuc, sureY } from './simge.js?v=c3d310e5';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
 export function govdeKur(o, A, ses) {

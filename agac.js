@@ -1,6 +1,6 @@
 // Ağaçlar. Her ağaç bir iskelet ile aynı yaprak kümesinin döndürülmüş kopyalarından kurulur (agac_arac/uret.py).
 // Yakında her sürgün ayrı durur, ortada küme üç resme iner, uzakta ağacın on iki yönden çekilmiş resmi çizilir. Üçü de aynı kümelerden çıktığı için birinden ötekine geçerken biçim değişmez.
-import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=1a83c4df';
+import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=c3d310e5';
 
 const OL = 16.3835, OLC = OL.toFixed(4); // köşe yeri tam sayı olarak durur: 1 = 16,38 metre
 /* Yaprağın ışığı: ön yüz, arkadan vuran güneşin süzülmesi, gölgeye düşen gök ışığı. Üç uzaklıkta da aynı hesap. g1: güneşten gelen (gölgeyle çarpılır), g2: gökten gelen. uz: gölge haritasının yetmediği yerde 1, taç kendi arkasını kendi karartır. gc: yaprak güneşi ne kadar geçirir (servinin pulu az, meşenin yaprağı çok) */
@@ -100,11 +100,11 @@ void main(){
 #ifdef A2C
   a*=gecis(vC.y); if(a<.06) discard;
 #else
-  if(fract(esik()+uTit)>=gecis(vC.y)) discard;
+  if(esik()>=gecis(vC.y)) discard;
 #endif
   if(vC.z<.999){ if(vC.x<.5&&vC.w<0.) discard; // silinen dalın içi görünmez
 #ifdef A2C
-  a*=clamp(vC.z+(fract(esik()+uTit)-.5)*.25*smoothstep(.15,.45,vC.z),0.,1.); if(a<.12) discard;
+  a*=clamp(vC.z+(esik()-.5)*.25*smoothstep(.15,.45,vC.z),0.,1.); if(a<.12) discard;
 #else
   if(esik()>=vC.z) discard;
 #endif
@@ -114,7 +114,10 @@ void main(){
 #else
   c*=vI1*golgeY(vP+uL*(vC.x*.26))+vI2;
 #endif
-  gl_FragColor=vec4(ton(c*vPs.w+vPs.xyz),a);
+#ifdef A2C
+  if(ortme(a)) discard;
+#endif
+  gl_FragColor=vec4(ton(c*vPs.w+vPs.xyz),1.);
 #endif
 }`;
 const YN = 12, YU = 6, EG = [.03, .84]; // yandan on iki, yukarıdan altı yön; çekim eğimleri
@@ -144,9 +147,9 @@ void main(){ float k=smoothstep(.22,.78,vK.x); vec4 t=mix(texture2D(uTR,vU.xy),t
   if(a<.42) discard; gl_FragColor=golgeYaz(1.); }
 #else
 #ifdef A2C
-  a=(a-.42)/max(fwidth(a),.04)+.5; if(a<.06) discard; a=min(a,1.)*gecis(vC.w); if(a<.06) discard;
+  a=(a-.42)/max(fwidth(a),.04)+.5; if(a<.06) discard; a=min(a,1.)*gecis(vC.w); if(ortme(a)) discard; a=1.;
 #else
-  if(a<.42||fract(esik()+uTit)>=gecis(vC.w)) discard; a=1.;
+  if(a<.42||esik()>=gecis(vC.w)) discard; a=1.;
 #endif
   if(pencere(vP)) discard; float ta=1./max(t.a,.05); vec3 c=t.rgb*ta; c*=c; vec4 q=mix(texture2D(uTN,vU.xy),texture2D(uTN,vU.zw),k)*ta; vec3 n=q.rgb*2.-1.; n.xz=vec2(vK.y*n.x+vK.z*n.z,vK.y*n.z-vK.z*n.x); n=normalize(n); c=mix(c,vec3(.27,.26,.245),uKul*.62*smoothstep(-.35,.65,n.y)); c*=vIk.rgb*1.992; c=mix(c,vec3(.74,.79,.86),vIk.a*smoothstep(-.10,.62,n.y)*.85);
   float yk=smoothstep(.25,.31,q.a), ao=mix(q.a*4.,(q.a-.30)*1.4286,yk); ao=clamp(ao,0.,1.); vec3 g1,g2; yaprakI(n,vP,ao,1.,vC.x,g1,g2); if(yk<1.){ g1=mix(uGunR*(max(dot(n,uL),0.)*mix(1.,smoothstep(.55,.95,ao),smoothstep(.15,.5,uL.y))),g1,yk); g2=mix(mix(uYerR,uGokR,n.y*.5+.5)*ao,g2,yk); } c*=mix(vec3(.84,.90,.82),vec3(1.20,1.12,.94),vC.y)*(g1*vGu+g2+atesI(vP,n)); gl_FragColor=vec4(ton(c*vPs.w+vPs.xyz),a); }
@@ -210,10 +213,10 @@ export class Orman {
     this.model = []; let no = 0; const KB = this.kumeCek(R, veri, ince), km = { uKm: { value: this.kumeR.texture } };
     for (const [t, q] of TURLER.entries()) for (const ad of q.m) {
       const G = agacGeo(veri, ad, KB), q_ = G[0].userData, k = new Suzgec(AG_EN, Math.hypot(q_.en, q_.boy / 2) * 1.08, q_.boy / 2, false, true), bant = [0, 1].map(() => ({ value: new THREE.Vector4(0, 0, 1e8, 1e9) })), ek = { uKabuk: { value: q.kab }, uKt: { value: new THREE.Vector3(...(q.kt || [.92, .92, .92])) }, uEs: { value: q.es }, uGc: { value: q.gc || 1 }, uTac: { value: q_.tac }, uPay: { value: new THREE.Vector4(t === 0 ? .28 : t === 6 ? 0 : .60, q_.gov || 0, 1 / q_.boy, q_.en) }, ...km };
-      G.forEach((g, i) => { const m = new THREE.Mesh(g, mal(AGAC_V, AGAC_F, { ...ek, uBant: bant[i] }, { side: THREE.DoubleSide, alphaToCoverage: true, defines: { TEKG: 1, A2C: 1, ...(i ? { KUME: 1 } : {}) } })); m.frustumCulled = false; m.renderOrder = i ? 1 : 0; sahne.add(m); k.kart(g, m); }); const gm = new THREE.Mesh(ortakGeo(G[1]), golgeMal(AGAC_V, AGAC_F, ek, { defines: { KUME: 1 } })); gm.frustumCulled = false; gm.userData.duruk = true; golgeS.add(gm); k.kart(gm.geometry, gm, true); k.lod = k.goz = true; this.model.push({ ad, t, no: no++, s: k, g: G[0], bant, boy: q_.boy, en: q_.en, gov: t === 5 ? 0 : t === 0 ? .42 : q_.gov, kab: q.kab, kt: q.kt || [.92, .92, .92] });
+      G.forEach((g, i) => { const m = new THREE.Mesh(g, mal(AGAC_V, AGAC_F, { ...ek, uBant: bant[i] }, { side: THREE.DoubleSide, defines: { TEKG: 1, A2C: 1, ...(i ? { KUME: 1 } : {}) } })); m.frustumCulled = false; m.renderOrder = i ? 1 : 0; sahne.add(m); k.kart(g, m); }); const gm = new THREE.Mesh(ortakGeo(G[1]), golgeMal(AGAC_V, AGAC_F, ek, { defines: { KUME: 1 } })); gm.frustumCulled = false; gm.userData.duruk = true; golgeS.add(gm); k.kart(gm.geometry, gm, true); k.lod = k.goz = true; this.model.push({ ad, t, no: no++, s: k, g: G[0], bant, boy: q_.boy, en: q_.en, gov: t === 5 ? 0 : t === 0 ? .42 : q_.gov, kab: q.kab, kt: q.kt || [.92, .92, .92] });
     }
     this.tur = TURLER.map((_, t) => this.model.filter(m => m.t === t)); this.tabelaCek(R, ince); this.uz = new Suzgec(5200, 10, 7); this.uz.g = new THREE.InstancedBufferGeometry(); this.uz.g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); this.uz.g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); this.uz.g.setIndex([0, 1, 2, 0, 2, 3]);
-    this.uz.m = new THREE.Mesh(this.uz.g, mal(TABELA_V, TABELA_F, { uTR: { value: this.rt[0].texture }, uTN: { value: this.rt[1].texture }, uKr: { value: this.kr }, uKb: { value: this.kb }, uKo: { value: this.ko }, uBant: this.bantU = { value: new THREE.Vector4() } }, { side: THREE.DoubleSide, alphaToCoverage: true, defines: { TEKG: 1, A2C: 1 } })); this.uz.m.frustumCulled = false; this.uz.m.renderOrder = 2; this.uz.kart(this.uz.g, this.uz.m); this.uz.lod = this.uz.goz = true; sahne.add(this.uz.m); this.lod = [-1, -1];
+    this.uz.m = new THREE.Mesh(this.uz.g, mal(TABELA_V, TABELA_F, { uTR: { value: this.rt[0].texture }, uTN: { value: this.rt[1].texture }, uKr: { value: this.kr }, uKb: { value: this.kb }, uKo: { value: this.ko }, uBant: this.bantU = { value: new THREE.Vector4() } }, { side: THREE.DoubleSide, defines: { TEKG: 1, A2C: 1 } })); this.uz.m.frustumCulled = false; this.uz.m.renderOrder = 2; this.uz.kart(this.uz.g, this.uz.m); this.uz.lod = this.uz.goz = true; sahne.add(this.uz.m); this.lod = [-1, -1];
     // uzaktaki gölge haritası için: yakındaki bütün ağaçlar, ışığın gözünden birer resim
     const gz = this.gz = { A: new Float32Array(GZ * 4), B: new Float32Array(GZ * 4), n: 0, g: new THREE.InstancedBufferGeometry(), s: new THREE.Scene() }; for (const k of ['position', 'uv']) gz.g.setAttribute(k, this.uz.g.attributes[k]); gz.g.setIndex(this.uz.g.index); gz.g.setAttribute('iA', gz.a = new THREE.InstancedBufferAttribute(gz.A, 4)); gz.g.setAttribute('iB', gz.b = new THREE.InstancedBufferAttribute(gz.B, 4)); gz.a.setUsage(THREE.DynamicDrawUsage); gz.b.setUsage(THREE.DynamicDrawUsage); gz.g.instanceCount = 0; gz.m = new THREE.Mesh(gz.g, golgeMal(TABELA_V, TABELA_F, { uTR: { value: this.rt[0].texture }, uTN: { value: this.rt[1].texture }, uKr: { value: this.kr }, uKb: { value: this.kb }, uKo: { value: this.ko }, uBant: this.bantU })); gz.m.frustumCulled = false; gz.s.add(gz.m);
   }

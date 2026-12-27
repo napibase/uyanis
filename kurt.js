@@ -1,5 +1,5 @@
 // Kurtlar: yalnız geceleri, köyden uzakta, ormanda ya da karda. Çevrede dolanır, fırsat bulunca ısırır. Meşaleden, ateşten ve sallanan sopadan kaçar.
-import { HAYVAN, Suru } from './hayvan.js?v=1a83c4df';
+import { HAYVAN, Suru } from './hayvan.js?v=c3d310e5';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const KOSU = 6.6, BOY = 1.02;
 export class Kurtlar {
