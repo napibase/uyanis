@@ -1,37 +1,44 @@
 // Yapılar, eşyalar, kayalar. Hepsi ölçülü parçalardan kurulur; her yüz kendi yönünde doku alır.
-import { aoPis } from './ao.js?v=06bd192c';
-import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=06bd192c';
+import { aoPis } from './ao.js?v=eccda35a';
+import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=eccda35a';
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), YUK = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E = new THREE.Euler();
 export const M = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(E.set(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 export const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const hx = h => { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; const c = parseInt(h.slice(1), 16); return [c >> 16, c >> 8 & 255, c & 255]; };
 
+/** Yüzeyin rengi dokusundadır. Kalıptaki renk ona yalnız koyuluk ve hafif bir ton katar: çiğ, boyanmış gibi duran ahşap ve taş çıkmaz. [en açık rengin parlaklığı, üs, tonun payı] */
+const TONL = { [KAT.tahta]: [.33, .34, .20], [KAT.kiris]: [.33, .30, .20], [KAT.kalas]: [.30, .30, .20], [KAT.hasir]: [.55, .4, .3], [KAT.mesekabuk]: [.7, .4, .3], [KAT.camkabuk]: [.7, .4, .3], [KAT.saz]: [.75, .5, .3], [KAT.taslik]: [.72, .6, .45], [KAT.kesme]: [.72, .5, .4], [KAT.tasduvar]: [.8, .5, .4], [KAT.kiremit]: [.8, .5, .4] };
+/** Dokunun metre boyu katmana göre düzelir */ const OLC = { [KAT.kiris]: 1.15 };
+const tonB = new Map(), tonla = (k, h) => { const T = TONL[k]; if (!T) return hx(h); const a = k + h; let R = tonB.get(a); if (R) return R; const l = hx(h).map(v => (v / 255) ** 2.2), p = l[0] * .3 + l[1] * .55 + l[2] * .15 || 1e-3, b = Math.min(1, (p / T[0]) ** T[1]); R = l.map(v => Math.round(255 * Math.min(1, b * (1 + (v / p - 1) * T[2])) ** (1 / 2.2))); tonB.set(a, R); return R; };
+/** İnce uzun ahşap tek parça kiriştir, geniş ahşap tahta döşemedir */
+const kiris = (k, g) => { if (k !== KAT.tahta) return k; const q = g.parameters; if (g.type === 'BoxGeometry') { const L = [q.width, q.height, q.depth].sort((a, b) => a - b); return L[1] < .36 ? KAT.kiris : k; } return g.type === 'CylinderGeometry' && Math.max(q.radiusTop, q.radiusBottom) < .3 ? KAT.kiris : k; };
 export class Kalip {
-  constructor() { this.p = []; this.n = []; this.u = []; this.r = []; this.kok = new THREE.Matrix4(); this.yig = []; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.r = []; this.k = []; this.kok = new THREE.Matrix4(); this.yig = []; }
   it(m) { this.yig.push(this.kok.clone()); this.kok.multiply(m); return this; }
   cek() { this.kok = this.yig.pop(); return this; }
   /** geo: üçgenler (yerel, metre). s: { k: katman, r: renk, o: dokunun metre boyu, d: 90 derece çevir, ao, yum: yumuşak normal, nor: biçimin kendi normali, yk: bitki, ışığı göğe bakar gibi alır } */
   ekle(geo, s, m) {
-    const P = geo.attributes.position, I = geo.index?.array, say = I ? I.length : P.count, o = 1 / (s.o || 1.4), R = hx(s.r || '#ffffff'), k = s.k ?? KAT.tahta, T = m ? this.kok.clone().multiply(m) : this.kok, ters = T.determinant() < 0, N = s.nor ? geo.attributes.normal : s.yum && (geo.computeVertexNormals(), geo.attributes.normal), Nm = new THREE.Matrix3().getNormalMatrix(T), of = (P.count * 13 % 7) * .17;
+    const P = geo.attributes.position, I = geo.index?.array, say = I ? I.length : P.count, kt_ = geo.type === 'BoxGeometry' && !geo.bukuk ? geo.parameters : null, k = kiris(s.k ?? KAT.tahta, geo), o = 1 / ((s.o || 1.4) * (OLC[k] || 1)), R = tonla(k, s.r || '#ffffff'), T = m ? this.kok.clone().multiply(m) : this.kok, ters = T.determinant() < 0, N = s.nor ? geo.attributes.normal : s.yum && (geo.computeVertexNormals(), geo.attributes.normal), Nm = new THREE.Matrix3().getNormalMatrix(T), of = (P.count * 13 % 7) * .17;
     for (let i = 0; i < say; i += 3) {
       const ix = [0, 1, 2].map(e => I ? I[i + e] : i + e); _a.fromBufferAttribute(P, ix[0]); _b.fromBufferAttribute(P, ix[1]); _c.fromBufferAttribute(P, ix[2]); _n.crossVectors(_u.subVectors(_b, _a), _w.subVectors(_c, _a)); if (_n.lengthSq() < 1e-14) continue; _n.normalize();
       if (Math.abs(_n.y) > .93) { _u.set(1, 0, 0); _w.set(0, 0, 1); } else { _u.crossVectors(YUK, _n).normalize(); _w.crossVectors(_n, _u); }
-      for (const e of ters ? [0, 2, 1] : [0, 1, 2]) { const v = [_a, _b, _c][e], a = v.dot(_u) * o + of, b = v.dot(_w) * o + of; const q = v.clone().applyMatrix4(T); this.p.push(q.x, q.y, q.z); const n = (N ? new THREE.Vector3().fromBufferAttribute(N, ix[e]) : _n.clone()).applyMatrix3(Nm).normalize(); if (s.yk) { n.multiplyScalar(n.y < 0 ? -.4 : .4); n.y += 1; n.normalize(); } this.n.push(n.x * 127, n.y * 127, n.z * 127, (typeof s.ao === 'function' ? s.ao(q) : s.ao ?? 1) * 127); s.d ? this.u.push(b, -a) : this.u.push(a, -b); this.r.push(R[0], R[1], R[2], k); }
+      const eu = kt_ ? (Math.abs(_u.x) * kt_.width + Math.abs(_u.y) * kt_.height + Math.abs(_u.z) * kt_.depth) * 500 : 0, ew = kt_ ? (Math.abs(_w.x) * kt_.width + Math.abs(_w.y) * kt_.height + Math.abs(_w.z) * kt_.depth) * 500 : 0;
+      for (const e of ters ? [0, 2, 1] : [0, 1, 2]) { const v = [_a, _b, _c][e], a = v.dot(_u) * o + of, b = v.dot(_w) * o + of; const q = v.clone().applyMatrix4(T); this.p.push(q.x, q.y, q.z); const n = (N ? new THREE.Vector3().fromBufferAttribute(N, ix[e]) : _n.clone()).applyMatrix3(Nm).normalize(); if (s.yk) { n.multiplyScalar(n.y < 0 ? -.4 : .4); n.y += 1; n.normalize(); } this.n.push(n.x * 127, n.y * 127, n.z * 127, (typeof s.ao === 'function' ? s.ao(q) : s.ao ?? 1) * 127); s.d ? this.u.push(b, -a) : this.u.push(a, -b); this.r.push(R[0], R[1], R[2], k); if (kt_) { const x = v.dot(_u) * 1e3, y = v.dot(_w) * 1e3; s.d ? this.k.push(y, -x, ew, eu) : this.k.push(x, -y, eu, ew); } else this.k.push(0, 0, 0, 0); }
     } return this;
   }
   /** Kurulmuş bir kalıbı bu yere kopyalar: aynı evden on tane varsa biri kurulur, ötekiler yalnız taşınır (kök yalnız döner ve kayar) */
-  kat(q) { const e = this.kok.elements, { p, n } = this; for (let i = 0; i < q.p.length; i += 3) { const x = q.p[i], y = q.p[i + 1], z = q.p[i + 2]; p.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); } for (let i = 0; i < q.n.length; i += 4) { const x = q.n[i], y = q.n[i + 1], z = q.n[i + 2]; n.push(e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z, q.n[i + 3]); } for (const v of q.u) this.u.push(v); for (const v of q.r) this.r.push(v); return this; }
-  geo(ornek) { const g = ornek ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('nor4', new THREE.BufferAttribute(Int8Array.from(this.n), 4, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('renk', new THREE.BufferAttribute(Uint8Array.from(this.r), 4, true)); return g; }
+  kat(q) { const e = this.kok.elements, { p, n } = this; for (let i = 0; i < q.p.length; i += 3) { const x = q.p[i], y = q.p[i + 1], z = q.p[i + 2]; p.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); } for (let i = 0; i < q.n.length; i += 4) { const x = q.n[i], y = q.n[i + 1], z = q.n[i + 2]; n.push(e[0] * x + e[4] * y + e[8] * z, e[1] * x + e[5] * y + e[9] * z, e[2] * x + e[6] * y + e[10] * z, q.n[i + 3]); } for (const v of q.u) this.u.push(v); for (const v of q.r) this.r.push(v); for (const v of q.k) this.k.push(v); return this; }
+  geo(ornek) { const g = ornek ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('nor4', new THREE.BufferAttribute(Int8Array.from(this.n), 4, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('renk', new THREE.BufferAttribute(Uint8Array.from(this.r), 4, true)); g.setAttribute('kn', new THREE.BufferAttribute(Int16Array.from(this.k), 4, true)); return g; }
   /** Aynı köşeler birleşir, ekran kartı her köşeyi bir kez işler. T: alınacak üçgenlerin ilk köşeleri, yoksa hepsi */
   dikis(ornek, T) {
-    const { p, n, u, r } = this, N = T ? T.length * 3 : p.length / 3; let b = 1; while (b < N * 2) b <<= 1; const H = new Int32Array(b).fill(-1), S = new Int32Array(N), I = N > 65535 ? new Uint32Array(N) : new Uint16Array(N); let m = 0;
+    const { p, n, u, r, k: kn } = this, N = T ? T.length * 3 : p.length / 3; let b = 1; while (b < N * 2) b <<= 1; const H = new Int32Array(b).fill(-1), S = new Int32Array(N), I = N > 65535 ? new Uint32Array(N) : new Uint16Array(N); let m = 0;
     for (let q = 0; q < N; q++) { const i = T ? T[(q / 3) | 0] + q % 3 : q, a = i * 3, c = i * 4, d = i * 2; let h = (Math.imul((p[a] * 997) | 0, 73856093) ^ Math.imul((p[a + 1] * 997) | 0, 19349663) ^ Math.imul((p[a + 2] * 997) | 0, 83492791) ^ Math.imul(((n[c] + 128) << 8 | (n[c + 1] + 128)) ^ (r[c] << 16 | r[c + 3]), 2654435)) & (b - 1);
       for (; ;) { const v = H[h]; if (v < 0) { H[h] = m; S[m] = i; I[q] = m++; break; } const o = S[v], e = o * 3, f = o * 4, g = o * 2; if (p[e] === p[a] && p[e + 1] === p[a + 1] && p[e + 2] === p[a + 2] && u[g] === u[d] && u[g + 1] === u[d + 1] && (n[f] | 0) === (n[c] | 0) && (n[f + 1] | 0) === (n[c + 1] | 0) && (n[f + 2] | 0) === (n[c + 2] | 0) && (n[f + 3] | 0) === (n[c + 3] | 0) && r[f] === r[c] && r[f + 1] === r[c + 1] && r[f + 2] === r[c + 2] && r[f + 3] === r[c + 3]) { I[q] = v; break; } h = (h + 1) & (b - 1); } }
-    const P = new Float32Array(m * 3), Nn = new Int8Array(m * 4), Uu = new Float32Array(m * 2), R = new Uint8Array(m * 4); for (let v = 0; v < m; v++) { const i = S[v]; for (let e = 0; e < 3; e++) P[v * 3 + e] = p[i * 3 + e]; for (let e = 0; e < 4; e++) { Nn[v * 4 + e] = n[i * 4 + e]; R[v * 4 + e] = r[i * 4 + e]; } Uu[v * 2] = u[i * 2]; Uu[v * 2 + 1] = u[i * 2 + 1]; }
-    const g = ornek ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('nor4', new THREE.BufferAttribute(Nn, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(Uu, 2)); g.setAttribute('renk', new THREE.BufferAttribute(R, 4, true)); g.setIndex(new THREE.BufferAttribute(m > 65535 || N <= 65535 ? I : Uint16Array.from(I), 1)); return g;
+    const P = new Float32Array(m * 3), Nn = new Int8Array(m * 4), Uu = new Float32Array(m * 2), R = new Uint8Array(m * 4), Kn = new Int16Array(m * 4); for (let v = 0; v < m; v++) { const i = S[v]; for (let e = 0; e < 3; e++) P[v * 3 + e] = p[i * 3 + e]; for (let e = 0; e < 4; e++) { Nn[v * 4 + e] = n[i * 4 + e]; R[v * 4 + e] = r[i * 4 + e]; Kn[v * 4 + e] = kn[i * 4 + e]; } Uu[v * 2] = u[i * 2]; Uu[v * 2 + 1] = u[i * 2 + 1]; }
+    const g = ornek ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('nor4', new THREE.BufferAttribute(Nn, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(Uu, 2)); g.setAttribute('renk', new THREE.BufferAttribute(R, 4, true)); g.setAttribute('kn', new THREE.BufferAttribute(Kn, 4, true)); g.setIndex(new THREE.BufferAttribute(m > 65535 || N <= 65535 ? I : Uint16Array.from(I), 1)); return g;
   }
   /** Uzaktan bakış için kaba kopya: köşeler g metrelik gözlere oturur, ezilen üçgen düşer. Direk, kap kacak kaybolur, dam ile duvar kalır */
-  kaba(g = .35) { const q = new Kalip(), { p, n, u, r } = this, V_ = new Set(), a = [0, 0, 0]; for (let i = 0; i < p.length; i += 9) { const s = []; for (let e = 0; e < 3; e++) s.push(Math.round(p[i + e * 3] / g), Math.round(p[i + e * 3 + 1] / g), Math.round(p[i + e * 3 + 2] / g)); for (let e = 0; e < 3; e++) a[e] = s[e * 3] * 73856093 ^ s[e * 3 + 1] * 19349663 ^ s[e * 3 + 2] * 83492791; if (a[0] === a[1] || a[1] === a[2] || a[0] === a[2]) continue; const k = (a[0] + a[1] + a[2] | 0) * 2097152 + ((a[0] ^ a[1] ^ a[2]) & 2097151); if (V_.has(k)) continue; V_.add(k); const v = i / 9; for (let e = 0; e < 3; e++) { q.p.push(s[e * 3] * g, s[e * 3 + 1] * g, s[e * 3 + 2] * g); q.u.push(u[v * 6 + e * 2], u[v * 6 + e * 2 + 1]); for (let c = 0; c < 4; c++) { q.n.push(n[v * 12 + e * 4 + c]); q.r.push(r[v * 12 + e * 4 + c]); } } } return q; }
+  kaba(g = .35) { const q = new Kalip(), { p, n, u, r } = this, V_ = new Set(), a = [0, 0, 0]; for (let i = 0; i < p.length; i += 9) { const s = []; for (let e = 0; e < 3; e++) s.push(Math.round(p[i + e * 3] / g), Math.round(p[i + e * 3 + 1] / g), Math.round(p[i + e * 3 + 2] / g)); for (let e = 0; e < 3; e++) a[e] = s[e * 3] * 73856093 ^ s[e * 3 + 1] * 19349663 ^ s[e * 3 + 2] * 83492791; if (a[0] === a[1] || a[1] === a[2] || a[0] === a[2]) continue; const k = (a[0] + a[1] + a[2] | 0) * 2097152 + ((a[0] ^ a[1] ^ a[2]) & 2097151); if (V_.has(k)) continue; V_.add(k); const v = i / 9; for (let e = 0; e < 3; e++) { q.p.push(s[e * 3] * g, s[e * 3 + 1] * g, s[e * 3 + 2] * g); q.u.push(u[v * 6 + e * 2], u[v * 6 + e * 2 + 1]); q.k.push(0, 0, 0, 0); for (let c = 0; c < 4; c++) { q.n.push(n[v * 12 + e * 4 + c]); q.r.push(r[v * 12 + e * 4 + c]); } } } return q; }
   /** Kalıbı saran küre: [x, y, z, r] */
   kure(T) { const { p } = this, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9], N = T ? T.length * 3 : p.length / 3; for (let q = 0; q < N; q++) { const i = (T ? T[(q / 3) | 0] + q % 3 : q) * 3; for (let e = 0; e < 3; e++) { const v = p[i + e]; if (v < a[e]) a[e] = v; if (v > b[e]) b[e] = v; } } return N ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2] : [0, 0, 0, 0]; }
   /** Geniş kalıp gözlere bölünür: köyün görünmeyen yanı hiç çizilmez */
@@ -44,7 +51,7 @@ export const uc = (L) => { const g = new THREE.BufferGeometry(); g.setAttribute(
 export const dort = (a, b, c, d) => [a, b, c, a, c, d];
 /** Biçimi köşe köşe büker. Büküm ayna gibi ters çevirdiyse üçgenlerin yönü düzeltilir: yoksa yüzeyin dışı içi sanılır */
 const hacim = g => { const p = g.attributes.position.array, ix = g.index?.array, n = ix ? ix.length : p.length / 3; let v = 0; for (let i = 0; i < n; i += 3) { const a = (ix ? ix[i] : i) * 3, b = (ix ? ix[i + 1] : i + 1) * 3, c = (ix ? ix[i + 2] : i + 2) * 3; v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } return v; };
-export const bukum = (g, f) => { const p = g.attributes.position, v = new THREE.Vector3(), h0 = hacim(g); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } if (g.index && h0 * hacim(g) < 0) { const x = g.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return g; };
+export const bukum = (g, f) => { g.bukuk = true; const p = g.attributes.position, v = new THREE.Vector3(), h0 = hacim(g); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v); p.setXYZ(i, v.x, v.y, v.z); } if (g.index && h0 * hacim(g) < 0) { const x = g.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return g; };
 /** Kırma çatı: w,d taban, h yükseklik, mah mahya boyu (0..w), sacak kalınlığı */
 export function kirma(w, d, h, mah, ka = .12) { const x = w / 2, z = d / 2, m = mah / 2, A = [-x, 0, z], B = [x, 0, z], C = [x, 0, -z], D = [-x, 0, -z], P = [-m, h, 0], R = [m, h, 0], a = y => [y[0], y[1] - ka, y[2]]; return { ust: uc([...dort(A, B, R, P), ...dort(C, D, P, R), B, C, R, D, A, P]), yan: uc([...dort(a(A), a(B), B, A), ...dort(a(B), a(C), C, B), ...dort(a(C), a(D), D, C), ...dort(a(D), a(A), A, D)]), alt: uc(dort(a(D), a(C), a(B), a(A))) }; }
 /** Beşik çatı */
@@ -52,7 +59,7 @@ export function besik(w, d, h, ka = .12) { const x = w / 2, z = d / 2, a = y => 
 const ucgenDuvar = (w, h) => uc([[-w / 2, 0, 0], [w / 2, 0, 0], [0, h, 0], [w / 2, 0, -.02], [-w / 2, 0, -.02], [0, h, -.02]]);
 
 // ---------- malzeme kısayolları ----------
-const TAS = (o = 1.6, r = '#ffffff') => ({ k: KAT.tasduvar, r, o }), SIVA = (r = '#ffffff', o = 2.6) => ({ k: KAT.siva, r, o }), KIR = { k: KAT.kiremit, r: '#ffffff', o: 1.55 }, AH = (r = '#b89878', o = 1.3) => ({ k: KAT.tahta, r, o }), AHY = (r = '#b89878', o = 1.3) => ({ k: KAT.tahta, r, o, d: 1 }), SAZ = { k: KAT.saz, r: '#ffffff', o: 1.7 }, HAS = { k: KAT.hasir, r: '#d8c09a', o: .9 }, KAYA = (r = '#ffffff', o = 2.2) => ({ k: KAT.taslik, r, o }), BEZ = (r = '#ffffff', o = .9) => ({ k: KAT.dokuma, r, o }), KIL = (o = 1.1) => ({ k: KAT.kilim, r: '#ffffff', o }), KEC = (r = '#6b5a48', o = 1.2) => ({ k: KAT.kece, r, o }), DEM = (r = '#ffffff') => ({ k: KAT.demir, r, o: .6 }), COM = (r = '#c0764a') => ({ k: KAT.kece, r, o: .5, yum: 1 }), PEN = { k: 31, r: '#0c1018', o: 1 };
+const TAS = (o = 1.6, r = '#ffffff') => ({ k: KAT.tasduvar, r, o }), SIVA = (r = '#ffffff', o = 2.6) => ({ k: KAT.siva, r, o }), KIR = { k: KAT.kiremit, r: '#ffffff', o: 1.55 }, AH = (r = '#b89878', o = 1.3) => ({ k: KAT.tahta, r, o }), AHY = (r = '#b89878', o = 1.3) => ({ k: KAT.tahta, r, o, d: 1 }), SAZ = { k: KAT.saz, r: '#ffffff', o: 1.7 }, KERP = { k: KAT.kerpic, r: '#ffffff', o: 1.15 }, HAS = { k: KAT.hasir, r: '#d8c09a', o: .9 }, KAYA = (r = '#ffffff', o = 2.2) => ({ k: KAT.taslik, r, o }), BEZ = (r = '#ffffff', o = .9) => ({ k: KAT.dokuma, r, o }), KIL = (o = 1.1) => ({ k: KAT.kilim, r: '#ffffff', o }), KEC = (r = '#6b5a48', o = 1.2) => ({ k: KAT.kece, r, o }), DEM = (r = '#ffffff') => ({ k: KAT.demir, r, o: .6 }), COM = (r = '#c0764a') => ({ k: KAT.kece, r, o: .5, yum: 1 }), PEN = { k: 31, r: '#0c1018', o: 1 };
 const dip = (y, a = .5, h = 1.1) => q => a + (1 - a) * Math.min(1, Math.max(0, (q.y - y) / h));
 
 function pencere(K, x, y, z, ry, w = .62, h = .86, kep = 1, r = '#7a5638') { // çerçeve, cam, kepenk, denizlik
@@ -83,7 +90,7 @@ export const YAPI = {
   },
   /** Saz çatılı, çit örgü duvarlı küçük kulübe */
   ev2(K) {
-    const w = 4.2, d = 3.5, h = 1.95; K.ekle(kutu(w + .2, .4, d + .2), KAYA('#c8c0b0', 1.6), M(0, -.08, 0)); K.ekle(kutu(w, h, d), { ...HAS, ao: q => .5 + .5 * Math.min(1, q.y / .7) * Math.min(1, Math.max(.3, (h + .2 - q.y) / .7)) }, M(0, h / 2 + .06, 0)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.0], [0, -1]]) K.ekle(sil(.09, .11, h + .3, 7), { k: KAT.mesekabuk, r: '#ffffff', o: .8 }, M(x * w / 2, h / 2 + .1, z * d / 2)); K.ekle(sil(.08, .08, w + .4, 7), { k: KAT.mesekabuk, r: '#fff', o: .8 }, M(0, h + .1, d / 2, 0, 0, Math.PI / 2)); kapi(K, .9, .06, d / 2 + .04, 0, .85, 1.72, '#7a5030'); pencere(K, -1.05, 1.15, d / 2 + .03, 0, .42, .46, 0);
+    const w = 4.2, d = 3.5, h = 1.95; K.ekle(kutu(w + .2, .4, d + .2), KAYA('#c8c0b0', 1.6), M(0, -.08, 0)); K.ekle(kutu(w, h, d), { ...KERP, ao: q => .5 + .5 * Math.min(1, q.y / .7) * Math.min(1, Math.max(.3, (h + .2 - q.y) / .7)) }, M(0, h / 2 + .06, 0)); for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1.0], [0, -1]]) K.ekle(sil(.09, .11, h + .3, 7), { k: KAT.mesekabuk, r: '#ffffff', o: .8 }, M(x * w / 2, h / 2 + .1, z * d / 2)); K.ekle(sil(.08, .08, w + .4, 7), { k: KAT.mesekabuk, r: '#fff', o: .8 }, M(0, h + .1, d / 2, 0, 0, Math.PI / 2)); kapi(K, .9, .06, d / 2 + .04, 0, .85, 1.72, '#7a5030'); pencere(K, -1.05, 1.15, d / 2 + .03, 0, .42, .46, 0);
     const t = besik(w + 1.3, d + 1.5, 1.95, .26); K.it(M(0, h + .1, 0)); K.ekle(t.ust, SAZ); K.ekle(t.yan, { ...SAZ, r: '#c8a878' }); K.ekle(t.alt, { ...SAZ, ao: .4 }); for (const s of [-1, 1]) K.ekle(ucgenDuvar(d, 1.6), HAS, M(s * (w / 2 - .02), -.05, 0, s * Math.PI / 2)); K.ekle(bukum(sil(.17, .17, w + 1.35, 8), v => { [v.x, v.y] = [v.y, v.x]; }), { ...SAZ, r: '#b89866' }, M(0, 1.92, 0)); for (let i = -2; i <= 2; i++) for (const s of [-1, 1]) K.ekle(sil(.035, .035, 1.1, 5), { k: KAT.mesekabuk, r: '#fff', o: .6 }, M(i * 1.05, 1.62, s * .36, 0, s * .72, 0)); K.cek();
   },
   /** Serender: ayaklı ambar */
@@ -257,13 +264,13 @@ export const KAYNAK = {
 };
 // ---------- gölgelendirici ----------
 export const YV = N4 + `
-attribute vec4 renk; varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; // vW: yapının kendi yerindeki nokta, oyuncu yürüyünce değişmez
+attribute vec4 renk,kn; varying vec3 vP,vN,vC; varying vec4 vE; varying vec2 vU,vW; varying float vK,vA,vG,vY; // vW: yapının kendi yerindeki nokta, oyuncu yürüyünce değişmez
 #ifdef ORNEK
 attribute vec4 iA,iB;
 #else
 uniform vec3 uKon; uniform vec2 uDon;
 #endif
-void main(){ vec3 l=position, n=normal.xyz; vY=l.y;
+void main(){ vec3 l=position, n=normal.xyz; vY=l.y; vE=kn*32.767;
 #ifdef ORNEK
   float cs=cos(iB.x),sn=sin(iB.x); l.xz=vec2(cs*l.x+sn*l.z,cs*l.z-sn*l.x); n.xz=vec2(cs*n.x+sn*n.z,cs*n.z-sn*n.x); l.y+=dot(l.xz,iB.zw); float e=smoothstep(.62,.90,kesif(iA.xz)); vec3 w=iA.xyz+l*iA.w*e;
   vC=renk.rgb*(1.+(iB.y-.5)*.18); vW=l.xz;
@@ -273,7 +280,7 @@ void main(){ vec3 l=position, n=normal.xyz; vY=l.y;
 #endif
   vN=n; vU=uv; vK=renk.a*255.; vA=max(0.,normal.w); vG=gunesG(w.xz); vP=bend(w); ${SON} }`;
 export const YF = `
-varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; uniform float uIsi; uniform vec4 uInsa; // uInsa: yükseklik sınırı, önizleme rengi, saydamlık
+varying vec3 vP,vN,vC; varying vec4 vE; varying vec2 vU,vW; varying float vK,vA,vG,vY; uniform float uIsi; uniform vec4 uInsa; // uInsa: yükseklik sınırı, önizleme rengi, saydamlık
 // yükselen duvarın üstü sıra sıra örülür: basamaklar duvarın kendi yerindedir, bakış değişince yerinden oynamaz
 float sira(){ vec2 q=floor(vec2(vW.x*.8+vW.y*.6,vW.y*.8-vW.x*.6)*1.7); return (floor(fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453)*3.)-1.)*.13; }
 void main(){ float us=uInsa.x>90.?1e4:uInsa.x+sira(); if(vY>us) discard;
@@ -283,7 +290,9 @@ void main(){ float us=uInsa.x>90.?1e4:uInsa.x+sira(); if(vY>us) discard;
   if(pencere(vP)||yakinda(vP)) discard; int da=damAc(vP); if(da==1) discard; vec3 n=normalize(vN), c=lin(vC); float k=floor(vK+.5), ao=vA, sp=0.;
   if(k<29.5){ vec3 t=lin(texture(uRenk,vec3(vU,k)).rgb); c*=t;
 #ifndef DUSUK
-    vec3 y=texture(uYuzey,vec3(vU,k)).rgb; vec2 q=y.xy*2.-1.; vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); float dt=ux.x*uy.y-ux.y*uy.x; vec3 T=(dx*uy.y-dy*ux.y)*sign(dt), B=(dy*ux.x-dx*uy.x)*sign(dt); float tl=max(dot(T,T),dot(B,B)); if(tl>1e-14){ float il=inversesqrt(tl); n=normalize(n+(T*il*q.x+B*il*q.y)*.95); } ao*=.66+.46*y.b; sp=(k==18.?.55:k==9.?.05:.02)*y.b;
+    vec3 y=texture(uYuzey,vec3(vU,k)).rgb; vec2 q=y.xy*2.-1.; vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); float dt=ux.x*uy.y-ux.y*uy.x; vec3 T=(dx*uy.y-dy*ux.y)*sign(dt), B=(dy*ux.x-dx*uy.x)*sign(dt); float tl=max(dot(T,T),dot(B,B)); if(tl>1e-14){ float il=inversesqrt(tl); vec2 kq=vec2(0.); if(vE.z>.004){ // kutunun kenarı keskin değildir: yuvarlanır, aşınır, kiri tutar
+      vec2 ek=vE.zw-abs(vE.xy); float bv=min((k==11.||k==23.||k==24.||k==28.||k==25.?.034:k==8.?.022:.012)*(.55+.95*y.b),.42*min(vE.z,vE.w)), px=max(length(dx),length(dy)), be=max(bv,px*1.1); vec2 w=clamp(1.-ek/be,0.,1.); w*=w; float s=min(1.,bv/(px*.9+1e-5)); kq=w*sign(vE.xy)*(1.05*s); float as_=max(w.x,w.y)*s; c*=1.+as_*(y.b-.30)*(k==10.||k==22.||k==27.?1.15:.55); }
+      n=normalize(n+(T*il*(q.x*1.15+kq.x)+B*il*(q.y*1.15+kq.y))); } ao*=.58+.56*y.b; { vec3 lk=texture(uRenk,vec3(vW*.13+vY*vec2(.09,.05),21.)).rgb; c*=.80+.36*lk.r; if(k==8.||k==11.||k==23.||k==25.||k==28.||k==10.) c*=mix(vec3(.66,.60,.52),vec3(1.),smoothstep(-.05,.75,vY+(lk.g-.5)*.9)); } sp=(k==18.?.55:k==9.?.05:.02)*y.b;
 #endif
   }
   if(uInsa.z>0.){ if(esik()<uInsa.z) discard; }
@@ -307,8 +316,8 @@ export function sabitMesh(sahne, golgeS, kalip, yer, isi = 1, hep = false) {
   sabitEkle(q); return q;
 }
 /** İki nokta arasında gerilen çubuklar. tur 0: misina (sarkar), 1: kürek (ucu pala), 2: şamandıra, 3: halat */
-const CV = `attribute vec4 iA,iB; varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY;
-void main(){ vW=vec2(0.); float t=position.y, tur=floor(iB.w/10.), sg=iB.w-tur*10., rx=iA.w, ry=rx; vec2 c=position.xz; vec3 a=iA.xyz, y=iB.xyz-a; float L=max(length(y),1e-4); y/=L; vec3 x=normalize(abs(y.y)>.99?cross(y,vec3(0.,0.,1.)):cross(y,vec3(0.,1.,0.))), z=cross(x,y);
+const CV = `attribute vec4 iA,iB; varying vec3 vP,vN,vC; varying vec4 vE; varying vec2 vU,vW; varying float vK,vA,vG,vY;
+void main(){ vW=vec2(0.); vE=vec4(0.); float t=position.y, tur=floor(iB.w/10.), sg=iB.w-tur*10., rx=iA.w, ry=rx; vec2 c=position.xz; vec3 a=iA.xyz, y=iB.xyz-a; float L=max(length(y),1e-4); y/=L; vec3 x=normalize(abs(y.y)>.99?cross(y,vec3(0.,0.,1.)):cross(y,vec3(0.,1.,0.))), z=cross(x,y);
   vec3 m=a+y*L*t; m.y-=sg*4.*t*(1.-t);
   if(tur<.5) rx=ry=max(rx,length(uKam-bend(m))*.0011); else if(tur<1.5){ float p=smoothstep(.76,.84,t); rx=mix(rx,.078*(1.-.35*smoothstep(.93,1.,t)),p); ry=mix(ry,.010,p); } else if(tur<2.5) rx=ry=iA.w*pow(max(0.,sin(3.1416*clamp(t*.97+.015,0.,1.))),.7); else rx=ry=iA.w;
   vec3 w=m+x*c.x*rx+z*c.y*ry; vN=normalize(x*c.x/rx+z*c.y/ry); vC=tur<.5?vec3(.58,.58,.55):tur<1.5?vec3(.72,.55,.40):tur>2.5?vec3(.66,.54,.36):t>.46?vec3(.80,.17,.11):vec3(.94,.92,.86); vK=tur>.5&&tur<1.5?${KAT.tahta}.:tur>2.5?${KAT.kece}.:${KAT.kar}.; vU=vec2(t*L*.8,c.x*.05); vA=1.; vG=gunesG(w.xz); vY=0.; vP=bend(w); ${SON} if(kesif(iA.xz)<.35) gl_Position=vec4(0.,0.,9.,1.); }`;

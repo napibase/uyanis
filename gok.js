@@ -1,5 +1,5 @@
 // Gök: hesaplanmış hava renkleri (gok.wasm), güneşin ve ayın ışığı, kabarık bulutlar. Bütün ışık renkleri tek kaynaktan, güneşin yüksekliğinden çıkar.
-import { THREE, U, mal, ikili, indir } from './temel.js?v=06bd192c';
+import { THREE, U, mal, ikili, indir } from './temel.js?v=eccda35a';
 const kar = (a, b, t) => a + (b - a) * t, kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 let n = 0, W = 16, H = 32, B = 17, T = null, L = null, son = [99, 99, 99, 0], bulT = null; const S = new Float32Array(16 * 32 * 3), px = new Uint16Array(16 * 32 * 4), yarim = THREE.DataUtils.toHalfFloat;
 /** Göğün tablosu ve bulut resmi. Tablo: 24 güneş yüksekliği, her birinde 16 (güneşe açı) x 32 (yükseklik) renk ve 17 ışık sayısı */
@@ -11,7 +11,7 @@ export async function gokYukle() {
 // gece: ay ışığı ve yıldızlı gök. [ay, gök, yer, ufuk, üst]
 /** Kül: göğü ve ışığı boğar. v: 0-1 */
 let kulV = 0; const KULR = [1.09, .99, .88]; export const gokKul = v => { kulV = v; };
-const GECE = [[.34, .43, .92], [.14, .22, .64], [.035, .05, .11], [.021, .043, .122], [.0024, .0060, .024]], AY_EN = 2.0;
+const GECE = [[.34, .43, .92], [.14, .22, .64], [.035, .05, .11], [.021, .043, .122], [.0024, .0060, .024]], AY_EN = 2.0, POZ = 1.12, GT = [1.05, .97, .84], KT_ = [.90, .92, .92], YT = [1.30, 1.10, .88]; // POZ: pozlama, renk düzeninin orta grisine göre
 /** Saat (0-24) ve bulutluluk -> ışığın yönü, bütün renkler, göğün dokusu. Dönen: güneşin yüksekliği (sinüs) */
 /** yer: { c, s: enlemin payı (köyde 1), ex, ez: doğunun göz düzenindeki yönü } */
 export function gunIsigi(saat, bulut = 0, yer = null) {
@@ -19,7 +19,7 @@ export function gunIsigi(saat, bulut = 0, yer = null) {
   const ay = yum(-3.2, -8, e), gun = yum(-1.1, .6, e); if (e > -1.7) D.set(x, Math.max(y, .018), z).normalize(); else { const b = (((saat + 24) % 24) - (saat < 6 ? -6 : 18)) / 12 * Math.PI; D.set(Math.cos(b) * .8, Math.max(.16, Math.sin(b) * .75), .55 * (yer ? Math.sign(yer.s) || 1 : 1)).normalize(); }
   if (yer) for (const v of [G, D]) { const p = v.x, q = v.z; v.x = p * yer.ex - q * yer.ez; v.z = p * yer.ez + q * yer.ex; } // doğu ile güney göz düzenine döner
   let i = 0; while (i < n - 2 && e > T[(i + 1) * B]) i++; const p = i * B, q = p + B, t = kis((e - T[p]) / (T[q] - T[p]), 0, 1), v = k => kar(T[p + k], T[q + k], t), kap = yum(.25, 1, bulut), acik = 1 - .80 * kap, koy = (u, k, f) => u.value.set(f(v(k), 0), f(v(k + 1), 1), f(v(k + 2), 2));
-  koy(U.uGunR, 1, (c, k) => c * gun * acik + GECE[0][k] * AY_EN * ay * (1 - bulut * .72)); const o = (v(4) + v(5) + v(6)) / 3, gs = (v(1) + v(2) + v(3)) / 3 * Math.max(0, G.y) * gun; koy(U.uGokR, 4, (c, k) => kar(c, o * 1.05, kap * .85) * (1 + kap * .25) + gs * kap * .20 + GECE[1][k] * ay); { const mv = yum(1.5, -2.6, e) * yum(-9, -5.4, e) * .8; if (mv > 0) U.uGokR.value.set(kar(U.uGokR.value.x, .29, mv), kar(U.uGokR.value.y, .385, mv), kar(U.uGokR.value.z, .66, mv)); } /* mavi saat: güneş batınca yer kararmadan önce göğün mavisiyle aydınlanır */ koy(U.uYerR, 7, (c, k) => c * (1 - .55 * kap) + GECE[2][k] * ay); koy(U.uHale, 10, c => c * acik * gun); koy(U.uBulR, 13, (c, k) => c * (1 - .6 * kap) + GECE[0][k] * .55 * ay); U.uPoz.value = kar(v(16), .87, ay);
+  koy(U.uGunR, 1, (c, k) => c * GT[k] * gun * acik + GECE[0][k] * AY_EN * ay * (1 - bulut * .72)); const o = (v(4) + v(5) + v(6)) / 3, gs = (v(1) + v(2) + v(3)) / 3 * Math.max(0, G.y) * gun; koy(U.uGokR, 4, (c, k) => KT_[k] * kar(c, o * 1.05, kap * .85) * (1 + kap * .25) + gs * kap * .20 + GECE[1][k] * ay); { const mv = yum(1.5, -2.6, e) * yum(-9, -5.4, e) * .8; if (mv > 0) U.uGokR.value.set(kar(U.uGokR.value.x, .29, mv), kar(U.uGokR.value.y, .385, mv), kar(U.uGokR.value.z, .66, mv)); } /* mavi saat: güneş batınca yer kararmadan önce göğün mavisiyle aydınlanır */ koy(U.uYerR, 7, (c, k) => YT[k] * c * (1 - .55 * kap) + GECE[2][k] * ay); koy(U.uHale, 10, c => c * acik * gun); koy(U.uBulR, 13, (c, k) => c * (1 - .6 * kap) + GECE[0][k] * .55 * ay); U.uPoz.value = kar(v(16), .87, ay) * POZ;
   const m = (e < -4 ? .12 : .06) * (e > 25 ? 3 : 1); if (Math.abs(e - son[0]) > m || Math.abs(bulut - son[1]) > .015 || Math.abs(kulV - son[3]) > .012 || son[2] !== (e > son[0]) && Math.abs(e - son[0]) > m * .5) { // göğün dokusu yalnız güneş yer değiştirdikçe yenilenir
     son = [e, bulut, e > son[0], kulV]; const g = i * W * H * 3, N = W * H * 3; for (let k = 0; k < N; k++) S[k] = kar(L[g + k], L[g + N + k], t); let gr = 0; for (let j = 4; j < 28; j++) for (let k = 0; k < W; k++) { const c = (j * W + k) * 3; gr += S[c] * .3 + S[c + 1] * .5 + S[c + 2] * .2; } gr /= 24 * W;
     for (let j = 0; j < H; j++) { const h = (j + .5) / H, gy = Math.pow(1 - h, 1.6); for (let k = 0; k < W; k++) { const c = j * W + k, d = c * 3, l = (S[d] + S[d + 1] + S[d + 2]) / 3; for (let r = 0; r < 3; r++) { const nk = kar(GECE[4][r], GECE[3][r], gy) * ay, kp = kar(l, gr, .65) * [.93, 1, 1.10][r] * .92; S[d + r] = kar(S[d + r], kp, kap * .92) + nk; } if (kulV > 0) { const m = (S[d] * .3 + S[d + 1] * .5 + S[d + 2] * .2) * .40 + gr * .22; for (let r = 0; r < 3; r++) S[d + r] = kar(S[d + r], m * KULR[r] * (.72 + .5 * gy), kulV * .94); } for (let r = 0; r < 3; r++) px[c * 4 + r] = yarim(S[d + r]); px[c * 4 + 3] = 15360; } }
@@ -47,6 +47,6 @@ void main(){ vec3 d=normalize(vD); vec3 M=vec3(0.,-uR,0.)-uKam; float b=dot(M,d)
     if(uHava.x>.62){ float kr=smoothstep(.62,1.,uHava.x); float h=texture(uRenk,vec3(q*.21+uT*.0012,21.)).r*.6+g1*.4; c*=1.+(h-.5)*.75*kr*smoothstep(.02,.2,y); dk*=1.-kr; } }
   c+=dk; if(y<.0){ c=mix(c,uUfuk,min(1.,-y*14.)); }
   if(uUzay>0.){ vec3 s=vec3(.0025,.004,.010)+vec3(.85,.9,1.)*yl*.75; float a=en-uR, k=exp(-max(a,0.)/(uR*.026)), gn=smoothstep(-.35,.5,dot(normalize(uKam+d*max(b,0.)-vec3(0.,-uR,0.)),uL)); s+=mix(uUst,vec3(.45,.68,1.),.45)*k*(.12+1.05*gn)*step(0.,b); s+=uGunR*smoothstep(.9994,.9998,ld)*6.; c=mix(c,s,uUzay); }
-  gl_FragColor=vec4(ton(c)+(esik()-.5)*.0055,0.); }`, { uIV: { value: new THREE.Matrix4() } }, { depthWrite: false }));
+  gl_FragColor=vec4(ton(c)+(esik()-.5)*.0022,0.); }`, { uIV: { value: new THREE.Matrix4() } }, { depthWrite: false }));
   o.frustumCulled = false; o.renderOrder = 10; return o;
 }

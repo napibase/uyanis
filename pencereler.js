@@ -1,15 +1,15 @@
 // Oyun pencereleri: heybe, künye, üretim, kur, köy, takas, defter, kişiler, hareketler, ayarlar ve küçük kartlar.
-import { s, e, varE, kac, sayi, uzakY, kuc, den, ye, iye } from './simge.js?v=06bd192c';
-import { sureY, onceY, isSureY, saatYaz, sirasi, GUN, YIL } from './takvim.js?v=06bd192c';
-import { yaklasanlar } from './cagyolu.js?v=06bd192c';
-import { ESYA, TUR, ZANAAT, TARIF, YER_AD, yerUyar, KURULUM, CAG, NISAN, SAKIN, HAREKET, BERBER_UCRET, TERZI_UCRET, ALET, SART, YERDE_NE } from './veri.js?v=06bd192c';
-import { IMECE, IMB } from './imece.js?v=06bd192c';
-import { SIR } from './sir.js?v=06bd192c';
-import { MASAL } from './gun.js?v=06bd192c';
-import { HAZIR, SIKAYET } from './soz.js?v=06bd192c';
-import { YAR_IS, YAR_N, YAR_SN, yarSn } from './yardimci.js?v=06bd192c'; import { TOPRAK } from './kaynak.js?v=06bd192c'; import * as PR from './parca.js?v=06bd192c'; import { CAGLAR } from './cagyolu.js?v=06bd192c'; import { obaPen } from './obapen.js?v=06bd192c'; import { pr, birimKur } from './pazarpen.js?v=06bd192c'; import { CAG_GORUNUR } from './cag.js?v=06bd192c';
+import { s, e, varE, kac, sayi, uzakY, kuc, den, ye, iye } from './simge.js?v=eccda35a';
+import { sureY, onceY, isSureY, saatYaz, sirasi, GUN, YIL } from './takvim.js?v=eccda35a';
+import { yaklasanlar } from './cagyolu.js?v=eccda35a';
+import { ESYA, TUR, ZANAAT, TARIF, YER_AD, yerUyar, KURULUM, CAG, NISAN, SAKIN, HAREKET, BERBER_UCRET, TERZI_UCRET, ALET, SART, YERDE_NE } from './veri.js?v=eccda35a';
+import { IMECE, IMB } from './imece.js?v=eccda35a';
+import { SIR } from './sir.js?v=eccda35a';
+import { MASAL } from './gun.js?v=eccda35a';
+import { HAZIR, SIKAYET } from './soz.js?v=eccda35a';
+import { YAR_IS, YAR_N, YAR_SN, yarSn } from './yardimci.js?v=eccda35a'; import { TOPRAK } from './kaynak.js?v=eccda35a'; import * as PR from './parca.js?v=eccda35a'; import { CAGLAR } from './cagyolu.js?v=eccda35a'; import { obaPen } from './obapen.js?v=eccda35a'; import { pr, birimKur } from './pazarpen.js?v=eccda35a'; import { CAG_GORUNUR } from './cag.js?v=eccda35a';
 const yarSure = (y, G, t) => yarSn(y, G, t, Date.now());
-import { SECENEK, GIYSI, SAC_R, TEMEL_RENK, OZEL_DESEN, OZEL_RENK } from './insan.js?v=06bd192c';
+import { SECENEK, GIYSI, SAC_R, TEMEL_RENK, OZEL_DESEN, OZEL_RENK } from './insan.js?v=eccda35a';
 const sayT = v => String(v).replace('.', ',');
 const ZAN_E = { oduncu: 'balta', tasci: 'tas', madenci: 'kazma', balikci: 'olta', ciftci: 'bugday', marangoz: 'kereste', comlekci: 'tas_testi', demirci: 'kulce', asci: 'corba', kasif: 'harita', tuccar: 'altin' };
 const HUNER = ['Ahşap', 'Resim', 'Müzik', 'Dikiş', 'Yemek', 'Kod', 'Fotoğraf', 'Yazı', 'Onarım', 'Tarım', 'Başka'];

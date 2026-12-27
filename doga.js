@@ -1,5 +1,5 @@
 // Arazi, deniz, gök, bulut, sis, ağaç, ot ve yer izleri. Hepsi küçük gezegenin eğriliğine uyar.
-import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=06bd192c'; import { YUZ_G, UZAK_DENIZ, KURE_U } from './kure.js?v=06bd192c';
+import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=eccda35a'; import { YUZ_G, UZAK_DENIZ, KURE_U } from './kure.js?v=eccda35a';
 
 // ---------- arazi ----------
 // Sisin altında karanın boyu gizlenir, kıyı çizgisi uzaklık alanından gelir: seyrek ağda basamak yapmaz
@@ -58,10 +58,10 @@ void main(){ vec2 dW;
   mediump vec3 g=texture(uRenk,vec3(dW*.0127,21.)).rgb, g2=texture(uRenk,vec3(dW*.0019+.37,21.)).rgb; float h=vW.y;
   mediump float dik=smoothstep(.84,.70,ny+(g.b-.5)*.14), bereket=smoothstep(.24,.66,vB.r+(g.r-.5)*.5+(g2.g-.5)*.35), orman=smoothstep(.34,.60,vA.r+(g.g-.5)*.5), kurak=smoothstep(.30,.66,vA.g+(g.r-.5)*.35), dag=smoothstep(.22,.70,vB.g+(g.r-.5)*.45);
   mediump float kar=smoothstep(.34,.60,vA.b+(g.g-.5)*.4)*smoothstep(.60,.80,ny+(g.b-.5)*.12), kum=smoothstep(3.3,1.5,h+(g.g-.5)*2.4+(g2.r-.5)*1.2)*(1.-dik*.7), yol=smoothstep(.36,.60,vB.b+(g.b-.5)*.16+(g.g-.5)*.16), tar=smoothstep(.42,.52,vB.a+(g.b-.5)*.1), yan=smoothstep(.2,.6,vA.a+(g.g-.5)*.3);
-  mediump vec4 wa=vec4(bereket,1.-bereket,0.,0.), wb=vec4(0.); float t=orman*.86*(1.-uzk); wa*=1.-t; wa.z=t; t=dag*.72; wa*=1.-t; wb.y=t; t=kurak; wa*=1.-t; wb*=1.-t; wb.z=t; t=yan*.9; wa*=1.-t; wb*=1.-t; wb.y+=t; t=tar*.96; wa*=1.-t; wb*=1.-t; wb.z+=t; t=max(kum,yol*.94); wa*=1.-t; wb*=1.-t; wa.w=t; t=kar; wa*=1.-t; wb*=1.-t; wb.w=t;
+  mediump vec4 wa=vec4(bereket,1.-bereket,0.,0.), wb=vec4(0.); float t=orman*.86*(1.-uzk); wa*=1.-t; wa.z=t; t=dag*.72; wa*=1.-t; wb.y=t; t=kurak; wa*=1.-t; wb*=1.-t; wb.z=t; t=yan*.9; wa*=1.-t; wb*=1.-t; wb.y+=t; t=tar*.96; wa*=1.-t; wb*=1.-t; wb.z+=t; mediump float yl=yol*.97*(1.-kar*.8); wa*=1.-yl; wb*=1.-yl; t=kum; wa*=1.-t; wb*=1.-t; yl*=1.-t; wa.w=t; t=kar; wa*=1.-t; wb*=1.-t; yl*=1.-t; wb.w=t;
   float fa=0., fb=0., ma=wa.x, mb=-1.; // en ağır iki katman
 #define SEC(v,i) if(v>ma){ mb=ma; fb=fa; ma=v; fa=i; } else if(v>mb){ mb=v; fb=i; }
-  SEC(wa.y,1.) SEC(wa.z,2.) SEC(wa.w,3.) SEC(wb.y,5.) SEC(wb.z,6.) SEC(wb.w,7.)
+  SEC(wa.y,1.) SEC(wa.z,2.) SEC(wa.w,3.) SEC(wb.y,5.) SEC(wb.z,6.) SEC(wb.w,7.) SEC(yl,26.)
   vec2 uv=dW*.23;
   vec3 T0=vec3(1.06,1.02,.80), T1=vec3(1.02,.98,.86); // çimen kurudukça sararır
   mediump vec3 ka=lin(texture(uRenk,vec3(uv,fa)).rgb); float yu;
@@ -70,12 +70,12 @@ void main(){ vec2 dW;
 #else
   // kabartı yalnız yakında okunur, ikinci katman yalnız payı varsa: sınırda ağırlıkları zaten sıfırdır
   float yak=1.-smoothstep(uZ*.35+13.,uZ*.35+26.,length(vP-uKam)); vec4 ya=vec4(.5,.5,.5,0.), yb=ya; bool iki=mb>.03; mediump vec3 kb=ka; if(iki) kb=lin(texture(uRenk,vec3(uv,fb)).rgb); if(yak>0.){ ya=mix(ya,texture(uYuzey,vec3(uv,fa)),yak); if(iki) yb=mix(yb,texture(uYuzey,vec3(uv,fb)),yak); }
-  float ku=.22*g.b+.12*g2.g, ha=ya.b*.75+(fa==3.?ku:.12)+ma*1.6, hb=yb.b*.75+(fb==3.?ku:.12)+mb*1.6, mm=max(ha,hb)-.12, /* çakıl ve ot sınırda yüksekliğine göre öne çıkar */ kk=max(ha-mm,0.); kk/=kk+max(hb-mm,0.); vec3 tn=vec3(mix(yb.xy,ya.xy,kk)*2.-1.,0.);  yu=mix(yb.b,ya.b,kk);
+  float ku=.22*g.b+.12*g2.g, ha=ya.b*.75+(fa==3.||fa==26.?ku:.12)+ma*1.6, hb=yb.b*.75+(fb==3.||fb==26.?ku:.12)+mb*1.6, mm=max(ha,hb)-.12, /* çakıl ve ot sınırda yüksekliğine göre öne çıkar */ kk=max(ha-mm,0.); kk/=kk+max(hb-mm,0.); vec3 tn=vec3(mix(yb.xy,ya.xy,kk)*2.-1.,0.);  yu=mix(yb.b,ya.b,kk);
   { mediump vec3 iri=textureLod(uRenk,vec3(uv*.137+.31,fa),4.4).rgb/max(textureLod(uRenk,vec3(uv,fa),9.).rgb,vec3(.05)); ka*=.40+.60*iri*iri; } // iri leke: karo tekrarı göze batmaz, ince ayrıntı solmaz
 #endif
   mediump float km=kk; mediump vec3 c=ka*km+kb*(1.-km); float ct=min(fa,fb)<1.5?1.:0.;
-  c=mix(vec3(dot(c,vec3(.33,.45,.22))),c,.80); c*=mix(vec3(1.),mix(mix(vec3(1.10,.94,.66),vec3(.96,.92,.70),g2.b),vec3(.66,.68,.50),bereket),ct*(1.-max(kurak,max(kum,kar)))); c*=.74+.44*g2.r;
-  c*=1.-.13*max(kum,yol*.6)*(1.-uN); c=mix(c,c*vec3(1.02,.94,.86),kurak*.5*(1.-kum)); c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.40,.37,.42),yan*(1.-kum*.5)); c=mix(c,vec3(dot(c,vec3(.4,.4,.2)))*mix(vec3(.74,.60,.45)*(.80+.36*g.g),vec3(.56,.44,.33),tar),max(yol*.92*(1.-kum),tar*.92)*(1.-kurak*.4)); c=mix(c,mix(vec3(dot(c,vec3(.33))),c,.8)*.88,orman*.8*(1.-uzk));
+  c=mix(vec3(dot(c,vec3(.33,.45,.22))),c,.92); c*=mix(vec3(1.),mix(mix(vec3(1.00,.93,.78),vec3(.92,.92,.80),g2.b),vec3(.74,.80,.62),bereket),ct*(1.-max(max(kurak,yol),max(kum,kar)))); c*=.76+.42*g2.r;
+  c*=1.-.10*kum*(1.-uN); c=mix(c,c*vec3(1.02,.94,.86),kurak*.5*(1.-kum)); c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.40,.37,.42),yan*(1.-kum*.5)); c=mix(c,vec3(dot(c,vec3(.4,.4,.2)))*mix(vec3(.74,.60,.45)*(.80+.36*g.g),vec3(.56,.44,.33),tar),tar*.92*(1.-kurak*.4)); c=mix(c,mix(vec3(dot(c,vec3(.33))),c,.8)*.88,orman*.8*(1.-uzk));
   if(tar>.01){ float s=dW.x*.82+dW.y*.57, o=sin(s*4.6); tn.xy+=vec2(.82,.57)*cos(s*4.6)*.55*tar; c*=mix(1.,.78+.3*o,tar); c=mix(c,vec3(.40,.275,.075)*(.75+.5*g.g),tar*smoothstep(-.35,.75,o+(g.b-.5)*1.2)*.78); }
   { vec3 ik=textureLod(uIk,yr(vW.xz)/${DB}.+.5,0.).rgb*1.992; c*=mix(ik,vec3(1.),max(max(kar,kum*(1.-kurak*.6)),max(tar,yol*.6))); } // iklimin tonu
   c*=mix(1.,.62,smoothstep(.9,.25,h)*step(.0,h)); // ıslak kum
@@ -206,13 +206,19 @@ export class Parcacik extends Orneksel { // kameraya bakan yumuşak parçacık: 
   float a=(1.-smoothstep(.0,1.,d)); a*=a*vB.z*vE; vec3 c=mix(vec3(6.,1.9,.35),vec3(2.2,3.6,.7),vB.w);
 #endif
 #ifdef ALEV
-  float u=vU.y; vec2 q=vec2((vU.x-.5)*2.,u); float g=texture(uRenk,vec3(vec2(vU.x*.30+vB.y*3.,u*.26-uT*.42),21.)).g; float en=.72*pow(max(0.,1.-u),.62)*smoothstep(0.,.14,u); float a=smoothstep(en,en*.35,abs(q.x+(g-.5)*.9*u))*smoothstep(.18,.52,g+.5*(1.-u)); vec3 c=mix(vec3(4.2,1.9,.42),vec3(2.4,.42,.04),smoothstep(.05,.75,u+abs(q.x)*.4)); c=mix(c,c*vec3(.74,.60,.50),vB.z); a*=vE*.55;
+  float u=vU.y, x=(vU.x-.5)*2., n1=texture(uRenk,vec3(vec2(vU.x*.13+vB.y*3.1,u*.17-uT*.21),21.)).g-.5, n2=texture(uRenk,vec3(vec2(vU.x*.37+vB.y*1.7,u*.30-uT*.47),21.)).r-.5; x+=(n1*1.9+n2*.75)*u*(.55+u);
+  float en=.035+.58*pow(max(0.,1.-u*1.03),.74)*smoothstep(-.03,.15,u), ip=texture(uRenk,vec3(vec2(x*.24+vB.y*5.3,u*.15-uT*.66),21.)).b, I=1.-abs(x)/max(en,.002)-(.10+u*.95)*(1.05-ip)*1.05, h=I*(1.16-u*.80); float a=smoothstep(.0,.20,I)*smoothstep(.98,.74,u);
+  vec3 c=mix(vec3(.21,.026,.012),vec3(.71,.092,.020),smoothstep(.02,.16,h)); c=mix(c,vec3(1.12,.27,.0),smoothstep(.10,.36,h)); c=mix(c,vec3(1.38,.66,.0),smoothstep(.32,.62,h)); c=mix(c,vec3(2.0,1.35,.0),smoothstep(.60,.98,h)); c=mix(c,c*vec3(.80,.66,.60),vB.z)/uPoz; a*=vE;
 #endif
   if(a<.006) discard;
 #if defined(SIS)||defined(DUMAN)
   c=c*vPs.w+vPs.xyz;
 #endif
-  gl_FragColor=vec4(ton(c),a); }`, {}, { defines: { [tur]: 1 }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: tur === 'KIVILCIM' || tur === 'ALEV' ? THREE.AdditiveBlending : THREE.NormalBlending })); this.m.frustumCulled = false; this.m.renderOrder = tur === 'SIS' ? 4 : 5; sahne.add(this.m);
+  gl_FragColor=vec4(ton(c),a);
+#ifdef ALEV
+  gl_FragColor=vec4(ton(c)*a,a*.88);
+#endif
+}`, {}, { defines: { [tur]: 1 }, transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: tur === 'ALEV', blending: tur === 'KIVILCIM' ? THREE.AdditiveBlending : THREE.NormalBlending })); this.m.frustumCulled = false; this.m.renderOrder = tur === 'SIS' ? 4 : 5; sahne.add(this.m);
   }
 }
 

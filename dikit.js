@@ -1,8 +1,8 @@
 // Yontulan dikilitaş: önce kütüklerin üstünde yatan ham blok, yontuldukça biçimini alır; sonra iplerle ağır ağır ayağa kalkar.
-import { THREE, KAT, mal, golgeMal } from './temel.js?v=06bd192c';
-import { Kalip, M, YV, YF, sil, bukum, uc, dort } from './yapi.js?v=06bd192c';
-import * as PR from './parca.js?v=06bd192c';
-import { dikilitasCiz } from './bicim2.js?v=06bd192c';
+import { THREE, KAT, mal, golgeMal } from './temel.js?v=eccda35a';
+import { Kalip, M, YV, YF, sil, bukum, uc, dort } from './yapi.js?v=eccda35a';
+import * as PR from './parca.js?v=eccda35a';
+import { dikilitasCiz } from './bicim2.js?v=eccda35a';
 const yum = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, HB = .5, IPN = 6, SG = 6;
 const U0 = () => ({ uKon: { value: new THREE.Vector3() }, uInsa: { value: new THREE.Vector4(999, 0, 0, 0) }, uIsi: { value: 0 }, uDon: { value: new THREE.Vector2(0, 0) } });
 /** Taşın ölçüleri ve hangi yana yattığı: çevredekiler halka boyunca, ortadakiler kapıya doğru yatar */

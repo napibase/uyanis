@@ -1,9 +1,9 @@
 // Parçaların biçimi: parca.js'teki sayılardan kütük, taş, saz, kil, ip, kapı çizer. Yarım yapı, saydam yapı ve taşınan malzeme de buradadır.
-import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=06bd192c';
-import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=06bd192c';
-import { KURULUM } from './veri.js?v=06bd192c';
-import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=06bd192c';
-import { bicim2, sadeKoy } from './bicim2.js?v=06bd192c';
+import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=eccda35a';
+import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=eccda35a';
+import { KURULUM } from './veri.js?v=eccda35a';
+import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=eccda35a';
+import { bicim2, sadeKoy } from './bicim2.js?v=eccda35a';
 const KB = Object.fromEntries(KURULUM.map(k => [k.id, k])), V = (x, y, z) => new THREE.Vector3(x, y, z), YUK = V(0, 1, 0);
 const KABUK = { k: KAT.mesekabuk, r: '#ffffff', o: .9 }, DAL = { k: KAT.mesekabuk, r: '#cdb597', o: .5 }, KESIK = { k: KAT.kece, r: '#dcb98a', o: .8 }, SAZ = { k: KAT.saz, r: '#ffffff', o: 1.5 }, IP = { k: KAT.dokuma, r: '#c9ac74', o: .2 }, KILR = ['#a98261', '#9c7453', '#b18d6b'];
 
@@ -59,16 +59,16 @@ function kirisCiz(K, a, b, r) { const [m, L] = ucla(a, b), e = r * 1.72; K.ekle(
 // ---------- eski modeller: gövde ince dilimlere kesilir, her malzeme payına düşeni getirir ----------
 /** Üçgenleri yatay düzlemlerle keser. Döner: göz göz üçgen listesi, aşağıdan yukarı */
 function dilimle(K, dy, sek) {
-  const o = new Kalip(), G = new Map(), { p, n, u, r } = K; let cx = 0, cz = 0, N = p.length / 3; for (let i = 0; i < N; i++) { cx += p[i * 3]; cz += p[i * 3 + 2]; } cx /= N; cz /= N;
+  const o = new Kalip(), G = new Map(), { p, n, u, r, k: kn } = K; let cx = 0, cz = 0, N = p.length / 3; for (let i = 0; i < N; i++) { cx += p[i * 3]; cz += p[i * 3 + 2]; } cx /= N; cz /= N;
   const kes = (L, h, us) => { const c = []; for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length], da = (a[1] - h) * us, db = (b[1] - h) * us; if (da >= 0) c.push(a); if (da >= 0 !== db >= 0) { const t = da / (da - db); c.push(a.map((v, e) => v + (b[e] - v) * t)); } } return c; };
-  for (let i = 0; i < N; i += 3) { const T = [0, 1, 2].map(e => { const j = i + e; return [p[j * 3], p[j * 3 + 1], p[j * 3 + 2], u[j * 2], u[j * 2 + 1], n[j * 4], n[j * 4 + 1], n[j * 4 + 2], n[j * 4 + 3]]; }), y0 = Math.min(T[0][1], T[1][1], T[2][1]), y1 = Math.max(T[0][1], T[1][1], T[2][1]), a = Math.floor(y0 / dy + 1e-4), b = Math.max(a, Math.ceil(y1 / dy - 1e-4) - 1); for (let k = a; k <= b; k++) { let L = T; if (b > a) { L = kes(L, k * dy, 1); if (L.length > 2) L = kes(L, (k + 1) * dy, -1); if (L.length < 3) continue; } let X = 0, Z = 0; for (const q of L) { X += q[0]; Z += q[2]; } const s = Math.floor(((Math.atan2(Z / L.length - cz, X / L.length - cx) / 6.28319) + 1.001) % 1 * sek), an = k * 64 + s; (G.get(an) || G.set(an, []).get(an)).push([L, i]); } }
-  const H = [...G.keys()].sort((a, b) => a - b).map(an => { const bas = o.p.length / 3; for (const [L, i] of G.get(an)) for (let e = 1; e < L.length - 1; e++) for (const q of [L[0], L[e], L[e + 1]]) { o.p.push(q[0], q[1], q[2]); o.u.push(q[3], q[4]); o.n.push(q[5], q[6], q[7], q[8]); o.r.push(r[i * 4], r[i * 4 + 1], r[i * 4 + 2], r[i * 4 + 3]); } return [bas, o.p.length / 3]; }); return [o, H];
+  for (let i = 0; i < N; i += 3) { const T = [0, 1, 2].map(e => { const j = i + e; return [p[j * 3], p[j * 3 + 1], p[j * 3 + 2], u[j * 2], u[j * 2 + 1], n[j * 4], n[j * 4 + 1], n[j * 4 + 2], n[j * 4 + 3], kn[j * 4], kn[j * 4 + 1]]; }), y0 = Math.min(T[0][1], T[1][1], T[2][1]), y1 = Math.max(T[0][1], T[1][1], T[2][1]), a = Math.floor(y0 / dy + 1e-4), b = Math.max(a, Math.ceil(y1 / dy - 1e-4) - 1); for (let k = a; k <= b; k++) { let L = T; if (b > a) { L = kes(L, k * dy, 1); if (L.length > 2) L = kes(L, (k + 1) * dy, -1); if (L.length < 3) continue; } let X = 0, Z = 0; for (const q of L) { X += q[0]; Z += q[2]; } const s = Math.floor(((Math.atan2(Z / L.length - cz, X / L.length - cx) / 6.28319) + 1.001) % 1 * sek), an = k * 64 + s; (G.get(an) || G.set(an, []).get(an)).push([L, i]); } }
+  const H = [...G.keys()].sort((a, b) => a - b).map(an => { const bas = o.p.length / 3; for (const [L, i] of G.get(an)) for (let e = 1; e < L.length - 1; e++) for (const q of [L[0], L[e], L[e + 1]]) { o.p.push(q[0], q[1], q[2]); o.u.push(q[3], q[4]); o.n.push(q[5], q[6], q[7], q[8]); o.r.push(r[i * 4], r[i * 4 + 1], r[i * 4 + 2], r[i * 4 + 3]); o.k.push(q[9], q[10], kn[i * 4 + 2], kn[i * 4 + 3]); } return [bas, o.p.length / 3]; }); return [o, H];
 }
 const HZ = {};
 /** Yapının kalıbı ve her parçanın köşe aralığı. yk verilirse taban taşları yamaca iner (o zaman saklanmaz) */
 export function parcaKalip(id, yk, ozel, sade) {
   const hz = id + (sade ? '_s' : ''); if (!yk && !ozel && HZ[hz]) return HZ[hz]; sadeKoy(sade ? 1 : 0); const L = parcalar(id), K = new Kalip(), A = []; if (elPlanli(id)) for (const q of L) { const b = K.p.length / 3; parcaCiz(K, q, yk); A.push([[b, K.p.length / 3]]); }
-  else { const h = new Kalip(); ozel ? ozel(h) : YAPI[KB[id].m](h); const [, , , r] = h.kure(); let k = null; for (const [d, s] of [[r / 7, 8], [r / 11, 12], [r / 16, 16], [r / 24, 24], [r / 36, 32], [r / 60, 40]]) { k = dilimle(h, d, s); if (k[1].length >= L.length * 1.15) break; } const [o, H] = k, n = L.length; for (let i = 0; i < n; i++) A.push(H.slice(Math.floor(i * H.length / n), Math.floor((i + 1) * H.length / n))); K.p = o.p; K.n = o.n; K.u = o.u; K.r = o.r; }
+  else { const h = new Kalip(); ozel ? ozel(h) : YAPI[KB[id].m](h); const [, , , r] = h.kure(); let k = null; for (const [d, s] of [[r / 7, 8], [r / 11, 12], [r / 16, 16], [r / 24, 24], [r / 36, 32], [r / 60, 40]]) { k = dilimle(h, d, s); if (k[1].length >= L.length * 1.15) break; } const [o, H] = k, n = L.length; for (let i = 0; i < n; i++) A.push(H.slice(Math.floor(i * H.length / n), Math.floor((i + 1) * H.length / n))); K.p = o.p; K.n = o.n; K.u = o.u; K.r = o.r; K.k = o.k; }
   const y = { K, A, L }; sadeKoy(0); if (!yk && !ozel) HZ[hz] = y; return y;
 }
 for (const k of KURULUM) if (k.m.startsWith('p_')) YAPI[k.m] = K => { K.kat(parcaKalip(k.id, null, null, 1).K); };

@@ -1,7 +1,7 @@
 // İlk üç çağın yapı parçalarının biçimi: kerpiç, kuru taş örgü, sıva, dikilitaş ve kabartmaları, el izi, boğa başı, duvar resmi, toprak ve su.
 // Sayılar plan2.js'ten gelir, burada yalnız çizilir. Bütün biçimler kendi çizimimizdir; Göbeklitepe ile Çatalhöyük yalnız esin yeridir.
-import { THREE, KAT } from './temel.js?v=06bd192c';
-import { M, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=06bd192c';
+import { THREE, KAT } from './temel.js?v=eccda35a';
+import { M, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=eccda35a';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), P2 = Math.PI * 2, kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t;
 const KERPIC = ['#b58e66', '#a8835d', '#bd9870', '#9e7a56'], TASR = ['#d9d2c5', '#c9c0b1', '#e2dacb', '#bfb5a4', '#d2c8b6'], DUVR = ['#efe6d4', '#e2d6c0', '#d6cab4', '#f4ecdc', '#cfc1a9', '#e8dcc6'], KIREC = '#f1eadc', ASI = '#784a39', IPR = { k: KAT.dokuma, r: '#c9ac74', o: .2 }, KIRECT = { k: KAT.siva, r: '#cfc2a8', o: 1.9 }, KABR = '#ddd1b8';
 
