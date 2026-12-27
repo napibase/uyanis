@@ -1,12 +1,12 @@
 // Şantiye: parça parça kurmanın oyundaki işleyişi. Omuzda kütük, kucakta taş, yerdeki yığın; saydam yapıya parça koyma, geri alma, vazgeçme, yıkma;
 // köylülerin yardımı, iki kişilik kiriş, yarım yapının siperi, evin levhası. Kurallar parca.js'te, biçimler parca3d.js'te.
-import { THREE } from './temel.js?v=8e44b163';
-import { Kume } from './yapi.js?v=8e44b163';
-import { ESYA } from './veri.js?v=8e44b163';
-import * as PR from './parca.js?v=8e44b163';
-import { Santiye, Levha, TASI3 } from './parca3d.js?v=8e44b163';
-import { DikitM } from './dikit.js?v=8e44b163';
-import { e, s, kuc } from './simge.js?v=8e44b163';
+import { THREE } from './temel.js?v=6c223764';
+import { Kume } from './yapi.js?v=6c223764';
+import { ESYA } from './veri.js?v=6c223764';
+import * as PR from './parca.js?v=6c223764';
+import { Santiye, Levha, TASI3 } from './parca3d.js?v=6c223764';
+import { DikitM } from './dikit.js?v=6c223764';
+import { e, s, kuc } from './simge.js?v=6c223764';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const KOY_SOZ = { kutuk: 'Kütüğü koy', iritas: 'Taşı yerleştir', kiris: 'Kirişi oturt', kapi: 'Kapıyı tak', tas: 'Taşı diz', dal: 'Dalı çat', saz: 'Sazı ört', ip: 'Bağla', kil: 'Kili sıva', kerpic: 'Kerpici ör', kereste: 'Keresteyi çak', tugla: 'Tuğlayı ör', odun: 'Odunu diz', bugday: 'Yığ' };
 const SES = { kutuk: 'odun', kiris: 'odun', kapi: 'odun', dal: 'odun', odun: 'odun', kereste: 'odun', iritas: 'tas', tas: 'tas', tugla: 'tas' };
@@ -34,7 +34,7 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
   G.kolKg = () => { const w = S()?.omuz; return w ? w.m === 'kiris' ? w.tek ? 30 : 26 : PR.TASINAN[w.m].kg : 0; };
   /** Kirişi tek başına sürükleyen üç kat yavaş gider */
   G.hizK = () => S().omuz?.tek ? .36 : 1;
-  G.yereKoy = (m, x, z, d = 0) => { const L = S().yg; if (L.length >= YIGIN_EN) { let i = 0, u = -1; L.forEach((q, k) => { const w = Math.hypot(q.x - o.ben.x, q.z - o.ben.z); if (w > u) { u = w; i = k; } }); L.splice(i, 1); } const q = { m, x: +x.toFixed(2), z: +z.toFixed(2), d: +d.toFixed(2) }; L.push(q); G.kirli = true; return q; };
+  G.elBosalt = () => bosalt(); G.yereKoy = (m, x, z, d = 0) => { const L = S().yg; if (L.length >= YIGIN_EN) { let i = 0, u = -1; L.forEach((q, k) => { const w = Math.hypot(q.x - o.ben.x, q.z - o.ben.z); if (w > u) { u = w; i = k; } }); L.splice(i, 1); } const q = { m, x: +x.toFixed(2), z: +z.toFixed(2), d: +d.toFixed(2) }; L.push(q); G.kirli = true; return q; };
   /** Omzuna yakışır mı: heybesiyle birlikte ağır gelirse söyler */
   const kaldirir = m => { const w = PR.TASINAN[m], kg = o.kg() + (m === 'kiris' ? 30 : w.kg), en = o.yukK.S[3]; if (kg <= en + .05) return true; ses.hata(); A.bildir(`${w.ad} ${m === 'kiris' ? 'uzun ve ağır' : `${w.kg} kilo`}. Heybendeki ${Math.round(o.kg())} kiloyu biraz azalt.`); return false; };
   const omuzla = (m, ek) => { S().omuz = { m, ...ek }; o.ben.tasi = PR.TASINAN[m].yer === 'omuz' && !ek?.tek ? 'omuz' : 'kucak'; o.elAyar(); o.yukTaze(); A.tazele(); };

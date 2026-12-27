@@ -1,9 +1,9 @@
 // Parçaların biçimi: parca.js'teki sayılardan kütük, taş, saz, kil, ip, kapı çizer. Yarım yapı, saydam yapı ve taşınan malzeme de buradadır.
-import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=8e44b163';
-import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=8e44b163';
-import { KURULUM } from './veri.js?v=8e44b163';
-import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=8e44b163';
-import { bicim2, sadeKoy } from './bicim2.js?v=8e44b163';
+import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=6c223764';
+import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=6c223764';
+import { KURULUM } from './veri.js?v=6c223764';
+import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=6c223764';
+import { bicim2, sadeKoy } from './bicim2.js?v=6c223764';
 const KB = Object.fromEntries(KURULUM.map(k => [k.id, k])), V = (x, y, z) => new THREE.Vector3(x, y, z), YUK = V(0, 1, 0);
 const KABUK = { k: KAT.mesekabuk, r: '#ffffff', o: .9 }, DAL = { k: KAT.mesekabuk, r: '#cdb597', o: .5 }, KESIK = { k: KAT.kece, r: '#dcb98a', o: .8 }, SAZ = { k: KAT.saz, r: '#ffffff', o: 1.5 }, IP = { k: KAT.dokuma, r: '#c9ac74', o: .2 }, KILR = ['#a98261', '#9c7453', '#b18d6b'];
 
@@ -103,7 +103,7 @@ export const TASI3 = {
 
 // ---------- mülk levhası ----------
 /** Levhanın yeri: [x, y, z, yön, en, direkli mi]. Direksiz olan kapının yanında duvara çakılıdır */
-const LEVHA_Y = { p_kerpicev: [1.36, 1.46, 2.27, 0, 1.06, 0], p_avlulu: [1.36, 1.46, .57, 0, 1.06, 0], p_kulube: [1.50, 1.42, 2.24, 0, 1.36, 0], p_cadir: [1.62, .86, 2.06, .28, .92, 1], ev2: [-.22, 1.62, 1.80, 0, .92, 0], cadir: [2.62, .86, 2.18, .3, .92, 1], ev1: [.76, 1.98, 2.33, 0, .98, 0], ev0: [.36, 1.72, 2.64, 0, 1.06, 0] };
+export const LEVHA_Y = { p_kerpicev: [1.36, 1.46, 2.27, 0, 1.06, 0], p_avlulu: [1.36, 1.46, .57, 0, 1.06, 0], p_kulube: [1.50, 1.42, 2.24, 0, 1.36, 0], p_cadir: [1.62, .86, 2.06, .28, .92, 1], ev2: [-.22, 1.62, 1.80, 0, .92, 0], cadir: [2.62, .86, 2.18, .3, .92, 1], ev1: [.76, 1.98, 2.33, 0, .98, 0], ev0: [.36, 1.72, 2.64, 0, 1.06, 0], sergi: [0, .50, 0, 0, .66, 1] };
 const LF = `varying vec3 vP,vN,vC; varying vec2 vU,vW; varying float vK,vA,vG,vY; uniform sampler2D uLv;
 void main(){ vec4 t=texture2D(uLv,vU); if(t.a<.02) discard; vec3 n=normalize(vN), c=lin(t.rgb); float g=golge(vP,dot(n,uL))*vG; vec3 r=isik(c,n,vP,g,1.); gl_FragColor=vec4(ton(pus(r,vP)),t.a); }`;
 /** Yazı tuvali: derinin üstüne dağlanmış, ahşaba oyulmuş, taşa kazılmış harfler */
@@ -111,18 +111,22 @@ function yaziTuval(yz, tur) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 144; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; let b = 74; do x.font = `700 ${b}px EM, serif`; while (x.measureText(yz).width > 440 && (b -= 3) > 24);
   const [koyu, acik] = { deri: ['#2a130aee', '#d9a87440'], ahsap: ['#1d0d04', '#ffe9c0b0'], tas: ['#38332cf0', '#ffffff66'] }[tur]; x.fillStyle = acik; x.fillText(yz, 256 + 1.5, 76 + 2.5); x.fillStyle = koyu; x.fillText(yz, 256, 75); return c;
 }
+/** Levhanın tahtası ile direkleri; yazısı ayrıdır */
+export function levhaCiz(K, en, ly, direk, tur) {
+  const boy = en * .30; if (direk) for (const s of [-1, 1]) K.ekle(sil(.026, .034, ly + boy, 7), DAL, M(s * (en / 2 - .07), (ly + boy) / 2 - .06, -.035)); K.it(M(0, ly, 0));
+  if (tur === 'deri') { K.ekle(bukum(new THREE.PlaneGeometry(en, boy * 1.12, 14, 5), v => { const u = v.x / en * 2; v.z += .010 * Math.sin(v.x * 11) - .02 * u * u; v.y += .012 * Math.sin(v.x * 17 + 1) * Math.sign(v.y); }), { k: KAT.kece, r: '#b98a5c', o: .7, yum: 1 }); for (const s of [-1, 1]) for (const e of [-1, 1]) K.ekle(new THREE.TorusGeometry(.028, .007, 5, 9), IP, M(s * (en / 2 - .05), e * boy * .44, .006, 0, Math.PI / 2)); }
+  else { const t = tur === 'tas'; K.ekle(bukum(new THREE.BoxGeometry(en, boy, .045, 8, 2, 1), v => { v.x += .006 * Math.sin(v.y * 40); v.y += .005 * Math.sin(v.x * 21); }), t ? { k: KAT.taslik, r: '#e4ddd0', o: .9 } : { k: KAT.kece, r: '#d2a368', o: .9 }, M(0, 0, -.022)); for (const s of [-1, 1]) K.ekle(sil(.014, .014, .02, 7), t ? KESIK : { ...DAL, r: '#5a3d26' }, M(s * (en / 2 - .055), 0, .008, 0, Math.PI / 2)); }
+  K.cek();
+}
 export class Levha {
   /** q: yapının kaydı, y: tabanı, m: modelinin adı, yk: zemin */
   constructor(sahne, golgeS, q, y, m, yz, tur, yuk) {
     const [lx, ly, lz, d, en, direk] = LEVHA_Y[m] || LEVHA_Y.p_cadir, boy = en * .30, K = new Kalip(), co = Math.cos(q.d), si = Math.sin(q.d), X = q.x + co * lx + si * lz, Z = q.z + co * lz - si * lx, Y0 = direk ? yuk(X, Z) - .02 : y, a = q.d + d; this.sahne = sahne; this.golgeS = golgeS;
-    K.it(M(0, 0, 0, a)); if (direk) for (const s of [-1, 1]) K.ekle(sil(.026, .034, ly + boy, 7), DAL, M(s * (en / 2 - .07), (ly + boy) / 2 - .06, -.035)); K.it(M(0, ly, 0));
-    if (tur === 'deri') { K.ekle(bukum(new THREE.PlaneGeometry(en, boy * 1.12, 14, 5), v => { const u = v.x / en * 2; v.z += .010 * Math.sin(v.x * 11) - .02 * u * u; v.y += .012 * Math.sin(v.x * 17 + 1) * Math.sign(v.y); }), { k: KAT.kece, r: '#b98a5c', o: .7, yum: 1 }); for (const s of [-1, 1]) for (const e of [-1, 1]) K.ekle(new THREE.TorusGeometry(.028, .007, 5, 9), IP, M(s * (en / 2 - .05), e * boy * .44, .006, 0, Math.PI / 2)); }
-    else { const t = tur === 'tas'; K.ekle(bukum(new THREE.BoxGeometry(en, boy, .045, 8, 2, 1), v => { v.x += .006 * Math.sin(v.y * 40); v.y += .005 * Math.sin(v.x * 21); }), t ? { k: KAT.taslik, r: '#e4ddd0', o: .9 } : { k: KAT.kece, r: '#d2a368', o: .9 }, M(0, 0, -.022)); for (const s of [-1, 1]) K.ekle(sil(.014, .014, .02, 7), t ? KESIK : { ...DAL, r: '#5a3d26' }, M(s * (en / 2 - .055), 0, .008, 0, Math.PI / 2)); }
-    K.cek(); K.cek(); const ek = { uKon: { value: V(X, Y0, Z) }, ...U0() }, g = this.g = K.geo(); this.a = new THREE.Mesh(g, mal(YV, YF, ek, { side: THREE.DoubleSide })); this.b = new THREE.Mesh(g, golgeMal(YV, YF, ek));
+    const ek = { uKon: { value: V(X, Y0, Z) }, ...U0() }; if (!q.yalin) { K.it(M(0, 0, 0, a)); levhaCiz(K, en, ly, direk, tur); K.cek(); const g = this.g = K.geo(); this.a = new THREE.Mesh(g, mal(YV, YF, ek, { side: THREE.DoubleSide })); this.b = new THREE.Mesh(g, golgeMal(YV, YF, ek)); }
     const t = this.t = new THREE.CanvasTexture(yaziTuval(yz, tur)); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.premultiplyAlpha = false; t.colorSpace = THREE.NoColorSpace;
     const w = this.w = new THREE.BufferGeometry(), c = Math.cos(a), s = Math.sin(a), P = [], N = [], Uu = [], e2 = en * .47, b2 = e2 * 144 / 512, z = .012, KO = [[-e2, -b2, 0, 1], [e2, -b2, 1, 1], [e2, b2, 1, 0], [-e2, -b2, 0, 1], [e2, b2, 1, 0], [-e2, b2, 0, 0]]; for (const [x, yy, u, v] of KO) { P.push(c * x + s * z, ly + yy, c * z - s * x); N.push(s * 127, 0, c * 127, 127); Uu.push(u, v); } w.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); w.setAttribute('nor4', new THREE.BufferAttribute(Int8Array.from(N), 4, true)); w.setAttribute('uv', new THREE.Float32BufferAttribute(Uu, 2)); w.setAttribute('renk', new THREE.BufferAttribute(new Uint8Array(24).fill(255), 4, true));
-    this.y = new THREE.Mesh(w, mal(YV, LF, { uKon: ek.uKon, uDon: ek.uDon, uLv: { value: t } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: false })); this.y.renderOrder = 6.5; for (const o of [this.a, this.b, this.y]) o.frustumCulled = false; sahne.add(this.a); sahne.add(this.y); golgeS.add(this.b); this.konum = [X, Y0 + ly, Z];
+    this.y = new THREE.Mesh(w, mal(YV, LF, { uKon: ek.uKon, uDon: ek.uDon, uLv: { value: t } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: false })); this.y.renderOrder = 6.5; for (const o of [this.a, this.b, this.y]) if (o) o.frustumCulled = false; if (this.a) { sahne.add(this.a); golgeS.add(this.b); } sahne.add(this.y); this.konum = [X, Y0 + ly, Z];
   }
-  goster(v, g) { this.a.visible = this.y.visible = v; this.b.visible = v && g; }
-  sil() { this.sahne.remove(this.a); this.sahne.remove(this.y); this.golgeS.remove(this.b); this.a.material.dispose(); this.b.material.dispose(); this.y.material.dispose(); this.t.dispose(); this.g.dispose(); this.w.dispose(); }
+  goster(v, g) { this.y.visible = v; if (this.a) { this.a.visible = v; this.b.visible = v && g; } }
+  sil() { this.sahne.remove(this.y); if (this.a) { this.sahne.remove(this.a); this.golgeS.remove(this.b); this.a.material.dispose(); this.b.material.dispose(); this.g.dispose(); } this.y.material.dispose(); this.t.dispose(); this.w.dispose(); }
 }

@@ -1,8 +1,8 @@
 // Rehber: oyuncunun "Adım adım göster" dediği işi (tarif, yapı, ortak iş) alır, eldekine bakar ve sıradaki tek adımı söyler. Kendiliğinden görev vermez.
 // Adım: { y: ne yapılacak, ned: neyin için, e: simge, v: [var, gerek], h: [x, z, ad] yer, ey: dokununca olacak, dg: düğme yazısı, bekle: beklenecekse }
-import { ESYA, TARIF, SAKIN, ALET, SART, YERDE_NE, YER_AD, KURULUM } from './veri.js?v=8e44b163'; import { sayim, siradaki, TASINAN, ISLENMIS, ISLEK, gerekP } from './parca.js?v=8e44b163';
-import { IMECE, IMB } from './imece.js?v=8e44b163';
-import { kuc, den, ye, iye, sureY } from './simge.js?v=8e44b163';
+import { ESYA, TARIF, SAKIN, ALET, SART, YERDE_NE, YER_AD, KURULUM } from './veri.js?v=6c223764'; import { sayim, siradaki, TASINAN, ISLENMIS, ISLEK, gerekP } from './parca.js?v=6c223764';
+import { IMECE, IMB } from './imece.js?v=6c223764';
+import { kuc, den, ye, iye, sureY } from './simge.js?v=6c223764';
 const IS_AD = { odun: ['Bir ağaç kes', 'Her ağaca dokunabilirsin, köyün içindekiler dışında.'], tas: ['Taş ocağında taş kır', 'Kıyıya inen yolun üstünde.'], kil: ['Kil yatağından kaz', 'Köyün batısındaki kızıl toprakta.'], bugday: ['Yabani buğdayı biç', 'Köyün çevresindeki sarı öbekler.'], balik: ['Kıyıda balık tut', 'İskelenin açığında oynaşırlar.'], komur: ['Kömür damarını kaz', 'Kuzeyde, uçurumların orada kara damarlar var.'], bakir: ['Bakır damarını kaz', 'Doğuda, göle yakın yeşil damarlar var.'], demir: ['Demir damarını kaz', 'Kuzeyde, uçurumların dibinde pas rengi damarlar var.'], altin: ['Altın damarını kaz', 'Doğuda, kurak düzlükte.'] };
 const YERINDE = { yontma: 'Yontma yerine git', aski: 'Kurutma askısına git', ogutme: 'Öğütme taşına git', tandir: 'Tandıra git', dokuma: 'Dokuma tezgâhına git', comlek: 'Çömlek ocağına git', iskele: 'İskeleye git', ates: 'Ateş başına git', firin: 'Fırının yanına git', tezgah: 'Tezgâhın yanına git', demirci: 'Demirci ocağına git', degirmen: 'Değirmene git' };
 
@@ -28,7 +28,7 @@ export function rehberKur(o, A) {
     if (id === 'yun' || id === 'sut') { const tur = id === 'yun' ? 'koyun' : 'keci', h = o.yunlu(tur); return { y: id === 'yun' ? 'Meradaki bir koyunu kırk' : 'Yamaçtaki bir keçiyi sağ', alt: id === 'yun' ? 'Yünü bir buçuk ayda yeniden uzar.' : 'On beş günde bir süt verir.', e: id, v: [var_(id), n], h: h && [h.x, h.z, id === 'yun' ? 'Koyun' : 'Keçi'], ey: h && `kirkGit:${tur}`, dg: id === 'yun' ? 'Kırk' : 'Sağ', bekle: h ? 0 : 1, ned }; }
     if (id === 'et' || id === 'deri') { if (!var_('mizrak')) return R.yap('mizrak', 1, `${ESYA[id].ad} için`, d + 1); const q = o.av?.otlak(); return { y: 'Yaban izi bul, sür', alt: 'Mızrağını eline al. Toynak izini iş tuşuyla oku, parlayanı izle. Yavaş yaklaş, koşma.', e: id, v: [var_(id), n], h: q && [q[0], q[1], 'Otlak'], ey: q && `gitYer:${q[0]}:${q[1]}`, dg: 'Git', ned }; }
     if (id === 'yumurta') { const q = enY(o.IST.filter(q => q[0] === 'kumes'), q => [q[1], q[2]]); return { y: 'Kümesten yumurta topla', e: id, v: [var_(id), n], h: q && [q[1], q[2], 'Kümes'], ey: q && 'istGit:kumes', ned }; }
-    if (t) return R.yap(id, Math.ceil(ek / t.n), ned, d + 1); const M = SAKIN.map((p, i) => i).filter(i => (o.sakinMal(i)[id] || 0) > 0), i = M.find(o.tanisMi) ?? M[0] ?? -1; return i >= 0 ? { y: `${kimE(den, i)} ${ad(id)} al`, alt: 'Kendin yapamadığını takasla alırsın.', e: id, v: [var_(id), n], h: kisi(i), ey: `takasAc:${i}`, dg: 'Takas', ned } : { y: `${ESYA[id].ad} pazardan gelir`, e: id, v: [var_(id), n], ey: 'pazarAc', ned };
+    if (t) return R.yap(id, Math.ceil(ek / t.n), ned, d + 1); const M = SAKIN.map((p, i) => i).filter(i => (o.sakinMal(i)[id] || 0) > 0), i = M.find(o.tanisMi) ?? M[0] ?? -1; return i >= 0 ? { y: `${kimE(den, i)} ${ad(id)} al`, alt: 'Kendin yapamadığını parayla ya da takasla alırsın.', e: id, v: [var_(id), n], h: kisi(i), ey: o.tanisMi(i) ? `pazarAc:pazar:${i}` : 'pazarGit', dg: 'Al', ned } : { y: `${ESYA[id].ad} pazardan gelir`, e: id, v: [var_(id), n], ey: 'pazarAc', ned };
   };
   /** Bir tarifi yapmanın sıradaki adımı */
   R.yap = (id, n = 1, ned, d = 0) => {

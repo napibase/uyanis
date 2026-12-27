@@ -1,5 +1,5 @@
 // Gök: hesaplanmış hava renkleri (gok.wasm), güneşin ve ayın ışığı, kabarık bulutlar. Bütün ışık renkleri tek kaynaktan, güneşin yüksekliğinden çıkar.
-import { THREE, U, mal, ikili, indir } from './temel.js?v=8e44b163';
+import { THREE, U, mal, ikili, indir } from './temel.js?v=6c223764';
 const kar = (a, b, t) => a + (b - a) * t, kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 let n = 0, W = 16, H = 32, B = 17, T = null, L = null, son = [99, 99, 99, 0], bulT = null; const S = new Float32Array(16 * 32 * 3), px = new Uint16Array(16 * 32 * 4), yarim = THREE.DataUtils.toHalfFloat;
 /** Göğün tablosu ve bulut resmi. Tablo: 24 güneş yüksekliği, her birinde 16 (güneşe açı) x 32 (yükseklik) renk ve 17 ışık sayısı */

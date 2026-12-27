@@ -1,6 +1,6 @@
 // Ortak köyün bağlantısı. Üç yol, tek arayüz: kendi sunucumuz, Claude sayfasının ortak veri alanı ya da tek kişilik kip.
 // Oyunun geri kalanı hangisinin çalıştığını bilmez. Buradan gelen her şey başkasının yazdığıdır: temizlenmeden kullanılmaz.
-import { ESYA, TARIF, KURULUM, ZANAAT } from './veri.js?v=8e44b163'; import { temizIm, temizBt } from './imece.js?v=8e44b163'; import { adSuz, yaziSuz } from './soz.js?v=8e44b163'; import { temizP } from './parca.js?v=8e44b163';
+import { ESYA, TARIF, KURULUM, ZANAAT } from './veri.js?v=6c223764'; import { temizIm, temizBt } from './imece.js?v=6c223764'; import { adSuz, yaziSuz } from './soz.js?v=6c223764'; import { temizP } from './parca.js?v=6c223764';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, bekle = ms => new Promise(r => setTimeout(r, ms)), yazi = (y, n) => String(y ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, ' ').slice(0, n), sayi = (n, a, b) => Number.isFinite(+n) ? kis(+n, a, b) : a;
 const TARIFLER = new Set(TARIF.map(t => t.al)), YAPILAR = new Set(KURULUM.map(k => k.id));
 /** Eşya listesi: yalnız bilinen eşya, 1 ile 9999 arası tam sayı */
