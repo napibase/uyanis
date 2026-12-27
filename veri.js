@@ -82,19 +82,27 @@ export const ESYA = {
   kozet: { ad: 'Közde et', ya: 'En doyurucu azık', t: 'yiyecek', kg: .5, kul: { tok: 40, din: 8 }, ac: 'Taş ızgarada, yağı köze damlaya damlaya.' },
   kuruet: { ad: 'Kuru et', ya: 'Kilerde bozulmaz', t: 'yiyecek', kg: .25, kul: { tok: 24 }, ac: 'İnce dilinip askıda rüzgâra tutulmuş. Kışlık azığın başı budur.' },
   // ---- altıncı adım: para. Kesede durur, heybede yer tutmaz
+  gubre: { ad: 'Gübre', ya: 'Yorgun tarlayı dinçleştirir', t: 'malzeme', kg: .8, ac: 'Hayvanın yattığı yerde birikir. Yorgun tarlaya serilir.' },
+  cakmak: { ad: 'Çakmaktaşı', ya: 'Keskin taş alet, uzun dayanır', t: 'malzeme', kg: .8, ac: 'Kireçtaşı yamacın beyaz taşı içinde gri yumru. Bununla yontulan alet uzun dayanır.' },
+  obsidyen: { ad: 'Obsidyen', ya: 'En keskin taş alet', t: 'malzeme', kg: .7, ac: 'Yanardağ camı. Siyah parlar, yalnız sönmüş yanardağın eteğinde bulunur.' },
+  tuz: { ad: 'Tuz', ya: 'Et ve balığı çabuk kurutur', t: 'malzeme', kg: .3, ac: 'Kuru gölün ve sığ sıcak kıyının beyaz kabuğu. Her yerde aranır.' },
+  kalay: { ad: 'Kalay taşı', ya: 'Tunç onsuz olmaz', t: 'malzeme', kg: 1.6, ac: 'Mor damarlı taş. Bütün gezegende yalnız üç yerde çıkar.' },
+  hurma: { ad: 'Hurma', t: 'yiyecek', kg: .15, kul: { tok: 11, su: 1 }, ac: 'Vahanın ağacından. Az yer kaplar, çok doyurur.' },
+  yabanmersini: { ad: 'Yaban mersini', t: 'yiyecek', kg: .08, kul: { tok: 4, su: 5 }, ac: 'Soğuk düzlüğün bodur çalısından.' },
+  uzum: { ad: 'Yaban üzümü', t: 'yiyecek', kg: .15, kul: { tok: 5, su: 7 }, ac: 'Akdeniz kıyısında çalıya sarılır.' },
   gumus: { ad: 'Gümüş', ya: 'Muhtar sikkeye bastırır', t: 'deger', kg: .1, ac: 'Bakır damarının içinden ince ince çıkar. Muhtar bundan on sikke basar, birini kasaya alır.' },
   mangir: { ad: 'Mangır', ya: 'Bakır para', t: 'para', kg: 0, ac: 'On mangır bir gümüş sikke eder.' },
 };
 export const IKON = Object.keys(ESYA);
 /** Avdan ne çıkar */
-export const AV = { ceylan: { ver: { et: 4, deri: 1 } }, ykeci: { ver: { et: 6, deri: 2 } } };
+export const AV = { ceylan: { ver: { et: 4, deri: 1 } }, ykeci: { ver: { et: 6, deri: 2 } }, geyik: { ver: { et: 9, deri: 3 } } };
 /** Hangi işi hangi alet görür (kolay yapılandan zora). SART olanlarda alet yoksa iş hiç olmaz, ötekiler elle yavaş gider. */
 /** İş tuşunun üstünde yazan söz */
-export const EL_IS = { odun: 'Kes', tas: 'Kaz', komur: 'Kaz', bakir: 'Kaz', demir: 'Kaz', altin: 'Ara', balik: 'Olta at', bugday: 'Biç', kil: 'Kaz', imece: 'Çalış' };
-export const ALET = { odun: ['tasbalta', 'balta'], tas: ['taskazma', 'kazma'], komur: ['taskazma', 'kazma'], bakir: ['taskazma', 'kazma'], demir: ['taskazma', 'kazma'], altin: ['kazma'], balik: ['olta'], kil: ['kurek'], bugday: ['tasorak', 'orak'], imece: ['cekic'] };
-export const SART = { odun: 'Baltasız ağaç kesilmez.', tas: 'Kazmasız kaya kırılmaz.', komur: 'Kazmasız damar açılmaz.', bakir: 'Kazmasız damar açılmaz.', demir: 'Kazmasız damar açılmaz.', altin: 'Altın damarını yalnız demir kazma açar.', balik: 'Oltasız balık tutulmaz.' }, EL_HIZ = .6;
+export const EL_IS = { odun: 'Kes', tas: 'Kaz', komur: 'Kaz', bakir: 'Kaz', demir: 'Kaz', altin: 'Ara', tuz: 'Kaz', cakmak: 'Kaz', obsidyen: 'Kaz', kalay: 'Kaz', balik: 'Olta at', bugday: 'Biç', kil: 'Kaz', imece: 'Çalış' };
+export const ALET = { odun: ['tasbalta', 'balta'], tas: ['taskazma', 'kazma'], komur: ['taskazma', 'kazma'], bakir: ['taskazma', 'kazma'], demir: ['taskazma', 'kazma'], altin: ['kazma'], tuz: ['taskazma', 'kazma'], cakmak: ['taskazma', 'kazma'], obsidyen: ['taskazma', 'kazma'], kalay: ['taskazma', 'kazma'], balik: ['olta'], kil: ['kurek'], bugday: ['tasorak', 'orak'], imece: ['cekic'] };
+export const SART = { odun: 'Baltasız ağaç kesilmez.', tas: 'Kazmasız kaya kırılmaz.', komur: 'Kazmasız damar açılmaz.', bakir: 'Kazmasız damar açılmaz.', demir: 'Kazmasız damar açılmaz.', altin: 'Altın damarını yalnız demir kazma açar.', tuz: 'Kazmasız tuz kabuğu kırılmaz.', cakmak: 'Kazmasız kaya kırılmaz.', obsidyen: 'Kazmasız kaya kırılmaz.', kalay: 'Kazmasız damar açılmaz.', balik: 'Oltasız balık tutulmaz.' }, EL_HIZ = .6;
 /** Yerden toplananlar nerede durur */
-export const YERDE_NE = { iritas: 'Taşlık yamaçta, kıyıda ve kaya diplerinde durur. Kaya kırınca da kopar.', recine: 'Çam diplerinde, yarıktan sızmış durur.', kutuk: 'Ağaç kesince çıkar.', dal: 'Ağaç diplerinde, yerde durur.', tas: 'Çayırda ve kıyıda, yerde durur.', lif: 'Çayırda, çalı ve ısırgan dibinde biter.', saz: 'Kıyıda ve su kenarında biter.', mantar: 'Orman içinde, gölgede biter.', bogurtlen: 'Orman kıyısındaki çalılardadır.', kabuk: 'Kumsalda, dalganın bıraktığı yerdedir.' };
+export const YERDE_NE = { iritas: 'Taşlık yamaçta, kıyıda ve kaya diplerinde durur. Kaya kırınca da kopar.', recine: 'Çam diplerinde, yarıktan sızmış durur.', kutuk: 'Ağaç kesince çıkar.', dal: 'Ağaç diplerinde, yerde durur.', tas: 'Çayırda ve kıyıda, yerde durur.', lif: 'Çayırda, çalı ve ısırgan dibinde biter.', saz: 'Kıyıda ve su kenarında biter.', mantar: 'Orman içinde, gölgede biter.', bogurtlen: 'Orman kıyısındaki çalılardadır.', kabuk: 'Kumsalda, dalganın bıraktığı yerdedir.', cakmak: 'Kireçtaşı yamaçta, beyaz taşın içinde.', obsidyen: 'Yalnız yanardağ eteğinde.', tuz: 'Kuru gölde ve sıcak denizin sığ kıyısında.', hurma: 'Çölde, vahanın çevresinde.', yabanmersini: 'Tundrada, bodur çalıda.', uzum: 'Akdeniz kıyısındaki çalılarda.', sukabagi: 'Sıcak ormanda biter.', kokboya: 'Sıcak ormanda ve Akdeniz kıyısında biter.', gubre: 'Otlakta ve kendi ağılının çevresinde birikir.' };
 /** Uzun işin azığı: süre (dakika) -> gereken tokluk ve su. Azıksız gidilir ama %40'a kadar az toplanır. */
 export const AZIK = { 240: { tok: 30, su: 30 }, 480: { tok: 60, su: 60 } };
 
@@ -195,15 +203,16 @@ export const IS = {
   odun: { ad: 'Ağaç', cik: 'odun', fiil: 'Odun kesiyor', eylem: 'Odun kes', alet: 'balta', poz: 'vur', hiz: 30, sn: 4, z: 'oduncu' }, tas: { ad: 'Taş ocağı', cik: 'taş', fiil: 'Taş kırıyor', eylem: 'Taş kır', alet: 'kazma', poz: 'vur', hiz: 24, sn: 5, z: 'tasci' }, kil: { ad: 'Kil yatağı', cik: 'kil', fiil: 'Kil kazıyor', eylem: 'Kil kaz', alet: 'kurek', poz: 'kaz', hiz: 28, sn: 4.4, z: 'tasci' },
   bugday: { ad: 'Yabani buğday', cik: 'buğday', fiil: 'Ekin biçiyor', eylem: 'Ekin biç', alet: 'orak', poz: 'topla', hiz: 36, sn: 3.2, z: 'ciftci' }, balik: { ad: 'Balık yatağı', cik: 'balık', fiil: 'Balık tutuyor', eylem: 'Balık tut', alet: 'olta', poz: 'olta', hiz: 20, sn: 7, z: 'balikci' }, komur: { ad: 'Kömür damarı', cik: 'kömür', fiil: 'Maden kazıyor', eylem: 'Kömür kaz', alet: 'kazma', poz: 'vur', hiz: 18, sn: 7, z: 'madenci' },
   bakir: { ad: 'Bakır damarı', cik: 'bakır', fiil: 'Maden kazıyor', eylem: 'Bakır kaz', alet: 'kazma', poz: 'vur', hiz: 12, sn: 10, z: 'madenci' }, demir: { ad: 'Demir damarı', cik: 'demir', fiil: 'Maden kazıyor', eylem: 'Demir kaz', alet: 'kazma', poz: 'vur', hiz: 10, sn: 12, z: 'madenci' }, altin: { ad: 'Altın damarı', cik: 'altın tozu', fiil: 'Maden kazıyor', eylem: 'Altın ara', alet: 'kazma', poz: 'vur', hiz: 1, sn: 150, z: 'madenci' },
+  tuz: { ad: 'Tuz kabuğu', cik: 'tuz', fiil: 'Tuz kırıyor', eylem: 'Tuz kır', alet: 'kazma', poz: 'vur', hiz: 16, sn: 8, z: 'madenci' }, cakmak: { ad: 'Çakmaktaşı yatağı', cik: 'çakmaktaşı', fiil: 'Taş kırıyor', eylem: 'Çakmaktaşı çıkar', alet: 'kazma', poz: 'vur', hiz: 12, sn: 10, z: 'tasci' }, obsidyen: { ad: 'Obsidyen yatağı', cik: 'obsidyen', fiil: 'Taş kırıyor', eylem: 'Obsidyen çıkar', alet: 'kazma', poz: 'vur', hiz: 6, sn: 20, z: 'tasci' }, kalay: { ad: 'Kalay damarı', cik: 'kalay taşı', fiil: 'Maden kazıyor', eylem: 'Kalay kaz', alet: 'kazma', poz: 'vur', hiz: 3, sn: 40, z: 'madenci' },
   imece: { ad: 'Ortak iş', cik: 'saat emek', fiil: 'Köy için çalışıyor', eylem: 'İmeceye katıl', alet: 'cekic', poz: 'cekic', hiz: 60, sn: 10, z: 'marangoz' },
 };
 /** Yerden toplananlar: ne kadar çıkar */
-export const YERDE = { recine: ['Reçine topla', 2], iritas: ['Kucağına al', 1], dal: ['Dal topla', 2], tas: ['Taş topla', 2], lif: ['Lif topla', 3], saz: ['Saz kes', 4], mantar: ['Mantar topla', 2], bogurtlen: ['Böğürtlen topla', 4], kabuk: ['Kabuk al', 1] };
+export const YERDE = { recine: ['Reçine topla', 2], iritas: ['Kucağına al', 1], dal: ['Dal topla', 2], tas: ['Taş topla', 2], lif: ['Lif topla', 3], saz: ['Saz kes', 4], mantar: ['Mantar topla', 2], bogurtlen: ['Böğürtlen topla', 4], kabuk: ['Kabuk al', 1], cakmak: ['Çakmaktaşı al', 1], obsidyen: ['Obsidyen al', 1], tuz: ['Tuz topla', 2], hurma: ['Hurma topla', 4], yabanmersini: ['Yemiş topla', 4], uzum: ['Üzüm topla', 3], sukabagi: ['Kabak al', 1], kokboya: ['Kök sök', 1], gubre: ['Gübre topla', 2] };
 export const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 // ---- ilk fiyat emekten çıkar: bir dakikalık iş on mangırdır, yani bir gümüş sikke
 /** Bir parçayı bulup kesmenin, taşımanın ve pazara getirmenin saniyesi */
-export const HAM_SN = { dal: 5, lif: 3, saz: 3, tas: 11, kil: 10, kutuk: 95, iritas: 50, bugday: 5, balik: 10, komur: 15, bakir: 22, demir: 26, altin: 360, gumus: 600, kabuk: 15, mantar: 5, bogurtlen: 2.4, recine: 6, zeytin: 5, yumurta: 12, sut: 18, yun: 14, bal: 60, su: 5, hamsu: 2, et: 25, deri: 80, harita: 240, sukabagi: 60 };
+export const HAM_SN = { dal: 5, lif: 3, saz: 3, tas: 11, kil: 10, kutuk: 95, iritas: 50, bugday: 5, balik: 10, komur: 15, bakir: 22, demir: 26, altin: 360, gumus: 600, kabuk: 15, mantar: 5, bogurtlen: 2.4, recine: 6, zeytin: 5, yumurta: 12, sut: 18, yun: 14, bal: 60, su: 5, hamsu: 2, et: 25, deri: 80, harita: 240, sukabagi: 60, gubre: 9, cakmak: 34, obsidyen: 95, tuz: 40, kalay: 240, hurma: 6, yabanmersini: 3, uzum: 4 };
 /** Ocakta, askıda ve iskelede iş yarı yarıya kendi yürür: ilk beş dakikanın payı budur, ondan sonrası onda bir sayılır */
 const KENDI = { ates: .5, aski: .35, tandir: .35, firin: .35, comlek: .35, demirci: .5, iskele: .35 }, basS = t => { const k = KENDI[t.yer]; return k ? Math.min(300, t.sn) * k + Math.max(0, t.sn - 300) * .1 : t.sn; };
 const emekB = {}; /** Bir eşyanın içindeki emek, saniye */

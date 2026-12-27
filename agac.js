@@ -1,6 +1,6 @@
 // Ağaçlar. Her ağaç bir iskelet ile aynı yaprak kümesinin döndürülmüş kopyalarından kurulur (agac_arac/uret.py).
 // Yakında her sürgün ayrı durur, ortada küme üç resme iner, uzakta ağacın on iki yönden çekilmiş resmi çizilir. Üçü de aynı kümelerden çıktığı için birinden ötekine geçerken biçim değişmez.
-import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=06505c85';
+import { THREE, U, SISV, SISF, DB, YC, V, KAT, mal, golgeMal, SON, ORTAK, ISIK, RUZGAR, P4, N4, ikili, indirJ, Suzgec, ortakGeo, kadrajda, topla } from './temel.js?v=1a83c4df';
 
 const OL = 16.3835, OLC = OL.toFixed(4); // köşe yeri tam sayı olarak durur: 1 = 16,38 metre
 /* Yaprağın ışığı: ön yüz, arkadan vuran güneşin süzülmesi, gölgeye düşen gök ışığı. Üç uzaklıkta da aynı hesap. g1: güneşten gelen (gölgeyle çarpılır), g2: gökten gelen. uz: gölge haritasının yetmediği yerde 1, taç kendi arkasını kendi karartır. gc: yaprak güneşi ne kadar geçirir (servinin pulu az, meşenin yaprağı çok) */
@@ -16,7 +16,7 @@ uniform vec4 uGoz,uBant; uniform float uIsg,uGc,uTac; ${ISIKV}${YAPRAK_I}varying
 uniform sampler2DShadow uGolge; uniform mat4 uGM;
 #endif
 #endif
-attribute vec4 iA,iB,mrk; varying vec3 vP; varying vec2 vU; varying vec4 vC; // vC: yaprak mı, modelin payı, göz ile oyuncunun arasında kalan dalın saydamlığı, uzaklaştıkça küçülen resmin payı. mrk: sürgünün ortası ve göğü görme payı
+attribute vec4 iA,iB,mrk; varying mediump vec4 vIk; varying vec3 vP; varying vec2 vU; varying vec4 vC; // vC: yaprak mı, modelin payı, göz ile oyuncunun arasında kalan dalın saydamlığı, uzaklaştıkça küçülen resmin payı. mrk: sürgünün ortası ve göğü görme payı
 uniform vec4 uDus; uniform float uEs; uniform vec4 uPay; // uPay: kümenin güneşe doğru ne kadar ötesine bakılır (0: yapraksız), gövdenin yarıçapı, 1/ağacın boyu, tacın yarıçapı
 void main(){ float yp=step(.5,normal.w), kb=1., du=agacU(iA.xz);
 #ifndef GOLGE
@@ -40,6 +40,7 @@ void main(){ float yp=step(.5,normal.w), kb=1., du=agacU(iA.xz);
 #else
   if(uGA>.5) uz=0.;
 #endif
+  vIk=textureLod(uIk,yr(iA.xz)/4096.+.5,0.); vIk.a*=yp>.5?smoothstep(-.15,.62,n.y):smoothstep(.2,.8,n.y)*.7;
   if(yp>.5){ yaprakI(n,vP,mrk.w,uz,uGc,vI1,vI2); vec3 tn=mix(vec3(.84,.90,.82),vec3(1.20,1.12,.94),iB.y); vI1*=tn; vI2*=tn; float mp=log2(max(length(vP-uKam)*uPx/(iA.w*
 #ifdef KUME
   .0125
@@ -62,7 +63,7 @@ varying vec3 vP; varying vec2 vU; varying vec4 vC; uniform float uKabuk; uniform
 uniform sampler2D uKm;
 #endif
 #ifndef GOLGE
-varying vec3 vI1,vI2;
+varying vec3 vI1,vI2; varying mediump vec4 vIk;
 /* Yaprakta tek okuma: oynayanların gölgesi ağaca düşmez */
 float golgeY(vec3 p){ if(uGA<.5) return 1.; vec3 s=(uGM*vec4(p,1.)).xyz*.5+.5; vec2 k=min(s.xy,1.-s.xy); float kn=min(k.x,k.y); if(kn<=0.||s.z>1.) return 1.; return mix(1.,texture(uGolge,vec3(s.xy,s.z-.0022)),smoothstep(0.,.17,kn)); }
 #endif
@@ -94,6 +95,7 @@ void main(){
 #ifdef GOLGE
   gl_FragColor=golgeYaz(vC.x);
 #else
+  if(vC.x>.5) c*=vIk.rgb*1.992; if(vIk.a>.02) c=mix(c,vec3(.74,.79,.86),vIk.a*(vC.x>.5?smoothstep(.12,.42,vIk.a*.55+c.g*1.6):.8)*.92);
   if(pencereK(vP,.52)) discard; /* yaprak kümesi zaten çekilir: burada yalnız oyuncunun gövdesi açılır */
 #ifdef A2C
   a*=gecis(vC.y); if(a<.06) discard;
@@ -120,7 +122,7 @@ const TABELA_V = SISV + RUZGAR + UZK + `
 #ifdef GOLGE
 uniform mat4 uGM2;
 #endif
-attribute vec4 iA,iB; varying vec4 vU; varying vec3 vP; varying vec4 vC; varying float vGu; varying vec3 vK; uniform vec4 uKr[22],uKb[11],uKo[11],uBant; uniform sampler2D uTR; // uKr: resmin yeri ve boyu, uKb: dünyadaki eni ve boyu, uKo: resmin dibi ağacın dibinden ne kadar aşağıda
+attribute vec4 iA,iB; varying vec4 vU; varying vec3 vP; varying vec4 vC; varying float vGu; varying mediump vec4 vIk; varying vec3 vK; uniform vec4 uKr[28],uKb[14],uKo[14],uBant; uniform sampler2D uTR; // uKr: resmin yeri ve boyu, uKb: dünyadaki eni ve boyu, uKo: resmin dibi ağacın dibinden ne kadar aşağıda
 void main(){ float kb=1., e=smoothstep(.62,.90,kesif(iA.xz)), b=iA.w*e; int no=int(iB.x+.5); vec3 m=bend(iA.xyz);
 #ifdef GOLGE
   vec3 f=uL; float ey=uL.y; bool us=ey>.45; // ışığın gözünden: güneş alçakken yandan, yüksekken yukarıdan çekilmiş resim
@@ -128,15 +130,15 @@ void main(){ float kb=1., e=smoothstep(.62,.90,kesif(iA.xz)), b=iA.w*e; int no=i
   float du=agacU(iA.xz); if(uBant.y>0.&&du<uBant.y) kb=3.-clamp((du-uBant.x)/(uBant.y-uBant.x),0.,1.); if(kb>=2.999){ gl_Position=vec4(0.,0.,9.,1.); return; }
   vec3 f=normalize(uKam-m), up=normalize(m+vec3(0.,uR,0.)); float ey=dot(f,up); bool us=ey>.42+(iB.y-.5)*.10;
 #endif
-  float N=us?${YU}.:${YN}., a=(atan(f.x,f.z)-iB.z)*.1591549*N, k0=floor(a), k1=mod(k0+1.,N); vK=vec3(a-k0,cos(iB.z),sin(iB.z)); k0=mod(k0,N); vec4 r=uKr[us?no+11:no]; vec2 bo=us?uKb[no].zw:uKb[no].xy, pn=1.5/vec2(textureSize(uTR,0)), u2=pn+vec2(uv.x,uv.y)*(r.zw-2.*pn), u3=u2/r.zw;
+  float N=us?${YU}.:${YN}., a=(atan(f.x,f.z)-iB.z)*.1591549*N, k0=floor(a), k1=mod(k0+1.,N); vK=vec3(a-k0,cos(iB.z),sin(iB.z)); k0=mod(k0,N); vec4 r=uKr[us?no+14:no]; vec2 bo=us?uKb[no].zw:uKb[no].xy, pn=1.5/vec2(textureSize(uTR,0)), u2=pn+vec2(uv.x,uv.y)*(r.zw-2.*pn), u3=u2/r.zw;
   vU=vec4(r.xy+vec2(mod(k0,6.),floor(k0/6.))*r.zw+u2,r.xy+vec2(mod(k1,6.),floor(k1/6.))*r.zw+u2);
-  vec3 s=normalize(cross(vec3(0.,1.,0.),f)), y=us?normalize(cross(f,s)):vec3(0.,1.,0.); vec2 q=vec2((u3.x-.5)*bo.x,u3.y*bo.y+(us?uKo[no].y:uKo[no].x))*b; vP=m+s*q.x+y*q.y; vC=vec4(no<2?.30:no==4||no==5?.45:no==6?.65:1.,iB.y,no==9?.40:0.,kb);
+  vec3 s=normalize(cross(vec3(0.,1.,0.),f)), y=us?normalize(cross(f,s)):vec3(0.,1.,0.); vec2 q=vec2((u3.x-.5)*bo.x,u3.y*bo.y+(us?uKo[no].y:uKo[no].x))*b; vP=m+s*q.x+y*q.y; vC=vec4(no<2||no==11?.30:no==4||no==5?.45:no==6?.65:no==12?.80:no==13?.50:1.,iB.y,no==9?.40:0.,kb);
 #ifdef GOLGE
   gl_Position=uGM2*vec4(vP,1.); }
 #else
-  vP+=agacRuz(vec3(0.,max(q.y,0.),0.),iA.xz,0.,.8); vGu=gunesG(iA.xz); sisV(vP); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }
+  vP+=agacRuz(vec3(0.,max(q.y,0.),0.),iA.xz,0.,.8); vGu=gunesG(iA.xz); vIk=textureLod(uIk,yr(iA.xz)/4096.+.5,0.); sisV(vP); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }
 #endif`;
-const TABELA_F = SISF + YAPRAK_I + `varying vec4 vU; varying vec3 vP; varying vec4 vC; varying float vGu; varying vec3 vK; uniform sampler2D uTR,uTN;
+const TABELA_F = SISF + YAPRAK_I + `varying vec4 vU; varying vec3 vP; varying vec4 vC; varying float vGu; varying mediump vec4 vIk; varying vec3 vK; uniform sampler2D uTR,uTN;
 void main(){ float k=smoothstep(.22,.78,vK.x); vec4 t=mix(texture2D(uTR,vU.xy),texture2D(uTR,vU.zw),k); vec2 sz=vec2(textureSize(uTR,0)), dx=dFdx(vU.xy*sz),dy=dFdy(vU.xy*sz); float mip=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))), a=t.a*(1.+min(mip,5.)*.22+vC.z); // yapraksız ağacın ince dalı kopuk görünmesin
 #ifdef GOLGE
   if(a<.42) discard; gl_FragColor=golgeYaz(1.); }
@@ -146,13 +148,14 @@ void main(){ float k=smoothstep(.22,.78,vK.x); vec4 t=mix(texture2D(uTR,vU.xy),t
 #else
   if(a<.42||fract(esik()+uTit)>=gecis(vC.w)) discard; a=1.;
 #endif
-  if(pencere(vP)) discard; float ta=1./max(t.a,.05); vec3 c=t.rgb*ta; c*=c; vec4 q=mix(texture2D(uTN,vU.xy),texture2D(uTN,vU.zw),k)*ta; vec3 n=q.rgb*2.-1.; n.xz=vec2(vK.y*n.x+vK.z*n.z,vK.y*n.z-vK.z*n.x); n=normalize(n); c=mix(c,vec3(.27,.26,.245),uKul*.62*smoothstep(-.35,.65,n.y));
+  if(pencere(vP)) discard; float ta=1./max(t.a,.05); vec3 c=t.rgb*ta; c*=c; vec4 q=mix(texture2D(uTN,vU.xy),texture2D(uTN,vU.zw),k)*ta; vec3 n=q.rgb*2.-1.; n.xz=vec2(vK.y*n.x+vK.z*n.z,vK.y*n.z-vK.z*n.x); n=normalize(n); c=mix(c,vec3(.27,.26,.245),uKul*.62*smoothstep(-.35,.65,n.y)); c*=vIk.rgb*1.992; c=mix(c,vec3(.74,.79,.86),vIk.a*smoothstep(-.10,.62,n.y)*.85);
   float yk=smoothstep(.25,.31,q.a), ao=mix(q.a*4.,(q.a-.30)*1.4286,yk); ao=clamp(ao,0.,1.); vec3 g1,g2; yaprakI(n,vP,ao,1.,vC.x,g1,g2); if(yk<1.){ g1=mix(uGunR*(max(dot(n,uL),0.)*mix(1.,smoothstep(.55,.95,ao),smoothstep(.15,.5,uL.y))),g1,yk); g2=mix(mix(uYerR,uGokR,n.y*.5+.5)*ao,g2,yk); } c*=mix(vec3(.84,.90,.82),vec3(1.20,1.12,.94),vC.y)*(g1*vGu+g2+atesI(vP,n)); gl_FragColor=vec4(ton(c*vPs.w+vPs.xyz),a); }
 #endif`;
 // tür: [model adları, kabuk katmanı, esneklik]
 export const TURLER = [
   { m: ['servi1', 'servi2'], kab: KAT.camkabuk, es: .75, gc: .30 }, { m: ['mese1', 'mese2'], kab: KAT.mesekabuk, es: .55 }, { m: ['cam1', 'cam2'], kab: KAT.camkabuk, es: .60, gc: .45 }, { m: ['zeytin'], kab: KAT.mesekabuk, es: .8, gc: .65 },
   { m: ['kavak'], kab: KAT.siva, kt: [.50, .49, .44], es: 1.25 }, { m: ['cali1'], kab: KAT.mesekabuk, es: 5 }, { m: ['kuru'], kab: KAT.mesekabuk, es: .4 }, { m: ['cinar'], kab: KAT.mesekabuk, es: .22 },
+  { m: ['ladin'], kab: KAT.camkabuk, es: .50, gc: .30 }, { m: ['hurma'], kab: KAT.camkabuk, kt: [.70, .60, .46], es: .9, gc: .8 }, { m: ['dev'], kab: KAT.siva, kt: [.42, .36, .28], es: .35, gc: .5 },
 ];
 export async function agacYukle() { const [j, b] = await Promise.all([indirJ('./agac.json'), ikili('./agac.wasm')]); return { liste: Object.fromEntries(j.A.map(q => [q.ad, q])), K: j.K, b }; }
 
@@ -200,7 +203,7 @@ class Studyo {
 /** Küçük kopyalar en son: hedef, kendi üstüne boş bir çizimle bir kez daha kapanır */
 const kucult = (R, t) => { t.texture.generateMipmaps = true; const s = new THREE.Scene(), e = R.autoClear; R.autoClear = false; R.setRenderTarget(t); R.render(s, new THREE.Camera()); R.setRenderTarget(null); R.autoClear = e; };
 const AG_EN = 1400, GOL_PAY = 34, GZ = 3000; // bir modelden yakın listeye en çok kaç ağaç girer. Güneş alçakken uzaktaki ağacın gölgesi de buraya uzanır
-const golgeli = t => t !== 5; // çalının gölgesi temas haritasında
+const IRI = t => t === 6 || t === 7, golgeli = t => t !== 5; // çalının gölgesi temas haritasında
 export class Orman {
   /** ince: resimlerin sıklığı, 1 olağan */
   constructor(sahne, golgeS, veri, R, ince = 1) {
@@ -224,12 +227,12 @@ export class Orman {
   }
   /** Her ağacın yandan on iki, yukarıdan altı resmi: renk ile örtücülük, yüzeyin yönü ile göğü görme payı */
   tabelaCek(R, ince) {
-    const M = this.model, px = 20 * ince, B = [], ek = 4; this.kr = Array.from({ length: 22 }, () => new THREE.Vector4()); this.kb = Array.from({ length: 11 }, () => new THREE.Vector4()); this.ko = Array.from({ length: 11 }, () => new THREE.Vector4());
-    for (const m of M) for (let u = 0; u < 2; u++) { const e = EG[u], en = m.en * 1.03, boy = u ? m.boy * Math.cos(e) + 2 * en * Math.sin(e) : m.boy * 1.02 * Math.cos(e) + en * Math.sin(e), p = (u ? px * .62 : px * (m.t === 5 ? 2 : 1)) * (m.t === 7 ? .55 : 1); B.push({ m, u, e, en, boy, w: Math.ceil(en * 2 * p) + ek * 2, h: Math.ceil(boy * p) + ek * 2 }); }
+    const M = this.model, px = 20 * ince, B = [], ek = 4; this.kr = Array.from({ length: 28 }, () => new THREE.Vector4()); this.kb = Array.from({ length: 14 }, () => new THREE.Vector4()); this.ko = Array.from({ length: 14 }, () => new THREE.Vector4());
+    for (const m of M) for (let u = 0; u < 2; u++) { const e = EG[u], en = m.en * 1.03, boy = u ? m.boy * Math.cos(e) + 2 * en * Math.sin(e) : m.boy * 1.02 * Math.cos(e) + en * Math.sin(e), p = (u ? px * .62 : px * (m.t === 5 ? 2 : 1)) * (m.t === 7 || m.t === 10 ? .55 : 1); B.push({ m, u, e, en, boy, w: Math.ceil(en * 2 * p) + ek * 2, h: Math.ceil(boy * p) + ek * 2 }); }
     B.sort((a, b) => b.h - a.h); const diz = W => { let x = 0, y = 0, sh = 0; for (const b of B) { const w = b.w * 6, h = b.h * (b.u ? 1 : 2); if (x + w > W) { x = 0; y += sh; sh = 0; } b.x = x; b.y = y; x += w; sh = Math.max(sh, h); } return Math.ceil((y + sh) / 32) * 32; }; let W = 2048, en_ = 1e9; for (let w = Math.ceil(Math.max(...B.map(b => b.w * 6)) / 64) * 64; w <= 2560; w += 64) { const h = diz(w); if (w * h < en_ && h <= 2560) { en_ = w * h; W = w; } } const H = diz(W); this.rt = [0, 1].map(() => new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }));
     const S = new Studyo(R, Math.max(...B.map(b => b.w * 6)), Math.max(...B.map(b => b.h * (b.u ? 1 : 2)))); S.bosalt(this.rt); let son = null; B.sort((a, b) => a.m.no - b.m.no);
     for (const b of B) { const { m, u, e, en, boy } = b; if (son !== m) { if (son) S.sil(); const g = m.g.clone(); g.deleteAttribute('iA'); g.deleteAttribute('iB'); S.model(g, m.kab, m.kt); son = m; } const N = u ? YU : YN, L = []; for (let k = 0; k < N; k++) L.push([k % 6 * b.w + ek, Math.floor(k / 6) * b.h + ek, b.w - 2 * ek, b.h - 2 * ek, c => { const a = k / N * Math.PI * 2, alt = u ? -en * Math.sin(e) : 0; c.left = -en; c.right = en; c.bottom = alt; c.top = alt + boy; c.near = .1; c.far = 220; c.up.set(0, 1, 0); c.position.set(Math.sin(a) * Math.cos(e) * 90, Math.sin(e) * 90, Math.cos(a) * Math.cos(e) * 90); c.lookAt(0, 0, 0); }]); for (let nm = 0; nm < 2; nm++) S.cek(L, nm, this.rt[nm], b.x, b.y);
-      this.kr[m.no + (u ? 11 : 0)].set(b.x / W, b.y / H, b.w / W, b.h / H); const q = this.kb[m.no], w = en * 2 * b.w / (b.w - 2 * ek), h = boy * b.h / (b.h - 2 * ek); if (u) { q.z = w; q.w = h; } else { q.x = w; q.y = h; } this.ko[m.no].setComponent(u, (u ? -en * Math.sin(e) : 0) - h * ek / b.h); }
+      this.kr[m.no + (u ? 14 : 0)].set(b.x / W, b.y / H, b.w / W, b.h / H); const q = this.kb[m.no], w = en * 2 * b.w / (b.w - 2 * ek), h = boy * b.h / (b.h - 2 * ek); if (u) { q.z = w; q.w = h; } else { q.x = w; q.y = h; } this.ko[m.no].setComponent(u, (u ? -en * Math.sin(e) : 0) - h * ek / b.h); }
     if (son) S.sil(); S.bit(this.rt); for (const t of this.rt) kucult(R, t);
   }
   /** Bu ağacın gövde yarıçapı. r: koy() ile aynı seçim sayısı */
@@ -240,7 +243,7 @@ export class Orman {
   bas() { for (const m of this.model) m.s.bas(); this.uz.bas(); this.gz.n = 0; }
   /** Ayrıntılı model a metreye, sade model b metreye kadar. Biçim aynı olduğu için geçiş görünmez; yine de birkaç metrede birbirine karışır */
   lodKur(a, b) {
-    if (Math.abs(a - this.lod[0]) + Math.abs(b - this.lod[1]) < .04) return; this.lod = [a, b]; const iri_ = m => m.t > 5; const p = Math.min(6, a * .32), r = Math.min(11, b * .17), k = q => { q = Math.max(0, q); return q * q; };
+    if (Math.abs(a - this.lod[0]) + Math.abs(b - this.lod[1]) < .04) return; this.lod = [a, b]; const iri_ = m => IRI(m.t); const p = Math.min(6, a * .32), r = Math.min(11, b * .17), k = q => { q = Math.max(0, q); return q * q; };
     for (const m of this.model) { const A = m.t === 7 ? a * 2.2 : a, B_ = iri_(m) && b ? 1e4 : b; m.sn = [A, p, B_, r]; const E = m.s.E; E[0].d0 = 0; E[0].d1 = A ? k(A + .6) : 0; E[1].d0 = k(A - p - .6); E[1].d1 = B_ ? k(B_ + .6) : 0; E[2].d0 = 0; E[2].d1 = k(B_ && Math.min(B_, 90) + GOL_PAY); m.s.kirli = true; } this.sn = [b, r]; this.bk = -1; this.uz.E[0].d0 = b ? k(b - r - .6) : 0; this.uz.kirli = true;
   }
   /** k: 1 oyuncu yürürken, 0 dururken. Dururken bant daralır: duran görüntüde hiçbir ağaç noktalı kalmaz */
@@ -250,7 +253,7 @@ export class Orman {
   }
   /** u: odağa uzaklık, en: modelle çizilebilecek en uzak yer. Liste sekiz metrede bir yenilenir, aradaki yürüyüş kadar pay bırakılır */
   koy(t, x, y, z, s, d, r, u, en) {
-    const L = this.tur[t], m = L[Math.floor(r * 97) % L.length], iri = t > 5; // çınar ile kuru ağaç yakın listede hep modeliyle durur
+    const L = this.tur[t], m = L[Math.floor(r * 97) % L.length], iri = IRI(t); // çınar ile kuru ağaç yakın listede hep modeliyle durur
      if (iri || u < en + 9 + (en && GOL_PAY)) m.s.koy(x, y, z, s, d, r); if (!iri && u > en * .7 - 10) this.uz.koy(x, y, z, s, m.no, r, d);
     const G = this.gz; if (golgeli(t) && u < 160 && G.n < GZ) { const i = G.n++ * 4; G.A[i] = x; G.A[i + 1] = y; G.A[i + 2] = z; G.A[i + 3] = s; G.B[i] = m.no; G.B[i + 1] = r; G.B[i + 2] = d; }
   }
@@ -260,23 +263,30 @@ export class Orman {
 /** Ufka kadar orman. Ağaçlar 64 metrelik gözlere baştan dizilir; göz kadrajdaysa ve önünde tepe yoksa dizisi olduğu gibi ekran kartına gider */
 export class UzakOrman {
   constructor(sahne, orman, W, yuk) {
-    this.W = W; this.yuk = yuk; this.goz = new Array(4096).fill(null); this.L = []; this.kirli = true; this.fx = null; let n = 0;
-    for (let c = 0; c < 4096; c++) {
-      const T = []; W.AG.forEach((q, t) => { if (t !== 5) for (const i of W.kova[t][c]) T.push([t, i]); }); if (!T.length) continue; T.sort((a, b) => (a[1] * 7919 + a[0]) % 97 - (b[1] * 7919 + b[0]) % 97);
-      const A = new Float32Array(T.length * 4), Bb = new Float32Array(T.length * 4), K = new Float64Array(T.length); let y = -99, tx = 0, tz = 0, al = 1e9; T.forEach(([t, i], j) => { const q = W.AG[t], r = (i * .37) % 1, M_ = orman.tur[t], m = M_[Math.floor(r * 97) % M_.length], h = yuk(q[i], q[i + 1]); A.set([q[i], h - .12, q[i + 1], q[i + 2]], j * 4); Bb.set([m.no, r, q[i + 3], 0], j * 4); K[j] = t * 4e6 + i; const u = h + m.boy * q[i + 2]; if (u > y) { y = u; tx = q[i]; tz = q[i + 1]; } if (h < al) al = h; });
-      const x = (c % 64 + .5) * 64 - DB / 2, z = (Math.floor(c / 64) + .5) * 64 - DB / 2, g = { c, x, z, y: (y + al) / 2, r: Math.hypot(46, (y - al) / 2 + 4), A, B: Bb, K, boy: null, tx, ty: y, tz, gor: true, u: 0 }; this.goz[c] = g; this.L.push(g); n += T.length;
-    }
+    this.W = W; this.yuk = yuk; this.goz = new Array(4096).fill(null); this.L = []; this.ox = 0; this.kirli = true; this.fx = null; this.orman = orman; let n = 0; for (const q of this.diz(W.AG, W.kova, 0, this.L)) n = q;
     this.en = n; const g = this.g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'uv']) g.setAttribute(k, orman.uz.g.attributes[k]); g.setIndex(orman.uz.g.index); g.setAttribute('iA', this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('iB', this.b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); this.a.setUsage(THREE.DynamicDrawUsage); this.b.setUsage(THREE.DynamicDrawUsage); g.instanceCount = 0; this.m = new THREE.Mesh(g, orman.uz.m.material); this.m.frustumCulled = false; this.m.renderOrder = 2; this.m.visible = false; sahne.add(this.m); this.bak = new Float64Array(3).fill(1e9); this.sira = 0;
   }
+  /** Bir bölgenin ağaçlarını gözlere dizer. AG, kova: ağaçlar ve gözleri, f: 1 gezen pencere. Ara ara durur, sonunda toplam ağacı söyler */
+  *diz(AG, kova, f, L) {
+    const orman = this.orman, ox = f ? 8192 : 0, ko = f ? 4096 : 0; let n = 0; for (let c = 0; c < 4096; c++) {
+      const T = []; AG.forEach((q, t) => { if (t !== 5) for (const i of kova[t][c + ko] || []) T.push([t, i]); }); if (!T.length) { if (c % 256 === 255) yield n; continue; } T.sort((a, b) => (a[1] * 7919 + a[0]) % 97 - (b[1] * 7919 + b[0]) % 97);
+      const A = new Float32Array(T.length * 4), Bb = new Float32Array(T.length * 4), K = new Float64Array(T.length); let y = -99, tx = 0, tz = 0, al = 1e9; T.forEach(([t, i], j) => { const q = AG[t], r = (i * .37) % 1, M_ = orman.tur[t], m = M_[Math.floor(r * 97) % M_.length], h = this.yuk(q[i], q[i + 1]); A.set([q[i], h - .12, q[i + 1], q[i + 2]], j * 4); Bb.set([m.no, r, q[i + 3], 0], j * 4); K[j] = t * 4e6 + i; const u = h + m.boy * q[i + 2]; if (u > y) { y = u; tx = q[i]; tz = q[i + 1]; } if (h < al) al = h; });
+      const x = (c % 64 + .5) * 64 - DB / 2 + ox, z = (Math.floor(c / 64) + .5) * 64 - DB / 2; L.push({ c, x, z, y: (y + al) / 2, r: Math.hypot(46, (y - al) / 2 + 4), A, B: Bb, K, boy: null, tx, ty: y, tz, gor: true, u: 0 }); n += T.length; if (c % 24 === 23) yield n;
+    } yield n;
+  }
+  /** Yeni bölgenin ormanı için ekran kartında yer açar */
+  yerAc(n) { if (n <= this.en) return; this.en = n; const g = this.g; for (const [k, ad] of [['a', 'iA'], ['b', 'iB']]) { this[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this[k].setUsage(THREE.DynamicDrawUsage); g.setAttribute(ad, this[k]); } g.instanceCount = 0; this.kirli = true; }
+  /** Etkin bölgeyi değiştirir */
+  gec(L, f) { this.L = L; this.ox = f ? 8192 : 0; this.fx = null; this.kirli = true; this.bak[0] = 1e9; this.sira = 0; }
   /** Yakın liste tazelendi. r: modelle çizilenlerin sınırı, ufuk: en uzak ağaç */
   odak(fx, fz, r, ufuk) { if (this.fx !== null && Math.hypot(fx - this.fx, fz - this.fz) > 40) this.bak[0] = 1e9; this.fx = fx; this.fz = fz; this.r = r; this.ufuk = ufuk; this.kirli = true; }
-  yakinMi(c) { const x = (c % 64 + .5) * 64 - DB / 2 - this.fx, z = (Math.floor(c / 64) + .5) * 64 - DB / 2 - this.fz; return x * x + z * z < this.r * this.r; }
+  yakinMi(c) { c &= 4095; const x = (c % 64 + .5) * 64 - DB / 2 + this.ox - this.fx, z = (Math.floor(c / 64) + .5) * 64 - DB / 2 - this.fz; return x * x + z * z < this.r * this.r; }
   /** Kesilen ya da yapı altında kalan ağaçlar uzaktan da görünmez */
   gizle(f) { for (const g of this.L) { let v = false; for (let j = 0; j < g.K.length; j++) { const b = f(g.K[j]); if (b !== 1 && !g.boy) g.boy = g.A.slice(); if (g.boy) { const y = g.boy[j * 4 + 3] * b; if (g.A[j * 4 + 3] !== y) { g.A[j * 4 + 3] = y; v = true; } } } if (v) this.kirli = true; } }
   /** Gözün en yüksek ağacı ile kamera arasına tepe giriyor mu */
   acikMi(g, X, Y, Z) {
     const H = this.W.H, e = .5 / YC.R, dx = g.tx - X, dz = g.tz - Z, L = Math.hypot(dx, dz); if (L < 150) return true; const ty = g.ty + 1.5 - ((g.tx - this.fx) ** 2 + (g.tz - this.fz) ** 2) * e, n = Math.min(46, Math.ceil(L / 20)); let on = 0;
-    for (let i = 2; i < n - 1; i++) { const s = i / n, x = X + dx * s, z = Z + dz * s, a = Math.round((x + DB / 2) / 4), b = Math.round((z + DB / 2) / 4); if (a < 0 || b < 0 || a >= V || b >= V) continue; if (H[b * V + a] - ((x - this.fx) ** 2 + (z - this.fz) ** 2) * e > Y + (ty - Y) * s + .6 && ++on > 0) return false; } return true;
+    for (let i = 2; i < n - 1; i++) { const s = i / n, x = X + dx * s, z = Z + dz * s, a = Math.round((x - this.ox + DB / 2) / 4), b = Math.round((z + DB / 2) / 4); if (a < 0 || b < 0 || a >= V || b >= V) continue; if (H[b * V + a + (this.ox ? V * V : 0)] - ((x - this.fx) ** 2 + (z - this.fz) ** 2) * e > Y + (ty - Y) * s + .6 && ++on > 0) return false; } return true;
   }
   /** Bakış değişince: görünen gözlerin dizilerini uç uca ekler */
   ayikla(yeni, X, Y, Z, hep) {

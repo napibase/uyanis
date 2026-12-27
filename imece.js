@@ -1,9 +1,9 @@
 // Köyün ortak işleri. Her iş malzeme ve çalışma ister, dolunca herkese bir şey açar. İstemci de sunucu da bu dosyayı kullanır.
-import { ESYA, TARIF, CAG } from './veri.js?v=06505c85';
+import { ESYA, TARIF, CAG } from './veri.js?v=1a83c4df';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 /** Bir işçi bir saatte ne çıkarır: emeğin gerçek ölçüsü */
 export const HIZ_S = { odun: 30, tas: 24, kil: 28, bugday: 36, balik: 20, komur: 18, bakir: 12, demir: 10, altin: 2 };
-const EL_S = { dal: .008, lif: .006, saz: .005, mantar: .012, bogurtlen: .006, kabuk: .03, yun: .04, sut: .06, yumurta: .03, su: .01, zeytin: .02, bal: .2, harita: .5 };
+const EL_S = { dal: .008, lif: .006, saz: .005, mantar: .012, bogurtlen: .006, kabuk: .03, yun: .04, sut: .06, yumurta: .03, su: .01, zeytin: .02, bal: .2, harita: .5, cakmak: .03, obsidyen: .08, tuz: .03, hurma: .008, yabanmersini: .006, uzum: .007, gubre: .006 };
 const emekM = {}; /** Bir parçanın içinde kaç saat emek var */
 export const emekS = id => emekM[id] ??= (() => { emekM[id] = .02; if (HIZ_S[id]) return 1 / HIZ_S[id]; if (EL_S[id]) return EL_S[id]; const t = TARIF.find(t => t.al === id); if (!t) return (ESYA[id]?.d || 1) * .02; return (Object.keys(t.ver).reduce((s, k) => s + emekS(k) * t.ver[k], 0) + t.sn / 3600) / t.n; })();
 

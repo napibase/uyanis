@@ -1,8 +1,8 @@
 // Toplanabilen her şeyin üstünde duran madalyon: içinde resmi, altında adı. Uzakta küçülür, yaklaşınca adı okunur.
-import { THREE, mal } from './temel.js?v=06505c85';
-import { ESYA } from './veri.js?v=06505c85';
-import { ikonYer } from './simge.js?v=06505c85';
-const ADLAR = ['dal', 'tas', 'lif', 'saz', 'mantar', 'bogurtlen', 'kabuk', 'zeytin', 'odun', 'kil', 'bugday', 'balik', 'komur', 'bakir', 'demir', 'altin', 'yumurta', 'sut', 'yun', 'su', 'bohca', 'iritas', 'recine', 'kutuk'], SU = 5, SA = 5, TW = 160, TH = 152;
+import { THREE, mal } from './temel.js?v=1a83c4df';
+import { ESYA } from './veri.js?v=1a83c4df';
+import { ikonYer } from './simge.js?v=1a83c4df';
+const ADLAR = ['dal', 'tas', 'lif', 'saz', 'mantar', 'bogurtlen', 'kabuk', 'zeytin', 'odun', 'kil', 'bugday', 'balik', 'komur', 'bakir', 'demir', 'altin', 'yumurta', 'sut', 'yun', 'su', 'bohca', 'iritas', 'recine', 'kutuk', 'cakmak', 'obsidyen', 'tuz', 'kalay', 'hurma', 'yabanmersini', 'uzum', 'sukabagi', 'kokboya', 'gubre'], SU = 5, SA = 7, TW = 160, TH = 152;
 const resim = y => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = new URL(window.yol?.(y) || y, import.meta.url).href; });
 const V_ = `attribute vec4 iA,iB; varying vec2 vU; varying vec4 vB; varying float vS; uniform float uKis; void main(){ vB=iB; vS=iB.z; vec3 m=iA.xyz; float t=uT*2.1+iB.w*6.; m.y+=.07*sin(t); vec3 p=bend(m); vec3 v=uKam-p; float L=length(v); p+=v/L*min(1.1,L*.2); vec4 c=projectionMatrix*viewMatrix*vec4(p,1.);
   float px=iA.w*mix(1.,.56,smoothstep(uZ+4.,uZ+24.,L))*(1.+.17*iB.z); vec2 q=position.xy*vec2(px*${(TW / 112).toFixed(4)},px*${(TH / 112).toFixed(4)}); q.y+=px*.10; c.xy+=q*uPx*vec2(projectionMatrix[0][0],projectionMatrix[1][1])*c.w; vec2 g=vec2(mod(iB.x,${SU}.),floor(iB.x/${SU}.)); vU=(g+vec2(uv.x,1.-uv.y))/vec2(${SU}.,${SA}.); vB.z=smoothstep(uZ+13.,uZ+8.,L); gl_Position=iB.y<=0.||uZ>46.?vec4(0.,0.,9.,1.):c; }`;

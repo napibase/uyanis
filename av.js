@@ -1,12 +1,12 @@
 // Küçük av ve yaban keçisi. Sürülerin nerede olduğu saatten hesaplanır: herkes aynı sürüyü aynı yerde bulur.
 // Yerde toynak izi görür, okur, parlayan izi sürersin. Yavaş yürüyen, rüzgârı yüzüne alan yaklaşır; koşan ürkütür. Mızrak elden atılır, sonra yerden alınır.
-import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=06505c85';
-import { Kalip, YV, YF } from './yapi.js?v=06505c85';
-import { ALET } from './insan.js?v=06505c85';
-import { HAYVAN, Suru } from './hayvan.js?v=06505c85';
-import { Yer } from './doga.js?v=06505c85';
-import { ESYA, AV } from './veri.js?v=06505c85';
-import { kuc } from './simge.js?v=06505c85';
+import { THREE, mal, golgeMal, ruzG, U } from './temel.js?v=1a83c4df';
+import { Kalip, YV, YF } from './yapi.js?v=1a83c4df';
+import { ALET } from './insan.js?v=1a83c4df';
+import { HAYVAN, Suru } from './hayvan.js?v=1a83c4df';
+import { Yer } from './doga.js?v=1a83c4df';
+import { ESYA, AV } from './veri.js?v=1a83c4df'; import { gozler, gozYon, karis } from './pencere.js?v=1a83c4df'; import { duze } from './gezegen.js?v=1a83c4df';
+import { kuc } from './simge.js?v=1a83c4df';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 /** Sürü bir otlakta kaç saniye kalır, izi kaç saniyede silinir, vurulanın yerine kaç saatte yenisi gelir */
@@ -25,6 +25,11 @@ export function suruYer(W, yr, tur_, yuk) {
   function acik(x0, z0, x1, z1) { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 3); let h0 = yuk(x0, z0); for (let i = 1; i <= n; i++) { const X = x0 + (x1 - x0) * i / n, Z = z0 + (z1 - z0) * i / n, h = yuk(X, Z); if (!yr(X, Z) || Math.abs(h - h0) > 2.6) return false; h0 = h; } return true; }
   return L;
 }
+/** Gezegenin sürüleri: 110 metrelik gözlerden bazıları otlaktır, kuşağa göre türü değişir. D: { P, ox, var_: eldeki gözler, yr, kus(x,z), yuk }. Parça parça üretir */
+const PAY = [0, .075, .060, .055, .085, .050, .020, .030];
+export function* gezSuru(D) { const { P, ox, yr, yuk, kus } = D, p2 = [0, 0]; let c = 0; for (const k of gozler(P, 40)) { if (++c % 60 === 0) yield null; const r = karis(k, 33); if (r > .086 || D.var_.has(k)) continue; duze(P, gozYon(40, k, .15 + .7 * karis(k, 31), .15 + .7 * karis(k, 32)), p2); const x = p2[0] + ox, z = p2[1]; if (Math.abs(p2[0]) > 1950 || Math.abs(p2[1]) > 1950 || !yr(x, z)) continue; const K = kus(x, z), h = yuk(x, z); if (h < 3 || r > PAY[K]) continue; let mn = h, mx = h; for (let a = 0; a < 8; a++) { const y = yuk(x + Math.cos(a * .785) * 26, z + Math.sin(a * .785) * 26); mn = Math.min(mn, y); mx = Math.max(mx, y); } const tur = mx - mn > 7 && h > 24 ? 'ykeci' : mx - mn > 11 ? null : K < 4 ? 'geyik' : 'ceylan'; if (!tur) continue;
+    const Y = [], ac = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 3); let h0 = yuk(x0, z0); for (let i = 1; i <= n; i++) { const X = x0 + (x1 - x0) * i / n, Z = z0 + (z1 - z0) * i / n, h = yuk(X, Z); if (!yr(X, Z) || Math.abs(h - h0) > 2.6) return false; h0 = h; } return true; }; for (let i = 0; i < 40 && Y.length < 5; i++) { const a = karis(k, 40 + i) * 6.283, r = 18 + 40 * karis(k, 90 + i), X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (!yr(X, Z) || yuk(X, Z) < 2.5 || Y.some(q => Math.hypot(q[0] - X, q[1] - Z) < 15) || !Y.every(q => ac(q[0], q[1], X, Z))) continue; Y.push([X, Z]); }
+    if (Y.length < 3) continue; yield { no: 100 + k, gz: k, tur, x, z, D: Y, n: tur === 'geyik' ? 2 + Math.floor(karis(k, 34) * 3) : 3 + Math.floor(karis(k, 34) * 4) }; } }
 /** k. bölümde hangi otlaktalar: arka arkaya aynı yer çıkmaz */
 const durakNe = (s, k) => { const n = s.D.length, b = Math.floor(k / n); return s.D[(Math.floor(hash(s.no, b, 9) * n) + (k - b * n) * (n % 2 ? 2 : 1)) % n]; };
 /** Sürü o saniyede nerede: { x, z, ac, yuru, k, u, A, B, sn } */
@@ -38,7 +43,7 @@ const TOYNAK = `void main(){ vec2 q=(vU-.5)*2.; q.x=abs(q.x)-.40; q.y+=q.x*.10; 
 
 export function avKur(o, A, ses, sahne, golgeS, h_) {
   const { yr, tur_, gec, gorus } = h_, S = () => o.S, G = { L: suruYer(o.W, yr, tur_, o.yuk), izN: 0, evc: null, uc: null }, kd = {}, simdi = () => Date.now() / 1000, SA = 36e5;
-  for (const t of ['ceylan', 'ykeci']) kd[t] = new Suru(sahne, golgeS, t, 12); const izC = new Yer(sahne, 150, TOYNAK), oz = () => S().bed?.oz || {};
+  for (const t of ['ceylan', 'ykeci', 'geyik']) kd[t] = new Suru(sahne, golgeS, t, 12); const izC = new Yer(sahne, 150, TOYNAK), oz = () => S().bed?.oz || {};
   const olu = id => Date.now() - (S().avl?.[id] || 0) < YENI * SA, ad = h => HAYVAN[h.tur].ad;
 
   // ---------- mızrağın kendisi: uçan ve yere saplı duran ----------
@@ -47,11 +52,14 @@ export function avKur(o, A, ses, sahne, golgeS, h_) {
   const mzKoy = (i, x, y, z, yon, egim) => { const m = MZ[i]; if (!m) return; m.ek.uKon.value.set(x, y, z); m.ek.uDon.value.set(egim - Math.PI / 2, yon - Math.PI / 2); m.a.visible = m.b.visible = true; };
 
   // ---------- sürünün canlıları ----------
-  const uye = (s, i) => { const T = HAYVAN[s.tur], id = `${s.tur}${s.no}:${i}`; return { tur: s.tur, s, i, id, boy: (i ? .86 + .14 * hash(s.no, i, 1) : 1.04), x: 0, z: 0, y: 0, ac: hash(s.no, i, 2) * 6, faz: hash(s.no, i, 4) * 6, gc: 0, ot: 0, otu: 0, kirk: 0, kuy: .1, bak: 0, td: hash(s.no, i, 5), hal: '', v: 0, guv: 0, T }; };
+  const uye = (s, i) => { const T = HAYVAN[s.tur], id = `${s.tur}${s.no}:${i}`; return { tur: s.tur, s, i, id, boy: (i ? .86 + .14 * hash(s.no, i, 1) : 1.04) * (s.tur === 'geyik' ? 1.34 : 1), x: 0, z: 0, y: 0, ac: hash(s.no, i, 2) * 6, faz: hash(s.no, i, 4) * 6, gc: 0, ot: 0, otu: 0, kirk: 0, kuy: .1, bak: 0, td: hash(s.no, i, 5), hal: '', v: 0, guv: 0, T }; };
   const ofs = (s, i, k) => { const a = hash(s.no * 7 + i, k, 1) * 6.283, r = i ? 2.2 + 4.2 * hash(s.no * 7 + i, k, 2) : .6; return [Math.cos(a) * r, Math.sin(a) * r]; };
   function canlan(s, sn) { const q = nerede(s, sn); s.ted = 0; s.kz = []; s.yr = null; s.kac = null; s.H = []; for (let i = 0; i < s.n; i++) { const h = uye(s, i); if (olu(h.id)) continue; const f = ofs(s, i, q.k); h.x = q.x + f[0]; h.z = q.z + f[1]; if (!gec(h.x, h.z)) { h.x = q.x; h.z = q.z; } if (S().evc?.id === h.id && Date.now() - S().evc.t < 2 * SA) h.guv = S().evc.n; s.H.push(h); } }
   /** Yakındaki sürüler; uzaklaşınca bırakılır */
-  G.yakin = [];
+  G.yakin = []; let gez = null;
+  /** Bölge değişti: gördüğün sürüler yeni düzene çevrilir, gerisi baştan bulunur. cv yoksa evdeyiz */
+  G.bolge = cv => { const L = []; if (cv && o.KR.ox) for (const s of G.L) if (s.gz !== undefined) { const y = cv(s.x, s.z); if (Math.abs(y[0] - o.KR.ox) > 1950 || Math.abs(y[1]) > 1950) continue; s.x = y[0]; s.z = y[1]; s.D = s.D.map(q => cv(q[0], q[1]).slice(0, 2)); for (const h of s.H || []) { const w = cv(h.x, h.z, h.ac); h.x = w[0]; h.z = w[1]; h.ac = w[2]; } s.yr = s.kac = null; L.push(s); } G.L = G.L.filter(s => s.gz === undefined).concat(L); G.yakin = G.L.filter(s => s.H); G.sur = null; gez = o.KR.ox ? gezSuru({ P: o.KR.P, ox: o.KR.ox, var_: new Set(L.map(s => s.gz)), yr, yuk: o.yuk, kus: (x, z) => o.W.K[o.dugum(x, z)] }) : null; };
+  const gezAdim = () => { const t = performance.now(); while (gez && performance.now() - t < 1.2) { const r = gez.next(); if (r.done) gez = null; else if (r.value) G.L.push(r.value); } };
   function urk(s, B, sebep) { if (s.kac || !s.H.some(h => !h.hal && h !== G.evc)) return; const q = s.H[0]; s.kac = { t: U.uT.value, a: Math.atan2(q.x - B.x, q.z - B.z) + (hash(s.no, Math.floor(U.uT.value)) - .5) * .9, sn: 6.5 + 2.5 * hash(s.no, 8), sebep }; s.ted = 1; ses.hayvan?.('keci', .5); }
   function suruAdim(s, dt, t, sn, B) {
     const q = nerede(s, sn), c = s.yr && s.yr.bit > sn ? s.yr : q, D = U.uHava.value; let ub = 1e9, en = null; for (const h of s.H) if (!h.hal && h !== G.evc) { const u = Math.hypot(h.x - B.x, h.z - B.z); if (u < ub) { ub = u; en = h; } } s.ub = ub;
@@ -62,11 +70,11 @@ export function avKur(o, A, ses, sahne, golgeS, h_) {
       if (h === G.evc) { const a = B.ac + 2.7, u = Math.hypot(h.x - B.x, h.z - B.z), L = G.kir ??= [], sn_ = L.at(-1); if (!sn_ || Math.hypot(sn_[0] - B.x, sn_[1] - B.z) > .9) L.push([B.x, B.z]); while (L.length && (L.length > 70 || Math.hypot(L[0][0] - h.x, L[0][1] - h.z) < .8)) L.shift(); /* geride kalınca senin bastığın yerden gelir: ağaca, kayaya takılmaz */ if (u > 4.2 && L.length > 1) { tx = L[0][0]; tz = L[0][1]; } else { tx = B.x + Math.sin(a) * 1.9; tz = B.z + Math.cos(a) * 1.9; } const d = Math.hypot(tx - h.x, tz - h.z); if (d > .5 && u > 1.6) { v = kis(Math.max(d, u > 4.2 ? u : 0) * 1.6, .7, 7.6); yon = Math.atan2(tx - h.x, tz - h.z); } else yon = Math.atan2(B.x - h.x, B.z - h.z); h.kuy = .9; }
       else if (h.hal === 'vur') { v = kar(6.4, 1.2, yum(0, h.sure, t - h.ht)); yon = h.yn + Math.sin(t * 5 + h.i) * .22; if (t - h.ht > h.sure) { h.hal = 'yat'; h.ht = t; if (h.mz) { h.mz.x = +h.x.toFixed(2); h.mz.z = +h.z.toFixed(2); } ses.dus?.(); } }
       else if (h.hal === 'yat') { otu = 1; ot = .85; }
-      else if (s.kac) { v = (s.tur === 'ceylan' ? 9.2 : 7.8) * (1 - .55 * yum(s.kac.sn - 2, s.kac.sn, t - s.kac.t)) * (.93 + .12 * h.td); yon = s.kac.a + (h.td - .5) * .5 + (h.dn || 0); }
+      else if (s.kac) { v = (s.tur !== 'ykeci' ? 9.2 : 7.8) * (1 - .55 * yum(s.kac.sn - 2, s.kac.sn, t - s.kac.t)) * (.93 + .12 * h.td); yon = s.kac.a + (h.td - .5) * .5 + (h.dn || 0); }
       else { const f = ofs(s, h.i, q.k), X = c.x + f[0], Z = c.z + f[1], d = Math.hypot(X - h.x, Z - h.z); if (s.ted > .42) { yon = Math.atan2(B.x - h.x, B.z - h.z); } else if (d > 1.4) { v = kis(d * .5, .5, c === q && q.yuru ? 1.7 : 3.2); yon = Math.atan2(X - h.x, Z - h.z); } else { const p = Math.sin(t * .11 + h.td * 40 + h.i * 2.2); ot = h.besle > t ? .9 : p > -.35 ? 1 : 0; if (U.uN.value > .6 && h.td > .35) { otu = 1; ot = 0; } } }
       if (v > .05) { const g = v * dt; let nx = h.x + Math.sin(yon) * g, nz = h.z + Math.cos(yon) * g; if (gec(nx + Math.sin(yon) * .5, nz + Math.cos(yon) * .5) || h === G.evc && o.kara(nx, nz)) { h.x = nx; h.z = nz; h.dn = (h.dn || 0) * (1 - dt); } else { h.dn = (h.dn || 0) + dt * 6 * (h.td > .5 ? 1 : -1); if (h.hal === 'vur') h.sure = 0; if (!s.kac && h !== G.evc) { h.x = kar(h.x, c.x, dt); h.z = kar(h.z, c.z, dt); } } if (s.kac || h.hal) { const k = h.sk; if (!k || Math.hypot(h.x - k[0], h.z - k[1]) > 1.5) { h.sk = [h.x, h.z]; s.kz.push([h.x, h.z, yon, sn]); if (s.kz.length > 70) s.kz.shift(); } } }
       h.v = v; const e = Math.min(1, dt * 6); h.ac += fark(yon, h.ac) * Math.min(1, dt * (v > 4 ? 10 : 4.5)); h.gc = kar(h.gc, v > .15 ? kis(.42 + v * .13, .45, 1.35) : 0, e); h.faz += v * dt / (T.adim * h.boy * (v > 4 ? 1.9 : 1)) * 6.283; h.ot = kar(h.ot, v > .3 ? 0 : ot, Math.min(1, dt * 3)); h.otu = kar(h.otu, otu, Math.min(1, dt * (h.hal === 'yat' ? 5 : 2))); if (h !== G.evc) h.kuy = kar(h.kuy, s.kac ? .9 : .15, e);
-      const by = h.hal ? 0 : s.ted > .3 || h === G.evc ? kis(fark(Math.atan2(B.x - h.x, B.z - h.z), h.ac), -1.1, 1.1) : Math.sin(t * .31 + h.i * 2.3) * .4 * (1 - h.ot); h.bak = kar(h.bak, by, Math.min(1, dt * 4)); h.y = Math.max(0, o.yuk(h.x, h.z)) + (s.kac && s.tur === 'ceylan' && !h.hal ? .16 * Math.max(0, Math.sin(h.faz)) * h.gc : 0);
+      const by = h.hal ? 0 : s.ted > .3 || h === G.evc ? kis(fark(Math.atan2(B.x - h.x, B.z - h.z), h.ac), -1.1, 1.1) : Math.sin(t * .31 + h.i * 2.3) * .4 * (1 - h.ot); h.bak = kar(h.bak, by, Math.min(1, dt * 4)); h.y = Math.max(0, o.yuk(h.x, h.z)) + (s.kac && s.tur !== 'ykeci' && !h.hal ? .16 * Math.max(0, Math.sin(h.faz)) * h.gc : 0);
     }
   }
 
@@ -114,7 +122,7 @@ export function avKur(o, A, ses, sahne, golgeS, h_) {
   G.canli = () => G.yakin.flatMap(s => s.H).filter(h => !h.hal);
 
   // ---------- her karede ----------
-  G.adim = (dt, t, z, golge) => {
+  G.adim = (dt, t, z, golge) => { if (gez) gezAdim();
     const B = o.ben, sn = simdi(); for (const k in kd) kd[k].bas(); for (const m of MZ) m.a.visible = m.b.visible = false; if (o.asama !== 'oyun' || !B) { izC.bit(0); for (const k in kd) kd[k].bit(false); return; }
     if ((G.izN -= dt) < 0) { G.izN = 1; for (const s of G.L) { const u = Math.hypot(s.x - B.x, s.z - B.z); if (u < 190 && !s.H) { canlan(s, sn); G.yakin.push(s); } else if (u > 240 && s.H && !s.H.includes(G.evc)) { s.H = null; G.yakin = G.yakin.filter(q => q !== s); } } }
     for (const s of G.yakin) suruAdim(s, Math.min(dt, .05), t, sn, B); evcAdim(t); ucAdim(t); izCiz(B, sn, t, z); if (z < 140) for (const s of G.yakin) for (const h of s.H) if (o.gor_(h.x, h.z) > .4 && gorus(h.x, h.z)) kd[h.tur].koy(h, h.boy); for (const k in kd) kd[k].bit(golge);

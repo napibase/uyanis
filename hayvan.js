@@ -1,6 +1,6 @@
 // Hayvanlar: uzaklık alanından yontulmuş kendi modellerimiz, sürü tek çizimde gelir.
 // Nerede oldukları saatten hesaplanır, herkes aynı koyunu aynı yerde görür. Ürkünce kaçar, sevilince peşinden gelirler.
-import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=06505c85';
+import { THREE, U, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=1a83c4df';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const hash = (a, b, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 let J = null, BIN = null;
@@ -15,6 +15,7 @@ export const HAYVAN = {
   kedi: { ad: 'Tekir', oz: [.05, 0, 0, .6], tip: 1, ton: '#8a7a68', tonE: 2, tuy: [6, .3], hiz: .7, adim: .30, per: [20, 10], kac: null },
   esek: { ad: 'Boz eşek', oz: [.42, .5, 0, .4], tip: 0, ton: '#8a7a68', tonE: 2, tuy: [1.2, .5], hiz: .8, adim: .95, per: [30, 20], kac: null },
   ceylan: { ad: 'Ceylan', oz: [.30, .30, 0, .56], tip: 0, ton: '#c89a66', tonE: 2, tuy: [1.8, .45], hiz: .9, adim: .72, per: [20, 14], kac: null },
+  geyik: { ad: 'Geyik', model: 'ceylan', oz: [.40, .38, 0, .54], tip: 0, ton: '#6e4a2e', tonE: 2, tuy: [1.6, .6], boya: [.60, .55, .55], hiz: .95, adim: .92, per: [22, 14], kac: null },
   ykeci: { ad: 'Yaban keçisi', oz: [.34, .42, 0, .48], tip: 0, ton: '#8a6a4c', tonE: .75, tuy: [1.5, .8], hiz: .8, adim: .74, per: [20, 14], kac: null },
   kurt: { ad: 'Kurt', oz: [.26, 0, 0, .58], tip: 1, ton: '#6e6a66', tonE: 2, tuy: [1.9, .9], hiz: 2, adim: .95, per: [20, 10], kac: null },
 };
@@ -49,7 +50,7 @@ void main(){
 const v3 = a => new THREE.Vector3(...a), rn = h => { const c = parseInt(h.slice(1), 16); return new THREE.Vector3((c >> 16) / 255, (c >> 8 & 255) / 255, (c & 255) / 255); };
 export class Suru { // bir türün bütün hayvanları tek çizimde
   constructor(sahne, golgeS, ad, en) {
-    const j = J[ad], T = HAYVAN[ad], [o, n] = j.v, g = this.g = new THREE.InstancedBufferGeometry(), at = (a, D, of) => { const b = D.BYTES_PER_ELEMENT; g.setAttribute(a, new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new D(BIN, o, n * 16 / b), 16 / b), 4, of / b, true)); }; at('pos4', Int16Array, 0); at('nor4', Int8Array, 8); at('renk', Uint8Array, 12); g.setIndex(new THREE.BufferAttribute(new Uint16Array(BIN, j.i[0], j.i[1]), 1)); this.en = en; this.n = 0; this.D = ['iA', 'iB', 'iC'].map(a => { const d = new Float32Array(en * 4), q = new THREE.InstancedBufferAttribute(d, 4); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, q); return [d, q]; }); g.instanceCount = 0;
+    const T = HAYVAN[ad], j = J[T.model || ad], [o, n] = j.v, g = this.g = new THREE.InstancedBufferGeometry(), at = (a, D, of) => { const b = D.BYTES_PER_ELEMENT; g.setAttribute(a, new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new D(BIN, o, n * 16 / b), 16 / b), 4, of / b, true)); }; at('pos4', Int16Array, 0); at('nor4', Int8Array, 8); at('renk', Uint8Array, 12); if (T.boya) { const u = new Uint8Array(BIN, o, n * 16), r = new Uint8Array(n * 4); for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) r[i * 4 + k] = u[i * 16 + 12 + k] * (T.boya[k] ?? 1); g.setAttribute('renk', new THREE.BufferAttribute(r, 4, true)); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(BIN, j.i[0], j.i[1]), 1)); this.en = en; this.n = 0; this.D = ['iA', 'iB', 'iC'].map(a => { const d = new Float32Array(en * 4), q = new THREE.InstancedBufferAttribute(d, 4); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, q); return [d, q]; }); g.instanceCount = 0;
     const oz = [...T.oz]; if (T.tip) oz[1] = Math.sin(.62) * (j.on[2] - j.ark[2]) + (j.on[1] - j.ark[1]) * (Math.cos(.62) - 1); const ek = { uBas: { value: v3(j.bas) }, uOn: { value: v3(j.on) }, uArk: { value: v3(j.ark) }, uKuy: { value: v3(j.kuy) }, uTon: { value: rn(T.ton) }, uOz: { value: new THREE.Vector4(...oz) }, uTip: { value: new THREE.Vector2(T.tip, T.tonE) }, uTuy: { value: new THREE.Vector2(...T.tuy) } };
     this.a = new THREE.Mesh(g, mal(HV, HF, ek)); this.b = new THREE.Mesh(g, golgeMal(HV, HF, ek)); this.a.frustumCulled = this.b.frustumCulled = false; sahne.add(this.a); golgeS.add(this.b);
   }

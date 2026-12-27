@@ -1,9 +1,9 @@
 // Pazarın sayfaları: tezgâhlar, muhtarın tezgâhı, senin sergin, fiyat yazma, alışveriş defteri.
-import { ESYA, SAKIN } from './veri.js?v=06505c85';
-import { s, e, kac, sayi, kuc, iye, uzakY } from './simge.js?v=06505c85';
-import { iyelik } from './parca.js?v=06505c85';
-import { birim, fiyatY } from './para.js?v=06505c85';
-import { tarih, tarihY } from './takvim.js?v=06505c85';
+import { ESYA, SAKIN } from './veri.js?v=1a83c4df';
+import { s, e, kac, sayi, kuc, iye, uzakY } from './simge.js?v=1a83c4df';
+import { iyelik } from './parca.js?v=1a83c4df';
+import { birim, fiyatY } from './para.js?v=1a83c4df';
+import { tarih, tarihY } from './takvim.js?v=1a83c4df';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 /** Köyün ödeme birimi: 5 sikke, 4 gümüş, 3 arpa, daha öncesi takas. Muhtarın olduğu yerde sikke geçer */
 let BR = 5; export const birimKur = c => { BR = c; };
@@ -29,7 +29,7 @@ export function pazarPen(o, A, D, P, { dg, satirY }) {
   // ---------- tezgâhlar ----------
   C.pazar = () => {
     alt = ''; const z = Z(), g = z.bugun(), pzr = z.pazarda(), L = []; for (const i of [z.PAZ_T, ...g]) if (pzr || o.tanisMi(i)) L.push(i); const dis = SAKIN.map((_, i) => i).filter(i => !L.includes(i) && i !== z.muhtar && o.tanisMi(i)); if (T.sec?.t === 'al' && !(o.sakinMal(T.sec.i)[T.sec.k] > 0)) T.sec = null;
-    const blok = i => { const y = z.satYer(i), M = z.malL(i), se = T.sec; if (!M.length) return ''; return `<section class="tzg" id="tz${i}"><header><canvas class="yzp" data-yz="${i}" width="176" height="176"></canvas><div><b>${y.pazar && i !== z.PAZ_T ? `${iyelik(ad(i))} sergisi` : `${iyelik(ad(i))} tezgâhı`}</b><small>${o.tanisMi(i) ? `${SAKIN[i].is}, ` : ''}${y.pazar ? 'bugün pazarda' : y.yakin ? 'yanındasın' : `kendi yerinde, ${uzakY(Math.hypot(y.x - o.ben.x, y.z - o.ben.z))}`}</small></div>${y.yakin ? '' : dg('Git', y.pazar ? 'pazarGit' : `gitKisi:${i}`, 'k')}</header>${kutu(M.map(q => goz(q.k, q.n, q.f, q.b, `pzSec:al:${q.k}:${i}`, se?.t === 'al' && se.i === i && se.k === q.k ? 'sec' : z.kese() < q.f ? 'pah' : '')))}</section>`; };
+    const blok = i => { const y = z.satYer(i), M = z.malL(i), se = T.sec; if (!M.length) return ''; return `<section class="tzg" id="tz${i}"><header><canvas class="yzp" data-yz="${i}" width="176" height="176"></canvas><div><b>${y.pazar && i !== z.PAZ_T ? `${iyelik(ad(i))} sergisi` : `${iyelik(ad(i))} tezgâhı`}</b><small>${o.tanisMi(i) ? `${SAKIN[i].is}, ` : ''}${y.pazar ? 'bugün pazarda' : y.yakin ? 'yanındasın' : `kendi yerinde, ${uzakY(o.uzakOl(y.x, y.z))}`}</small></div>${y.yakin ? '' : dg('Git', y.pazar ? 'pazarGit' : `gitKisi:${i}`, 'k')}</header>${kutu(M.map(q => goz(q.k, q.n, q.f, q.b, `pzSec:al:${q.k}:${i}`, se?.t === 'al' && se.i === i && se.k === q.k ? 'sec' : z.kese() < q.f ? 'pah' : '')))}</section>`; };
     if (T.sec?.t === 'al') { const { i, k } = T.sec, y = z.satYer(i), q = z.malL(i).find(q => q.k === k); if (q) { const en = Math.min(Math.ceil(q.n / q.b), q.b === 1 && ESYA[k].t === 'alet' ? 5 : 20), pi = PA().piyasa(E(), k) * q.b, fr = q.f / pi; T.kac = kis(T.kac, 1, en); const ad_ = Math.min(q.n, T.kac * q.b), top = Math.max(1, Math.ceil(q.f * ad_ / q.b - 1e-6)); cubuk(k, `${onu(q.b)} ${pr(q.f)}`, `Piyasası ${pr(pi)}. ${fr < .93 ? 'Ucuz veriyor.' : fr > 1.12 ? 'Biraz pahalı.' : 'Fiyatı yerinde.'}`, y.yakin ? top <= z.kese() : 1, en, y.yakin ? top <= z.kese() ? `${pr(top)} Al` : 'Paran yetmiyor' : 'Yanına git', y.yakin ? 'pzAl' : y.pazar ? 'pazarGit' : `gitKisi:${i}`, q.b); } }
     return `${L.map(blok).join('')}${!pzr ? git(['Pazar yeri', 'Oradayken tanışmadıklarının tezgâhını da görürsün'], 'pazarGit') : ''}${!L.length && !dis.length && !pzr ? bosY('Daha kimseyle tanışmadın. Birinin yanına git, Konuş’a bas.') : ''}${dis.length ? `<div class="mHy"><h3>Kendi yerinde satanlar</h3><small>tanıdıkların</small></div>${dis.map(blok).join('')}` : ''}<p class="kck soluk" style="margin-top:12px">Pazara her gün üç köylü sırayla iner. Fiyatı kendileri koyar, malları bir buçuk ayda bir yenilenir.</p>`;
   };

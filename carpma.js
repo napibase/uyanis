@@ -1,6 +1,6 @@
 // Uyanış Adası: çarpma alanı. Gördüğün neyse seni durduran odur: her katının yeri kendi modelinden çıkarılır.
 // Dünya 16 metrelik parçalara bölünür. Parça ilk gerektiğinde kurulur: 20 cm'lik gözlerde katı, çatı yüksekliği, basılacak yüz ve en yakın katıya uzaklık.
-export const GOZ = .2, PB = 16, PN = 80, MENZIL = 2; const YAR = 2048, PS = 256, YOK = -1e4, KY = 63; // KY: uzaklık bir baytta durur
+export const GOZ = .2, PB = 16, PN = 80, MENZIL = 2; const YAR = 2048, PS = 256, PE = 768, YOK = -1e4, KY = 63; // KY: uzaklık bir baytta durur
 const ALT = .30, UST = 1.65; // dizin altındaki taşa basılır, başın üstündeki saçağın altından geçilir
 
 /** Üçgen yığınından kalıp. P: x, y, z üçlüleri. zemin(x, z): aynı düzlemde yerin yüksekliği. o.disk: [x, z, r] dolu sayılacak daire, o.acik: içi doldurulmaz */
@@ -23,11 +23,11 @@ export function kalipla(P, i0 = 0, i1 = P.length, zemin = () => 0, o = {}) {
   return { X, Z, w, d, dolu, tepe, renk, taban: tb ? taban : null, r: Math.hypot(Math.max(-x0, x1), Math.max(-z0, z1)) };
 }
 
-const par = new Array(PS * PS), yigin = new Map(); let kurulu = [], daire = () => { }; // yığın: parça -> üstüne düşen katılar
+const par = new Array(PE * PS), yigin = new Map(); let kurulu = [], daire = () => { }; // yığın: parça -> üstüne düşen katılar
 /** f(x0, z0, x1, z1, koy): alandaki ağaç gövdeleri ve kayalar koy(x, z, r) ile bildirilir */
 export const daireler = f => { daire = f; };
 const alan = K => { const { t, x, z, d = 0 } = K, c = Math.cos(d), s = Math.sin(d); let a = 1e9, b = 1e9, e = -1e9, f = -1e9; for (const i of [t.X, t.X + t.w]) for (const j of [t.Z, t.Z + t.d]) { const lx = i * GOZ, lz = j * GOZ, wx = x + c * lx + s * lz, wz = z + c * lz - s * lx; a = Math.min(a, wx); b = Math.min(b, wz); e = Math.max(e, wx); f = Math.max(f, wz); } return [a, b, e, f]; };
-const parcalar = ([a, b, e, f], is, pay = 0) => { for (let j = Math.max(0, Math.floor((b - pay + YAR) / PB)); j <= Math.min(PS - 1, Math.floor((f + pay + YAR) / PB)); j++) for (let i = Math.max(0, Math.floor((a - pay + YAR) / PB)); i <= Math.min(PS - 1, Math.floor((e + pay + YAR) / PB)); i++) is(j * PS + i); };
+const parcalar = ([a, b, e, f], is, pay = 0) => { for (let j = Math.max(0, Math.floor((b - pay + YAR) / PB)); j <= Math.min(PS - 1, Math.floor((f + pay + YAR) / PB)); j++) for (let i = Math.max(0, Math.floor((a - pay + YAR) / PB)); i <= Math.min(PE - 1, Math.floor((e + pay + YAR) / PB)); i++) is(j * PE + i); };
 /** Alandaki parçalar bir daha gerekince baştan kurulur */
 /** Her yapı değişikliğinde artar: saklanan gölgeler buna bakar */
 export let surum = 0;
@@ -37,7 +37,7 @@ export function ekle(K) { if (!K.t) return K; K.y ??= 0; K.a = alan(K); parcalar
 export function cikar(K) { if (!K?.a) return; parcalar(K.a, n => { const L = yigin.get(n); if (!L) return; const i = L.indexOf(K); if (i >= 0) L.splice(i, 1); if (!L.length) yigin.delete(n); }); kirlet(...K.a); K.a = null; }
 
 function kur(n) { // parçanın katı gözleri
-  const px = (n % PS) * PB - YAR, pz = ((n / PS) | 0) * PB - YAR, P = par[n] = { dolu: null, tepe: null, taban: null, kim: null, L: null, mes: undefined, z: 0 }; kurulu.push(n); const L = yigin.get(n), d = () => P.dolu ??= new Uint8Array(PN * PN);
+  const px = (n % PE) * PB - YAR, pz = ((n / PE) | 0) * PB - YAR, P = par[n] = { dolu: null, tepe: null, taban: null, kim: null, L: null, mes: undefined, z: 0 }; kurulu.push(n); const L = yigin.get(n), d = () => P.dolu ??= new Uint8Array(PN * PN);
   if (L) { P.L = L.slice(); for (let k = 0; k < L.length; k++) { const K = L[k], { t, x, z, y } = K, r = K.d || 0, c = Math.cos(r), s = Math.sin(r), tv = K.tavan ?? 1e9, i0 = Math.max(0, Math.floor((K.a[0] - px) / GOZ)), i1 = Math.min(PN - 1, Math.floor((K.a[2] - px) / GOZ)), j0 = Math.max(0, Math.floor((K.a[1] - pz) / GOZ)), j1 = Math.min(PN - 1, Math.floor((K.a[3] - pz) / GOZ)); d();
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const ex = px + (i + .5) * GOZ - x, ez = pz + (j + .5) * GOZ - z, a = Math.floor((c * ex - s * ez) / GOZ) - t.X, b = Math.floor((s * ex + c * ez) / GOZ) - t.Z; if (a < 0 || b < 0 || a >= t.w || b >= t.d) continue; const q = b * t.w + a, m = j * PN + i; if (t.dolu[q]) P.dolu[m] = 1; const h = Math.min(tv, t.tepe[q] + y); if (t.tepe[q] > YOK) { P.tepe ??= new Float32Array(PN * PN).fill(YOK); P.kim ??= new Uint8Array(PN * PN); if (h > P.tepe[m]) { P.tepe[m] = h; P.kim[m] = k + 1; } } else if (t.dolu[q]) { P.kim ??= new Uint8Array(PN * PN); P.kim[m] ||= k + 1; } if (t.taban && t.taban[q] > YOK) { P.taban ??= new Float32Array(PN * PN).fill(YOK); if (t.taban[q] + y > P.taban[m]) P.taban[m] = t.taban[q] + y; } } } }
   daire(px - 1.5, pz - 1.5, px + PB + 1.5, pz + PB + 1.5, (x, z, r) => { const q = r + .1, i0 = Math.max(0, Math.floor((x - q - px) / GOZ)), i1 = Math.min(PN - 1, Math.floor((x + q - px) / GOZ)), j0 = Math.max(0, Math.floor((z - q - pz) / GOZ)), j1 = Math.min(PN - 1, Math.floor((z + q - pz) / GOZ)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (Math.hypot(px + (i + .5) * GOZ - x, pz + (j + .5) * GOZ - z) < r + .1) d()[j * PN + i] = 1; });
@@ -50,13 +50,13 @@ function uzaklik(hedef) { // _d gözleri 'hedef' olanlara uzaklık, on göz menz
   for (let j = 0; j < PN; j++) for (let i = 0; i < PN; i++) { const n = (j + MG) * EN + i + MG; if (_d[n] === hedef) continue; let en = BY * BY; for (let k = -MG; k <= MG; k++) { const g = _g[n + k * EN], u = g * g + k * k; if (g < BY && u < en) en = u; } _s[j * PN + i] = hedef ? KOK[en] * GOZ : (1 - KOK[en]) * GOZ; } // yüz, katı gözün ortasından geçer
 }
 function mesKur(n) {
-  const P = al(n), I = n % PS, J = (n / PS) | 0; let var_ = 0; _d.fill(0); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = I + a, j = J + b; if (i < 0 || j < 0 || i >= PS || j >= PS) continue; const D = al(j * PS + i).dolu; if (!D) continue; const x0 = a < 0 ? PN - MG : 0, x1 = a > 0 ? MG : PN, z0 = b < 0 ? PN - MG : 0, z1 = b > 0 ? MG : PN; for (let v = z0; v < z1; v++) for (let u = x0; u < x1; u++) if (D[v * PN + u]) { _d[(v + b * PN + MG) * EN + u + a * PN + MG] = 1; var_ = 1; } }
+  const P = al(n), I = n % PE, J = (n / PE) | 0; let var_ = 0; _d.fill(0); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = I + a, j = J + b; if (i < 0 || j < 0 || i >= PE || j >= PS) continue; const D = al(j * PE + i).dolu; if (!D) continue; const x0 = a < 0 ? PN - MG : 0, x1 = a > 0 ? MG : PN, z0 = b < 0 ? PN - MG : 0, z1 = b > 0 ? MG : PN; for (let v = z0; v < z1; v++) for (let u = x0; u < x1; u++) if (D[v * PN + u]) { _d[(v + b * PN + MG) * EN + u + a * PN + MG] = 1; var_ = 1; } }
   if (!var_) return P.mes = null; uzaklik(1); if (P.dolu) uzaklik(0); const M = P.mes = new Int8Array(PN * PN); for (let k = 0; k < PN * PN; k++) M[k] = Math.max(-126, Math.min(126, Math.round(_s[k] * KY))); return M;
 }
-const _m = (i, j) => { const n = ((j / PN) | 0) * PS + ((i / PN) | 0), P = par[n], M = P && P.mes !== undefined ? P.mes : mesKur(n); return M ? M[(j % PN) * PN + i % PN] : 126; };
+const _m = (i, j) => { const n = ((j / PN) | 0) * PE + ((i / PN) | 0), P = par[n], M = P && P.mes !== undefined ? P.mes : mesKur(n); return M ? M[(j % PN) * PN + i % PN] : 126; };
 /** En yakın katının yüzüne metre olarak uzaklık. Eksi: içindesin. İki metreden ötesi iki sayılır */
-export function mesafe(x, z) { const u = (x + YAR) / GOZ - .5, v = (z + YAR) / GOZ - .5, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= PS * PN - 1 || j >= PS * PN - 1) return MENZIL; const f = u - i, g = v - j; return ((_m(i, j) * (1 - f) + _m(i + 1, j) * f) * (1 - g) + (_m(i, j + 1) * (1 - f) + _m(i + 1, j + 1) * f) * g) / KY; }
-const goz = (x, z) => { const i = Math.floor((x + YAR) / GOZ), j = Math.floor((z + YAR) / GOZ); if (i < 0 || j < 0 || i >= PS * PN || j >= PS * PN) return null; goz.m = (j % PN) * PN + i % PN; return al(((j / PN) | 0) * PS + ((i / PN) | 0)); };
+export function mesafe(x, z) { const u = (x + YAR) / GOZ - .5, v = (z + YAR) / GOZ - .5, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= PE * PN - 1 || j >= PS * PN - 1) return MENZIL; const f = u - i, g = v - j; return ((_m(i, j) * (1 - f) + _m(i + 1, j) * f) * (1 - g) + (_m(i, j + 1) * (1 - f) + _m(i + 1, j + 1) * f) * g) / KY; }
+const goz = (x, z) => { const i = Math.floor((x + YAR) / GOZ), j = Math.floor((z + YAR) / GOZ); if (i < 0 || j < 0 || i >= PE * PN || j >= PS * PN) return null; goz.m = (j % PN) * PN + i % PN; return al(((j / PN) | 0) * PE + ((i / PN) | 0)); };
 /** O noktadaki yapının en yüksek yeri (metre, denizden). Yapı yoksa -10000 */
 export const tepeN = (x, z) => { const P = goz(x, z); return P?.tepe ? P.tepe[goz.m] : YOK; };
 /** Alanın tepeden görünüşü: n x n göz, her biri m metre. H: en üstteki yüzün yüksekliği, C: rengi (üst bayt yüzeyin türü) */
@@ -69,7 +69,7 @@ export const kimN = (x, z) => { const P = goz(x, z), k = P?.kim ? P.kim[goz.m] :
 /** Basılacak alçak yüz: eşik, sundurma taşı. Yoksa -10000 */
 export const tabanN = (x, z) => { const P = goz(x, z); return P?.taban ? P.taban[goz.m] : YOK; };
 /** O parçada yapı var mı: dokunma ışını yalnız burada sık adımlar */
-export const yapiVar = (x, z) => { const i = Math.floor((x + YAR) / PB), j = Math.floor((z + YAR) / PB); return i >= 0 && j >= 0 && i < PS && j < PS && yigin.has(j * PS + i); };
+export const yapiVar = (x, z) => { const i = Math.floor((x + YAR) / PB), j = Math.floor((z + YAR) / PB); return i >= 0 && j >= 0 && i < PE && j < PS && yigin.has(j * PE + i); };
 
 /** Katının içine gireni en kısa yoldan dışarı alır. Sonuç it.x, it.z; dokunduysa it.n ve yüzün yönü it.gx, it.gz */
 export const it = (x, z, r) => {

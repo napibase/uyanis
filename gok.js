@@ -1,5 +1,5 @@
 // Gök: hesaplanmış hava renkleri (gok.wasm), güneşin ve ayın ışığı, kabarık bulutlar. Bütün ışık renkleri tek kaynaktan, güneşin yüksekliğinden çıkar.
-import { THREE, U, mal, ikili, indir } from './temel.js?v=06505c85';
+import { THREE, U, mal, ikili, indir } from './temel.js?v=1a83c4df';
 const kar = (a, b, t) => a + (b - a) * t, kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 let n = 0, W = 16, H = 32, B = 17, T = null, L = null, son = [99, 99, 99, 0], bulT = null; const S = new Float32Array(16 * 32 * 3), px = new Uint16Array(16 * 32 * 4), yarim = THREE.DataUtils.toHalfFloat;
 /** Göğün tablosu ve bulut resmi. Tablo: 24 güneş yüksekliği, her birinde 16 (güneşe açı) x 32 (yükseklik) renk ve 17 ışık sayısı */
@@ -13,9 +13,11 @@ export async function gokYukle() {
 let kulV = 0; const KULR = [1.09, .99, .88]; export const gokKul = v => { kulV = v; };
 const GECE = [[.34, .43, .92], [.14, .22, .64], [.035, .05, .11], [.021, .043, .122], [.0024, .0060, .024]], AY_EN = 2.0;
 /** Saat (0-24) ve bulutluluk -> ışığın yönü, bütün renkler, göğün dokusu. Dönen: güneşin yüksekliği (sinüs) */
-export function gunIsigi(saat, bulut = 0) {
-  const a = (saat - 6) / 12 * Math.PI, y = Math.sin(a) * .92, x = Math.cos(a), z = .42 + .1 * Math.abs(x), G = U.uGs.value.set(x, y, z).normalize(), e = Math.asin(G.y) * 57.29578, D = U.uL.value; // doğudan doğar, güneyden dolaşır, batıdan batar
-  const ay = yum(-3.2, -8, e), gun = yum(-1.1, .6, e); if (e > -1.7) D.set(x, Math.max(y, .018), z).normalize(); else { const b = (((saat + 24) % 24) - (saat < 6 ? -6 : 18)) / 12 * Math.PI; D.set(Math.cos(b) * .8, Math.max(.16, Math.sin(b) * .75), .55).normalize(); }
+/** yer: { c, s: enlemin payı (köyde 1), ex, ez: doğunun göz düzenindeki yönü } */
+export function gunIsigi(saat, bulut = 0, yer = null) {
+  const a = (saat - 6) / 12 * Math.PI, y = Math.sin(a) * .92 * (yer ? yer.c : 1), x = Math.cos(a), z = (.42 + .1 * Math.abs(x)) * (yer ? yer.s : 1), G = U.uGs.value.set(x, y, z).normalize(), e = Math.asin(G.y) * 57.29578, D = U.uL.value; // doğudan doğar, güneyden dolaşır, batıdan batar
+  const ay = yum(-3.2, -8, e), gun = yum(-1.1, .6, e); if (e > -1.7) D.set(x, Math.max(y, .018), z).normalize(); else { const b = (((saat + 24) % 24) - (saat < 6 ? -6 : 18)) / 12 * Math.PI; D.set(Math.cos(b) * .8, Math.max(.16, Math.sin(b) * .75), .55 * (yer ? Math.sign(yer.s) || 1 : 1)).normalize(); }
+  if (yer) for (const v of [G, D]) { const p = v.x, q = v.z; v.x = p * yer.ex - q * yer.ez; v.z = p * yer.ez + q * yer.ex; } // doğu ile güney göz düzenine döner
   let i = 0; while (i < n - 2 && e > T[(i + 1) * B]) i++; const p = i * B, q = p + B, t = kis((e - T[p]) / (T[q] - T[p]), 0, 1), v = k => kar(T[p + k], T[q + k], t), kap = yum(.25, 1, bulut), acik = 1 - .80 * kap, koy = (u, k, f) => u.value.set(f(v(k), 0), f(v(k + 1), 1), f(v(k + 2), 2));
   koy(U.uGunR, 1, (c, k) => c * gun * acik + GECE[0][k] * AY_EN * ay * (1 - bulut * .72)); const o = (v(4) + v(5) + v(6)) / 3, gs = (v(1) + v(2) + v(3)) / 3 * Math.max(0, G.y) * gun; koy(U.uGokR, 4, (c, k) => kar(c, o * 1.05, kap * .85) * (1 + kap * .25) + gs * kap * .20 + GECE[1][k] * ay); { const mv = yum(1.5, -2.6, e) * yum(-9, -5.4, e) * .8; if (mv > 0) U.uGokR.value.set(kar(U.uGokR.value.x, .29, mv), kar(U.uGokR.value.y, .385, mv), kar(U.uGokR.value.z, .66, mv)); } /* mavi saat: güneş batınca yer kararmadan önce göğün mavisiyle aydınlanır */ koy(U.uYerR, 7, (c, k) => c * (1 - .55 * kap) + GECE[2][k] * ay); koy(U.uHale, 10, c => c * acik * gun); koy(U.uBulR, 13, (c, k) => c * (1 - .6 * kap) + GECE[0][k] * .55 * ay); U.uPoz.value = kar(v(16), .87, ay);
   const m = (e < -4 ? .12 : .06) * (e > 25 ? 3 : 1); if (Math.abs(e - son[0]) > m || Math.abs(bulut - son[1]) > .015 || Math.abs(kulV - son[3]) > .012 || son[2] !== (e > son[0]) && Math.abs(e - son[0]) > m * .5) { // göğün dokusu yalnız güneş yer değiştirdikçe yenilenir
