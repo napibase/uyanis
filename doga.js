@@ -1,5 +1,5 @@
 // Arazi, deniz, gök, bulut, sis, ağaç, ot ve yer izleri. Hepsi küçük gezegenin eğriliğine uyar.
-import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=cb87f697';
+import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=06505c85';
 
 // ---------- arazi ----------
 // Sisin altında karanın boyu gizlenir, kıyı çizgisi uzaklık alanından gelir: seyrek ağda basamak yapmaz
@@ -68,7 +68,7 @@ void main(){
 #else
   // kabartı yalnız yakında okunur, ikinci katman yalnız payı varsa: sınırda ağırlıkları zaten sıfırdır
   float yak=1.-smoothstep(uZ*.35+13.,uZ*.35+26.,length(vP-uKam)); vec4 ya=vec4(.5,.5,.5,0.), yb=ya; bool iki=mb>.03; mediump vec3 kb=ka; if(iki) kb=lin(texture(uRenk,vec3(uv,fb)).rgb); if(yak>0.){ ya=mix(ya,texture(uYuzey,vec3(uv,fa)),yak); if(iki) yb=mix(yb,texture(uYuzey,vec3(uv,fb)),yak); }
-  float ha=ya.b+ma*1.7, hb=yb.b+mb*1.7, mm=max(ha,hb)-.24, kk=max(ha-mm,0.); kk/=kk+max(hb-mm,0.); vec3 tn=vec3(mix(yb.xy,ya.xy,kk)*2.-1.,0.); yu=mix(yb.b,ya.b,kk);
+  float ku=.30+.42*g.b+.10*g2.g, ha=(fa==3.?ku:ya.b)+ma*1.7, hb=(fb==3.?ku:yb.b)+mb*1.7, /* kumun dalga izi sınırda tarak dişi gibi çıkmasın */ mm=max(ha,hb)-.24, kk=max(ha-mm,0.); kk/=kk+max(hb-mm,0.); vec3 tn=vec3(mix(yb.xy,ya.xy,kk)*2.-1.,0.); tn.xy*=1.-.52*((fa==3.?kk:0.)+(fb==3.?1.-kk:0.)); yu=mix(yb.b,ya.b,kk);
   ka=mix(ka,lin(texture(uRenk,vec3(uv*.137+.31,fa)).rgb),.38);
 #endif
   mediump float km=kk; mediump vec3 c=ka*km+kb*(1.-km); float ct=min(fa,fb)<1.5?1.:0.;

@@ -1,30 +1,30 @@
 // Uyanış Adası: oyunun çekirdeği. Dünya dunya.js'te üretilir; doga, yapi ve insan çizer; arayuz ekranları açar; burada yaşanır.
-import { THREE, EK, U, DB, YARICAP, YC, yaricapKur, KAT, dokulariYukle, dunyaDokulari, kaliteTanim, kadrajKur, kadrajda, isikKur, ayiklaHepsi, esinti, ruzG } from './temel.js?v=cb87f697';
-import { gunIsigi, gokKur, gokYukle, gokKul } from './gok.js?v=cb87f697';
-import { gpuAc } from './wgpu.js?v=cb87f697';
-import { araziYakin, araziUzak, araziPisir, denizKur, bulutKur, Parcacik, Yer, TEMAS, IZ, HALKA, HEDEF, DALGA, DAMLA, Yagmur, Ot } from './doga.js?v=cb87f697'; import { Golge } from './golge.js?v=cb87f697'; import { Son } from './son.js?v=cb87f697'; import { aoPis } from './ao.js?v=cb87f697'; import { Orman, agacYukle } from './agac.js?v=cb87f697';
-import { Kalip, M, YAPI, UZAK, KAYNAK, sabitMesh, Kume, Cubuk, Ekin, kaya, zar as zarY, kutu, sil, bukum } from './yapi.js?v=cb87f697';
-import { Isaret } from './isaret.js?v=cb87f697';
-import { SUS, CICEK, CAMASIR, susSec, evSus, Kelebek, Kumas } from './sus.js?v=cb87f697';
-import { ALET as ELDEKI, aletVar, tasinir, Insan, insanYukle, SECENEK } from './insan.js?v=cb87f697';
-import * as KT from './carpma.js?v=cb87f697';
-import { dunyaKur, V, N, A, B, ADALAR, YERLER, KOY_EV, KOY_TARLA, tatliSu } from './dunya.js?v=cb87f697';
-import { Hayvanlar, hayvanYukle, yerBul, HAYVAN } from './hayvan.js?v=cb87f697';
-import { ESYA, ZANAAT, basamak, TARIF, KURULUM, NISAN, SAKIN, ALET, SART, EL_HIZ, EL_IS, SOZ_IS, IS, YERDE, YER_AD, yerUyar, hash } from './veri.js?v=cb87f697';
-import { SIR } from './sir.js?v=cb87f697';
-import { gemiNe, MASAL, MASAL_ARA, gunNo, istekL, sakinIlanL } from './gun.js?v=cb87f697';
-import { hareketNet, HEP } from './hareket.js?v=cb87f697';
-import { IMECE, IMB, koyHal, emekS, isEmek, temizIm, temizBt } from './imece.js?v=cb87f697';
-import * as BD from './beden.js?v=cb87f697';
-import { govdeKur } from './govde.js?v=cb87f697'; import * as PR from './parca.js?v=cb87f697'; import { obaKur } from './oba.js?v=cb87f697'; import { avKur } from './av.js?v=cb87f697'; import { GUMUS_P } from './para.js?v=cb87f697'; import { pazarKur, PAZAR_YER } from './pazar.js?v=cb87f697'; import { temizOba, CIZ_EN } from './cag.js?v=cb87f697'; import { Santiye, parcaKalip } from './parca3d.js?v=cb87f697'; import { santiyeKur, santiyeTemiz, SANTIYE_EN } from './santiye.js?v=cb87f697'; import { dostlukKur } from './dostluk.js?v=cb87f697';
-import { Kurtlar } from './kurt.js?v=cb87f697';
-import { arayuzKur } from './arayuz.js?v=cb87f697';
-import { ses } from './ses.js?v=cb87f697';
-import { ortakKur, ortak, temizMal } from './ortak.js?v=cb87f697';
-import { sozBak, adSuz, yaziSuz, hizKur, SOZ_NE, HAZIR } from './soz.js?v=cb87f697';
-import { iye as iyeA, kuc } from './simge.js?v=cb87f697';
-import { sureY, isSureY, SAAT_, GUN, AY_, SABAH, tarih, tarihY } from './takvim.js?v=cb87f697';
-import { GARIP, GARIP_B, LOKMA, YAR_SN, YAR_YER, YAR_SIRA, yarFiil, yarYeni, yarTemiz, yarAlet, aletsiz, yarIsle, yarDurum, yarHak } from './yardimci.js?v=cb87f697';
+import { THREE, EK, U, DB, YARICAP, YC, yaricapKur, KAT, dokulariYukle, dunyaDokulari, kaliteTanim, kadrajKur, kadrajda, isikKur, ayiklaHepsi, esinti, ruzG } from './temel.js?v=06505c85';
+import { gunIsigi, gokKur, gokYukle, gokKul } from './gok.js?v=06505c85';
+import { gpuAc } from './wgpu.js?v=06505c85';
+import { araziYakin, araziUzak, araziPisir, denizKur, bulutKur, Parcacik, Yer, TEMAS, IZ, HALKA, HEDEF, DALGA, DAMLA, Yagmur, Ot } from './doga.js?v=06505c85'; import { Golge } from './golge.js?v=06505c85'; import { Son } from './son.js?v=06505c85'; import { aoPis } from './ao.js?v=06505c85'; import { Orman, agacYukle } from './agac.js?v=06505c85';
+import { Kalip, M, YAPI, UZAK, KAYNAK, sabitMesh, Kume, Cubuk, Ekin, kaya, zar as zarY, kutu, sil, bukum } from './yapi.js?v=06505c85';
+import { Isaret } from './isaret.js?v=06505c85';
+import { SUS, CICEK, CAMASIR, susSec, evSus, Kelebek, Kumas } from './sus.js?v=06505c85';
+import { ALET as ELDEKI, aletVar, tasinir, Insan, insanYukle, SECENEK } from './insan.js?v=06505c85';
+import * as KT from './carpma.js?v=06505c85';
+import { dunyaKur, V, N, A, B, ADALAR, YERLER, KOY_EV, KOY_TARLA, tatliSu } from './dunya.js?v=06505c85';
+import { Hayvanlar, hayvanYukle, yerBul, HAYVAN } from './hayvan.js?v=06505c85';
+import { ESYA, ZANAAT, basamak, TARIF, KURULUM, NISAN, SAKIN, ALET, SART, EL_HIZ, EL_IS, SOZ_IS, IS, YERDE, YER_AD, yerUyar, hash } from './veri.js?v=06505c85';
+import { SIR } from './sir.js?v=06505c85';
+import { gemiNe, MASAL, MASAL_ARA, gunNo, istekL, sakinIlanL } from './gun.js?v=06505c85';
+import { hareketNet, HEP } from './hareket.js?v=06505c85';
+import { IMECE, IMB, koyHal, emekS, isEmek, temizIm, temizBt } from './imece.js?v=06505c85';
+import * as BD from './beden.js?v=06505c85';
+import { govdeKur } from './govde.js?v=06505c85'; import * as PR from './parca.js?v=06505c85'; import { obaKur } from './oba.js?v=06505c85'; import { avKur } from './av.js?v=06505c85'; import { GUMUS_P } from './para.js?v=06505c85'; import { pazarKur, PAZAR_YER } from './pazar.js?v=06505c85'; import { temizOba, CIZ_EN } from './cag.js?v=06505c85'; import { Santiye, parcaKalip } from './parca3d.js?v=06505c85'; import { santiyeKur, santiyeTemiz, SANTIYE_EN } from './santiye.js?v=06505c85'; import { dostlukKur } from './dostluk.js?v=06505c85';
+import { Kurtlar } from './kurt.js?v=06505c85';
+import { arayuzKur } from './arayuz.js?v=06505c85';
+import { ses } from './ses.js?v=06505c85';
+import { ortakKur, ortak, temizMal } from './ortak.js?v=06505c85';
+import { sozBak, adSuz, yaziSuz, hizKur, SOZ_NE, HAZIR } from './soz.js?v=06505c85';
+import { iye as iyeA, kuc } from './simge.js?v=06505c85';
+import { sureY, isSureY, SAAT_, GUN, AY_, SABAH, tarih, tarihY } from './takvim.js?v=06505c85';
+import { GARIP, GARIP_B, LOKMA, YAR_SN, YAR_YER, YAR_SIRA, yarFiil, yarYeni, yarTemiz, yarAlet, aletsiz, yarIsle, yarDurum, yarHak } from './yardimci.js?v=06505c85';
 
 export const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const bekle = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s), donusFark = (a, b) => { const f = a - b; return Math.atan2(Math.sin(f), Math.cos(f)); };
@@ -95,7 +95,7 @@ function uret(ilerle) {
       else if (e.p) ilerle(e.p); else if (e.w) { e.w.iz = e.iz; e.w.hazir = e.hazir; ilerle(1); son(e.w); }
       else if (e.yok) { const n = kis((navigator.hardwareConcurrency || 4) - 1, 2, 4); for (let i = 1; i < n; i++) try { const y = isci(); y.onerror = () => { y.terminate(); yard.delete(y); if (y.bant) { sira.push(y.bant); if (!ana.bant) ver(ana); } }; yard.add(y); ver(y); } catch { break; } ver(ana); }
     };
-    const isci = () => { const w = new Worker(new URL('./isci.js?v=cb87f697', import.meta.url), { type: 'module' }); w.onmessage = e => al(w, e.data); return w; };
+    const isci = () => { const w = new Worker(new URL('./isci.js?v=06505c85', import.meta.url), { type: 'module' }); w.onmessage = e => al(w, e.data); return w; };
     try { ana = isci(); ana.onerror = yedek; ana.postMessage({ tohum: TOHUM }); setTimeout(() => { if (!canli) yedek(); }, 6000); } catch { yedek(); }
   });
 }

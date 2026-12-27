@@ -1,9 +1,9 @@
 // Parçaların biçimi: parca.js'teki sayılardan kütük, taş, saz, kil, ip, kapı çizer. Yarım yapı, saydam yapı ve taşınan malzeme de buradadır.
-import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=cb87f697';
-import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=cb87f697';
-import { KURULUM } from './veri.js?v=cb87f697';
-import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=cb87f697';
-import { bicim2, sadeKoy } from './bicim2.js?v=cb87f697';
+import { THREE, KAT, mal, golgeMal, SON } from './temel.js?v=06505c85';
+import { Kalip, M, YAPI, YV, YF, kutu, sil, kure, torna, bukum, kaya, uc, dort, zar } from './yapi.js?v=06505c85';
+import { KURULUM } from './veri.js?v=06505c85';
+import { parcalar, elPlanli, konmus, siradaki } from './parca.js?v=06505c85';
+import { bicim2, sadeKoy } from './bicim2.js?v=06505c85';
 const KB = Object.fromEntries(KURULUM.map(k => [k.id, k])), V = (x, y, z) => new THREE.Vector3(x, y, z), YUK = V(0, 1, 0);
 const KABUK = { k: KAT.mesekabuk, r: '#ffffff', o: .9 }, DAL = { k: KAT.mesekabuk, r: '#cdb597', o: .5 }, KESIK = { k: KAT.kece, r: '#dcb98a', o: .8 }, SAZ = { k: KAT.saz, r: '#ffffff', o: 1.5 }, IP = { k: KAT.dokuma, r: '#c9ac74', o: .2 }, KILR = ['#a98261', '#9c7453', '#b18d6b'];
 
