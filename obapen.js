@@ -1,10 +1,10 @@
 // Obanın ekranları: Nüfus sayfası, Çağ yolunun satırları, Yapı kitabındaki "çağı başlat" kutusu, sınav şeridi ve yeni çağın perdesi.
-import { s, e, kac, sayi, kuc, den, ye } from './simge.js?v=6c223764';
-import { sureY } from './takvim.js?v=6c223764';
-import { cagYolu, veBagla } from './cagyolu.js?v=6c223764';
-import { ESYA, KURULUM, SAKIN } from './veri.js?v=6c223764';
-import { CAGLAR, CAG_NUFUS, CAG_YIL, HAZIR, CAG_GORUNUR, ESER, SINAV, YARDIM_EN } from './cag.js?v=6c223764';
-import { IS_SOZ, KOYLU_IS, KOYLU_BIL } from './oba.js?v=6c223764';
+import { s, e, kac, sayi, kuc, den, ye } from './simge.js?v=cb87f697';
+import { sureY } from './takvim.js?v=cb87f697';
+import { cagYolu, veBagla } from './cagyolu.js?v=cb87f697';
+import { ESYA, KURULUM, SAKIN } from './veri.js?v=cb87f697';
+import { CAGLAR, CAG_NUFUS, CAG_YIL, HAZIR, CAG_GORUNUR, ESER, SINAV, YARDIM_EN } from './cag.js?v=cb87f697';
+import { IS_SOZ, KOYLU_IS, KOYLU_BIL } from './oba.js?v=cb87f697';
 const yz = (a, b) => Math.max(0, Math.min(100, b ? a / b * 100 : 0)).toFixed(1), OBA_IS = { azik: 'Azık getirir', odun: 'Ateşe odun yığar', su: 'Temiz su taşır', el: 'Eserde çalışır' };
 
 export function obaPen(o, A, D, P, { dg, mlz, satirY }) {

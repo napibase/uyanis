@@ -1,8 +1,8 @@
 // Rehber: oyuncunun "Adım adım göster" dediği işi (tarif, yapı, ortak iş) alır, eldekine bakar ve sıradaki tek adımı söyler. Kendiliğinden görev vermez.
 // Adım: { y: ne yapılacak, ned: neyin için, e: simge, v: [var, gerek], h: [x, z, ad] yer, ey: dokununca olacak, dg: düğme yazısı, bekle: beklenecekse }
-import { ESYA, TARIF, SAKIN, ALET, SART, YERDE_NE, YER_AD, KURULUM } from './veri.js?v=6c223764'; import { sayim, siradaki, TASINAN, ISLENMIS, ISLEK, gerekP } from './parca.js?v=6c223764';
-import { IMECE, IMB } from './imece.js?v=6c223764';
-import { kuc, den, ye, iye, sureY } from './simge.js?v=6c223764';
+import { ESYA, TARIF, SAKIN, ALET, SART, YERDE_NE, YER_AD, KURULUM } from './veri.js?v=cb87f697'; import { sayim, siradaki, TASINAN, ISLENMIS, ISLEK, gerekP } from './parca.js?v=cb87f697';
+import { IMECE, IMB } from './imece.js?v=cb87f697';
+import { kuc, den, ye, iye, sureY } from './simge.js?v=cb87f697';
 const IS_AD = { odun: ['Bir ağaç kes', 'Her ağaca dokunabilirsin, köyün içindekiler dışında.'], tas: ['Taş ocağında taş kır', 'Kıyıya inen yolun üstünde.'], kil: ['Kil yatağından kaz', 'Köyün batısındaki kızıl toprakta.'], bugday: ['Yabani buğdayı biç', 'Köyün çevresindeki sarı öbekler.'], balik: ['Kıyıda balık tut', 'İskelenin açığında oynaşırlar.'], komur: ['Kömür damarını kaz', 'Kuzeyde, uçurumların orada kara damarlar var.'], bakir: ['Bakır damarını kaz', 'Doğuda, göle yakın yeşil damarlar var.'], demir: ['Demir damarını kaz', 'Kuzeyde, uçurumların dibinde pas rengi damarlar var.'], altin: ['Altın damarını kaz', 'Doğuda, kurak düzlükte.'] };
 const YERINDE = { yontma: 'Yontma yerine git', aski: 'Kurutma askısına git', ogutme: 'Öğütme taşına git', tandir: 'Tandıra git', dokuma: 'Dokuma tezgâhına git', comlek: 'Çömlek ocağına git', iskele: 'İskeleye git', ates: 'Ateş başına git', firin: 'Fırının yanına git', tezgah: 'Tezgâhın yanına git', demirci: 'Demirci ocağına git', degirmen: 'Değirmene git' };
 

@@ -1,6 +1,6 @@
 // İnsan: açık bir beden tabanından türettiğimiz kadın ve erkek, benzetimle dökülmüş giysiler, tel tel saç, gerçek hareketler.
-import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=6c223764';
-import { Kalip, M, kutu, sil, torna, kure, bukum } from './yapi.js?v=6c223764';
+import { THREE, U, KAT, mal, golgeMal, SON, P4, N4, ikili, indirJ } from './temel.js?v=cb87f697';
+import { Kalip, M, kutu, sil, torna, kure, bukum } from './yapi.js?v=cb87f697';
 let VERI = null, BIN = null, KLIP = {}; const NK = 21; const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 const kr = h => { const c = parseInt(h.slice(1), 16); return [c >> 16, c >> 8 & 255, c & 255]; };
 

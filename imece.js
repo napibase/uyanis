@@ -1,5 +1,5 @@
 // Köyün ortak işleri. Her iş malzeme ve çalışma ister, dolunca herkese bir şey açar. İstemci de sunucu da bu dosyayı kullanır.
-import { ESYA, TARIF, CAG } from './veri.js?v=6c223764';
+import { ESYA, TARIF, CAG } from './veri.js?v=cb87f697';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 /** Bir işçi bir saatte ne çıkarır: emeğin gerçek ölçüsü */
 export const HIZ_S = { odun: 30, tas: 24, kil: 28, bugday: 36, balik: 20, komur: 18, bakir: 12, demir: 10, altin: 2 };

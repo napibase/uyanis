@@ -1,5 +1,5 @@
 // Arazi, deniz, gök, bulut, sis, ağaç, ot ve yer izleri. Hepsi küçük gezegenin eğriliğine uyar.
-import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=6c223764';
+import { THREE, U, SISV, SISF, RUZGAR, YERG, YERG_U, DB, YARICAP, mal, SON, ORTAK, ISIK, P4, Suzgec, kadrajda, topla } from './temel.js?v=cb87f697';
 
 // ---------- arazi ----------
 // Sisin altında karanın boyu gizlenir, kıyı çizgisi uzaklık alanından gelir: seyrek ağda basamak yapmaz
@@ -130,12 +130,12 @@ void main(){
   float nv=max(dot(n,v),.001), F=.02+.98*pow(max(1.-nv,0.),5.); F=min(F,mix(.9,.55,uzk));
   float a=1.-exp(-der*mix(.62,.42,uzk)), dr=1.-exp(-der*.16); vec3 sig=vec3(.040,.235,.225), dp=vec3(.0045,.038,.075); vec3 su=mix(sig,dp,dr); su=mix(su,dp*mix(.55,1.25,g.r),smoothstep(24.,170.,D+(g.g-.5)*90.)*.9); su=mix(su,vec3(.05,.30,.27),smoothstep(34.,2.,D+(g.r-.5)*40.)*uzk*.55*step(0.,D)); su=mix(su,vec3(.105,.092,.074)*(.75+.5*g.g),uKul*.86);
   float gs=ic?gunesG(vW):1.; if(uZ>240.){ vec2 q=vW-uL.xz/max(uL.y,.25)*260.; float bh=texture(uRenk,vec3(q*.00042+uT*.0006,21.)).r*.6+texture(uRenk,vec3(q*.0013+uT*.0010,21.)).g*.4; gs*=1.-.55*smoothstep(.60-uHava.x*.2,.72-uHava.x*.2,bh)*smoothstep(240.,600.,uZ); }
-  float s=gs*(mp<.6?golge(vP,1.):1.); vec3 is=uGunR*max(dot(up,uL),0.)*(.35+.65*s)+uGokR*.85; vec3 c=su*is; F*=1.-.45*uKul;
-  vec3 r=reflect(-v,n); r=normalize(r+up*max(0.,-dot(r,up))*1.2); vec3 y=gokY(r,up); vec3 hv=normalize(uL+v); float nh=max(dot(n,hv),0.); float pr=pow(nh,mix(420.,26.,uzk))*mix(9.,.55,uzk)+pow(nh,mix(90.,9.,uzk))*mix(.55,.14,uzk); vec3 par=uGunR*pr*s*mix(1.,.55,uzk);
+  float s=gs*(mp<.6?golge(vP,1.):1.); vec3 is=uGunR*max(dot(up,uL),0.)*(.35+.65*s)+uGokR*.85; is=mix(is,vec3(dot(is,vec3(.3,.5,.2)))*vec3(.62,.86,1.10)*.46,uN); vec3 c=su*is; F*=1.-.45*uKul;
+  vec3 r=reflect(-v,n); r=normalize(r+up*max(0.,-dot(r,up))*1.2); vec3 y=gokY(r,up); vec3 hv=normalize(uL+v); float nh=max(dot(n,hv),0.); float pr=pow(nh,mix(420.,26.,uzk))*mix(9.,.55,uzk)+pow(nh,mix(90.,9.,uzk))*mix(.55,.14,uzk); vec3 par=uGunR*pr*s*mix(1.,.55,uzk)*(1.-.62*uN); y=mix(y,y*vec3(.75,.72,.62),uN*(1.-nv*.2));
   // köpük: kıyıya vuran üç dalga ve açıkta tek tük köpük başları
   float kp=0.; if(D<26.){ for(int i=0;i<3;i++){ float f=fract(uT*.075+float(i)*.333); float yer=mix(9.5,-.8,f); float b=exp(-pow((D+(g.g-.5)*3.2-yer)*1.05,2.))*smoothstep(0.,.25,f)*smoothstep(1.,.75,f); kp+=b; } float ds=texture(uRenk,vec3(vW*.19+q1*.05,21.)).b*.6+texture(uRenk,vec3(vW*.071-uT*.006,21.)).g*.4; kp=kp*smoothstep(.28,.62,ds)+smoothstep(1.7,.2,D+(ds-.5)*2.2)*.9; kp*=smoothstep(7.,.6,mp); kp=max(kp,uzk*smoothstep(7.,1.,D)*.75); }
   kp+=smoothstep(.80,.97,q1.x*.5+q2.y*.4+g.b*.72)*ya*(.12+.8*uHava.y)*smoothstep(6.,30.,D); kp=clamp(kp,0.,1.);
-  c=c*(1.-F)*a+y*F+par; float al=clamp(max(a,F)+kp+pr*.3,0.,1.); vec3 kc=(uGunR*max(dot(up,uL),0.)*.30*(.4+.6*s)+uGokR*.55)*.92; kc=mix(kc,vec3(dot(kc,vec3(.35,.45,.2)))*vec3(.70,.86,1.12)*.80,smoothstep(.05,.45,1.-uGunR.r/max(uGunR.b,1e-3))); c=mix(c,kc,kp*.92); al=max(al,kp);
+  c=c*(1.-F)*a+y*F+par; float al=clamp(max(a,F)+kp+pr*.3,0.,1.); vec3 kc=(uGunR*max(dot(up,uL),0.)*.30*(.4+.6*s)+uGokR*.55)*.92; kc=mix(kc,vec3(dot(kc,vec3(.35,.45,.2)))*vec3(.70,.86,1.12)*.80,smoothstep(.05,.45,1.-uGunR.r/max(uGunR.b,1e-3))); kc*=1.-.50*uN; c=mix(c,kc,kp*.92); al=max(al,kp);
   if(uKat.x>0.){ vec2 q=vW/256.; vec2 f=abs(fract(q-.5)-.5)/fwidth(q); c=mix(c,vec3(.8,.9,1.)*uGokR.b,(1.-min(1.,min(f.x,f.y)))*.22*uKat.x); }
   c=pus(c/max(al,.02),vP); gl_FragColor=vec4(ton(c),al); }`, {}, { transparent: true, depthWrite: true });
   const o = new THREE.Mesh(halkaAg(52, 96, 4, YARICAP * 3.13), m); o.frustumCulled = false; o.renderOrder = 1; return o;
@@ -249,10 +249,11 @@ export class Ot {
     }); this.R = this.Rh = R; this.kur();
   }
   /** R: yakın halkanın yarıçapı; uzak halka onunla büyür. yay: öbeklerin aralığı, oyun sırasında değişmez */
-  kur() { const [y, u] = this.H, R = this.R, U_ = R * 3.5; y.u.uS.value = this.yay; y.u.uLim.value = R; y.u.uM.value = Math.ceil(R / this.yay) * 2; u.u.uIc.value = R; u.u.uS.value = 1.18; u.u.uLim.value = U_; u.u.uM.value = Math.ceil(U_ / 1.18) * 2; this.kirli = true; }
+  kur() { const [y, u] = this.H, R = this.R * (this.zk ?? 1), U_ = R * 3.5; this.zs = this.zk ?? 1; y.u.uS.value = this.yay; y.u.uLim.value = R; y.u.uM.value = Math.ceil(R / this.yay) * 2; u.u.uIc.value = R; u.u.uS.value = 1.18; u.u.uLim.value = U_; u.u.uM.value = Math.ceil(U_ / 1.18) * 2; this.kirli = true; }
   hedef(R, hemen) { this.Rh = R; if (hemen) { this.R = R; this.kur(); } }
   adim(dt) { if (this.R === this.Rh) return; const f = this.Rh - this.R, k = dt * 1.6; this.R = Math.abs(f) <= k ? this.Rh : this.R + Math.sign(f) * k; this.kur(); }
-  gor(z) { this.v = z < 42 && this.R > 0; if (!this.v) for (const h of this.H) h.m.visible = false; }
+  /** z: kameranın uzaklığı. On üç metreden sonra tek tek ot seçilmez, halka daralır; yirmi altıdan sonra çizilmez */
+  gor(z) { const k = 1 - .78 * Math.min(1, Math.max(0, (z - 12) / 9)) ** 1.2; this.zk = k; if (Math.abs(k - (this.zs ?? 1)) > .05 || k === 1 && this.zs !== 1) this.kur(); this.v = z < 26 && this.R > 0; if (!this.v) for (const h of this.H) h.m.visible = false; }
   /** Kadraja giren öbeklerin listesi: bakış değişince ya da odak bir göz ilerleyince yenilenir */
   ayikla(fx, fz, y, yeni) {
     if (!this.v) return; for (const h of this.H) { const M = h.u.uM.value, S = h.u.uS.value, ci = Math.floor(fx / S), cj = Math.floor(fz / S); if (!yeni && !this.kirli && ci === h.ci && cj === h.cj && h.m.visible) continue; h.ci = ci; h.cj = cj; const y2 = M >> 1, L = M * S * .5, L2 = L * L, ic = h.u.uIc.value * .56, I2 = ic * ic, P = h.a.array, r = S * .9 + 1.1; let n = 0;

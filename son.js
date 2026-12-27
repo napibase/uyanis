@@ -1,5 +1,5 @@
 // Son geçiş: ışık taşması, sabah ve akşam ışık demetleri, hafif keskinlik ve renk düzeni. Sahne önce dokuya çizilir; zayıf cihazda bu geçiş hiç kullanılmaz, kare doğrudan ekrana iner.
-import { THREE, U, topla } from './temel.js?v=6c223764';
+import { THREE, U, topla } from './temel.js?v=cb87f697';
 const V = `varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(uv*2.-1.,0.,1.); }`;
 // dörtte bire küçült: rgb parlak yerler, a gök perdesi (cisimler a=1 yazar, gök 0)
 const PAR = `varying vec2 vU; uniform sampler2D uG; uniform vec4 uP; void main(){ vec2 q=uP.z>0.?vU:vec2(vU.x,1.-vU.y), p=uP.xy; vec4 s=vec4(0.); for(int i=0;i<4;i++){ vec2 o=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.)*p; vec4 t=texture2D(uG,q+o); float l=max(t.r,max(t.g,t.b)); s+=vec4(t.rgb*smoothstep(.80,1.,l)*(l*l),(1.-t.a)*(.25+.75*smoothstep(.35,1.,l))); } gl_FragColor=s*.25; }`;

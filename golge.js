@@ -1,6 +1,6 @@
 // Gölge. Duran şeyler (ağaç, yapı, taş) bir haritada saklanır, oynayanlar (insan, hayvan, bayrak) ayrı haritaya her seferinde çizilir.
 // Yerin gölgesi ışığın gözünden bir kez yere pişirilir: gölgeyi düşüren ne kadar yüksekteyse kenarı o kadar yumuşak olur. Yer ve ot bunu tek okumayla alır.
-import { THREE, U, ORTAK, topla, YC, uzakYapi } from './temel.js?v=6c223764'; import * as KT from './carpma.js?v=6c223764';
+import { THREE, U, ORTAK, topla, YC, uzakYapi } from './temel.js?v=cb87f697'; import * as KT from './carpma.js?v=cb87f697';
 const GEN = 419; // ışık kutusunun derinliği, metre
 const YER_V = (uz) => ORTAK + `uniform mat4 uGM,uGM2; varying vec3 vS_; varying vec2 vW; void main(){ vec3 p=position; float e=smoothstep(.12,.72,kesif(p.xz)); if(e<1.) p.y=mix(clamp(texture2D(uYer,kup(p.xz)).g*-.11,-4.,1.4)+max(p.y,0.)*.05+max(p.y-78.,0.)*.95,p.y,e); vW=p.xz; vec4 c=${uz ? 'uGM2' : 'uGM'}*vec4(bend(p),1.); vS_=c.xyz*.5+.5; gl_Position=c; }`;
 const YER_F = (uz) => ORTAK + `varying vec3 vS_; varying vec2 vW; uniform sampler2D uDk,uTem; uniform sampler2DShadow uDg; uniform vec4 uPk,uTk; float dn; // uPk: kutunun eni, kenarın açılması, en az ve en çok yarıçap (metre)
