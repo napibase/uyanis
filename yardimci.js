@@ -1,5 +1,5 @@
 // Yanında çalışanlar: geçim derdindeki insanlar, hikâyeleri, iş sırası. Sayılar ve hesap burada; istemci de sunucu da bu dosyayı kullanır.
-import { ESYA, IS, ALET, SART } from './veri.js?v=eccda35a';
+import { ESYA, IS, ALET, SART } from './veri.js?v=801c991d';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 
 /** Bir yardımcının bir parçayı kaç saniyede çıkardığı. Oyuncu elle bunun altı katı hızlıdır, ama yardımcı sen yokken de çalışır */

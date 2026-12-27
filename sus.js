@@ -1,6 +1,6 @@
 // Köyün ve kırın ayrıntısı: çamaşır ipi, kuruyan biber, kovan, bostan, balık ağı, saksılar; yerde gelincik, papatya, eğreltiotu, çakıl, kuru yaprak.
-import { RUZGAR, THREE, KAT, mal, golgeMal, SON } from './temel.js?v=eccda35a';
-import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=eccda35a';
+import { RUZGAR, THREE, KAT, mal, golgeMal, SON } from './temel.js?v=801c991d';
+import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=801c991d';
 /** Gerçek yaprak ışığın onda birini yansıtır: seçilen yeşil o koyuluğa iner */
 const yap = h => { const c = parseInt(h.slice(1), 16), L = [c >> 16, c >> 8 & 255, c & 255], g = (L[0] + L[1] + L[2]) / 3; return '#' + L.map(v => Math.round((v * .86 + g * .14) * .68).toString(16).padStart(2, '0')).join(''); };
 const AH = (r = '#8a6a4a', o = .8) => ({ k: KAT.tahta, r, o }), DAL = (r = '#b8a488', o = .5) => ({ k: KAT.mesekabuk, r, o }), BEZ = (r, o = .7) => ({ k: KAT.dokuma, r, o }), TOP = (r, o = .6) => ({ k: KAT.siva, r, o, yum: 1 }), YES = (r = '#7f9c4e', o = .5) => ({ k: KAT.kece, r: yap(r), o, yk: 1 }), CIC = (r, o = .2) => ({ k: KAT.kece, r, o, yk: 1 }), DUZ = (r, o = .3) => ({ k: KAT.kece, r, o });

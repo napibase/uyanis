@@ -1,5 +1,5 @@
 // Uyanış Adası: ortak ışık, gölge, gezegen eğriliği ve doku takımı.
-import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=eccda35a';
+import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=801c991d';
 THREE.ColorManagement.enabled = false;
 export { THREE };
 /** Ekranın eni ve boyu. Tarayıcıya her karede sorulmaz: her soru sayfa düzenini yeniden hesaplatır */
@@ -16,7 +16,7 @@ export const U = {
   uR: { value: YARICAP }, uT: { value: 0 }, uN: { value: 0 }, uZ: { value: 20 }, uPx: { value: .001 }, uAb: { value: 1 }, uKam: { value: v3(0, 10, 10) },
   uL: { value: v3(.5, .6, .5).normalize() }, uGunR: { value: v3(3, 2.8, 2.5) }, uGokR: { value: v3(.4, .5, .7) }, uYerR: { value: v3(.25, .22, .18) }, uUfuk: { value: v3(.6, .7, .8) }, uUst: { value: v3(.2, .4, .8) }, uHale: { value: v3(1, .8, .5) }, uSis: { value: v3(.8, .85, .9) },
   uPoz: { value: 1 }, uPusK: { value: .001 }, uPusA: { value: 1 }, uKure: { value: 0 }, uUzay: { value: 0 }, uHava: { value: new THREE.Vector4(.3, 0, 0, 0) }, // bulutluluk, yağmur, rüzgâr x, z
-  uOt: { value: null }, uLt: { value: null }, uE: { value: null }, uYer: { value: null }, uY1: { value: null }, uY2: { value: null }, uQ1: { value: null }, uQ2: { value: null }, uRenk: { value: null }, uYuzey: { value: null }, uYaprak: { value: null }, uYuz: { value: null },
+  uOt: { value: null }, uLt: { value: null }, uE: { value: null }, uYer: { value: null }, uY1: { value: null }, uY2: { value: null }, uQ1: { value: null }, uQ2: { value: null }, uRenk: { value: null }, uYuzey: { value: null }, uYaprak: { value: null }, uYzR: { value: null }, uYzE: { value: null }, uGyD: { value: null },
   uGolge: { value: null }, uGolgeO: { value: null }, uYerG: { value: null }, uYerU: { value: null }, uGM2: { value: new THREE.Matrix4() }, uSal: { value: new THREE.Vector4() }, uPis: { value: null }, uGM: { value: new THREE.Matrix4() }, uGB: { value: 1024 }, uGA: { value: 1 }, uGoz: { value: new THREE.Vector4(0, 1, 0, 0) }, uIsg: { value: 0 }, uLk: { value: new THREE.Vector2() }, uBen: { value: new THREE.Vector4(0, 0, 0, 0) }, uDus: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uKes: { value: new THREE.Vector4() }, uEv: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uEvK: { value: [new THREE.Vector2(), new THREE.Vector2()] }, // önü kapatan yapı: yer, yarı en ve boy | kesim yüksekliği, ne kadar açık
   uAt: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uAtG: { value: 0 }, uTit: { value: 0 }, uMb: { value: 0 }, uKat: { value: new THREE.Vector4(0, 0, 0, 0) }, // harita katmanları
   uGs: { value: v3(.5, .6, .5).normalize() }, uKul: { value: 0 }, uGokT: { value: null }, uBulT: { value: null }, uBulR: { value: v3(1, 1, 1) }, uSisY: { value: new THREE.Vector4(0, .08, 0, 0) }, // güneşin gerçek yeri (gece ufkun altında), göğün dokusu, bulut, alçak sis (gözdeki yoğunluk, 1/boy)
@@ -133,7 +133,7 @@ export const topla = m => { window.malListe?.push(m); return m; };
 const liste = []; let ozellik = {};
 /** Ortak malzeme kurucusu. Kalite değişince bütün malzemeler yeniden derlenir. */
 /** Yüzey dokuları ekranın gerçek çözünürlüğüne göre okunur: sahne küçük çizildiği için doku bir iki basamak daha keskin alınır (uMb) */
-const DOKU_K = /\btexture(?:2D)?\(\s*(?:uRenk|uYuzey|uYaprak|uPis|uYuz|uKm|uTR|uTN|uOt)\s*,/g;
+const DOKU_K = /\btexture(?:2D)?\(\s*(?:uRenk|uYuzey|uYaprak|uPis|uYzR|uYzE|uGyD|uKm|uTR|uTN|uOt)\s*,/g;
 export const keskinOku = s => { let o = '', i = 0, m; DOKU_K.lastIndex = 0; while (m = DOKU_K.exec(s)) { let d = 0, j = m.index; for (; j < s.length; j++) { if (s[j] === '(') d++; else if (s[j] === ')' && !--d) break; } o += s.slice(i, j) + ',uMb'; i = DOKU_K.lastIndex = j; } return o + s.slice(i); };
 export function mal(vs, fs, ek = {}, o = {}) {
   fs = keskinOku(fs); const ORT_I = keskinOku(ORTAK + ISIK);
@@ -173,6 +173,12 @@ async function sikiKatman(R, yol, t, aniso) {
     let fark = 0; b.o.forEach((r, i) => r.forEach((v, e) => { fark = Math.max(fark, Math.abs(v - px[i * 4 + e])); })); if (g.getError() || fark > 14) { T.dispose(); throw Error('doku tutmadı ' + fark); } return T;
   } catch (e) { console.info('Sıkıştırılmış doku kullanılamadı', String(e)); return null; }
 }
+/** Dört kanallı katmanlar: resmin üst yarısında renk, alt yarısında örtme durur (saydam yerin rengi bozulmasın diye ayrı) */
+async function katmanliA(yol, n, s, t, aniso) {
+  const im = await resim(yol), k = im.width / s, r = im.height / k / 2, c = document.createElement('canvas'); c.width = c.height = t; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; const d = new Uint8Array(t * t * 4 * n), al = (X, Y) => { x.drawImage(im, X * k, Y * k, k, k, 0, 0, t, t); return x.getImageData(0, 0, t, t).data; };
+  for (let i = 0; i < n; i++) { const o = i * t * t * 4; d.set(al(i % s, Math.floor(i / s)), o); const a = al(i % s, Math.floor(i / s) + r); for (let j = 0; j < a.length; j += 4) d[o + j + 3] = a[j]; if (i % 3 === 2) await new Promise(r => setTimeout(r)); }
+  im.close?.(); const T = new THREE.DataArrayTexture(d, t, t, n); T.format = THREE.RGBAFormat; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = aniso; T.needsUpdate = true; T.onUpdate = () => { T.image.data = null; }; return T;
+}
 async function tekDoku(yol, aniso) { const im = await resim(yol), T = new THREE.Texture(im); T.flipY = false; T.premultiplyAlpha = false; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = aniso; T.needsUpdate = true; return T; }
 /** Renk düzeni: örnek karelerin film eğrisi, 32 x 32 x 32 renk. Sütun: mavi * 32 + kırmızı, satır: yeşil */
 let LT = null; async function duzenYukle() {
@@ -182,8 +188,9 @@ let LT = null; async function duzenYukle() {
 export function renkDuzen(n, al, o) { const p = [0, 0, 0, 0], K = [0, 0, 0], F = [0, 0, 0]; for (let i = 0; i < n; i++) { al(i, p); if (p[3] <= 0) continue; for (let e = 0; e < 3; e++) { const v = Math.min(30.999, Math.max(0, p[e] * 31)); K[e] = v | 0; F[e] = v - K[e]; } let r = 0, g = 0, b = 0; for (let m = 0; m < 8; m++) { const a = m & 1, c = m >> 1 & 1, d = m >> 2, w = (a ? F[0] : 1 - F[0]) * (c ? F[1] : 1 - F[1]) * (d ? F[2] : 1 - F[2]), j = ((K[1] + c) * 1024 + (K[2] + d) * 32 + K[0] + a) * 4; r += LT[j] * w; g += LT[j + 1] * w; b += LT[j + 2] * w; } o[i * 4] = r; o[i * 4 + 1] = g; o[i * 4 + 2] = b; o[i * 4 + 3] = p[3] * 255; } }
 export async function dokulariYukle(R, boy, aniso, ilerle) {
   const kat = async (ad, n) => (window.ASTC && await sikiKatman(R, `./${ad}9.wasm`, boy, aniso)) || katmanli(`./${ad}.webp`, n, boy, aniso);
-  const n = 30; let k = 0; const say = p => p.then(v => { ilerle(++k / 6); return v; });
-  [U.uRenk.value, U.uYuzey.value, U.uYaprak.value, U.uYuz.value, U.uOt.value, U.uLt.value] = await Promise.all([say(kat('renk', n)), say(kat('yuzey', n)), say(tekDoku('./yaprak.webp', Math.min(4, aniso))), say(tekDoku('./yuz.webp', Math.min(4, aniso))), say(tekDoku('./ot.webp', 1)), say(duzenYukle())]);
+  const yari = boy < 1024 ? 2 : 1, kisi = async (ad, n, s, tk, tw, an) => (window.ASTC && await sikiKatman(R, `./${ad}9.wasm`, tk / yari, an)) || katmanliA(`./${ad}.webp`, n, s, tw / yari, an);
+  const n = 30; let k = 0; const say = p => p.then(v => { ilerle(++k / 8); return v; });
+  [U.uRenk.value, U.uYuzey.value, U.uYaprak.value, U.uYzR.value, U.uYzE.value, U.uGyD.value, U.uOt.value, U.uLt.value] = await Promise.all([say(kat('renk', n)), say(kat('yuzey', n)), say(tekDoku('./yaprak.webp', Math.min(4, aniso))), say(kisi('kbas', 38, 8, 504, 512, 4)), say(kisi('kegim', 24, 8, 252, 256, 2)), say(kisi('kgiysi', 2, 2, 2040, 2048, aniso)), say(tekDoku('./ot.webp', 1)), say(duzenYukle())]);
 }
 /** Bir bölgenin verisini dokulara yazar. f: 0 ev, 1 gezen pencere. Dönen: etkinleşince U'ya takılacak dokular */
 export function bolgeDokulari(d) {

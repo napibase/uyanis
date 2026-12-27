@@ -1,7 +1,7 @@
 // Toprağın sınanması, kaynakların azalıp dolması ve maden lekeleri: kuralları kaynak.js'ten alır, oyuna bağlar.
-import { DAMAR, damarKal, damarAl, yoreYuk, yoreEkle, donusSa, TOPRAK, SINAMA, toprakNe, sinamaNe, yorgunluk, tarlaVerim } from './kaynak.js?v=eccda35a';
-import { gozNo, karis } from './pencere.js?v=eccda35a';
-import { ESYA } from './veri.js?v=eccda35a';
+import { DAMAR, damarKal, damarAl, yoreYuk, yoreEkle, donusSa, TOPRAK, SINAMA, toprakNe, sinamaNe, yorgunluk, tarlaVerim } from './kaynak.js?v=801c991d';
+import { gozNo, karis } from './pencere.js?v=801c991d';
+import { ESYA } from './veri.js?v=801c991d';
 const yum = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export function toprakKur(o, A, ses) {
   const S = () => o.S, simdi = () => Date.now(), G = { kisiL: [], yer: null };
