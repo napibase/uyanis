@@ -38,9 +38,9 @@ export const YERLER = [
 ];
 
 // Köyün yerleşimi: ev [x, z, yön, tür], tarla [x, z, yarıçap]. Köy meydanına göre metre.
-export const KOY_EV = [[20, 4, -1.45, 0], [-20, 6, 1.25, 1], [15, -19, -.45, 1], [-5, -23, .12, 0], [-24, -14, .85, 2], [24, -9, -1.2, 2], [-13, 22, 2.5, 2], [30, 17, -1.9, 1], [4, -38, .1, 2]];
+export const KOY_EV = [[20, 4, -1.45, 0], [-20, 6, 1.25, 1], [-13, 22, 2.5, 1], [1.2, 28.6, 3.02, 0], [-24, -14, .85, 2], [24, -9, -1.2, 2], [-8.2, -21.8, .16, 2, 1], [30, 17, -1.9, 1], [-.5, -39, .06, 2], [7, -23.4, -.10, 3, 1]]; /* 0, 1: ortak işle yükselen, 2: baştan duran taş ev, 3: muhtarın konağı; sondaki 1: kendi yolu yok, büyük yolun kenarında */
 /** Köyde ayak basıla basıla çıplak kalmış yerler: oduncunun takozu. [x, z, yarıçap] */
-export const KOY_TOPRAK = [[-27.6, 17.0, 3.1]];
+export const KOY_TOPRAK = [[3.8, -18.2, 3.4]];
 export const KOY_TARLA = [[-44, -6, 13], [-40, 22, 11], [6, -58, 12], [44, 6, 11]];
 
 export function zar(tohum) {
@@ -133,6 +133,8 @@ function satirKur(tohum) {
       let h = 1 + 4.6 * ys(0, .09, m) + 5 * ys(.04, .5, m) * (.6 + .7 * n2(x0 / 170, z0 / 170)) + 1.3 * n1(x0 / 38, z0 / 38) * ys(.02, .1, m);
       h += 24 * iri * ys(.1, .5, m) * Math.max(0, fbm(n2, x0 / 280, z0 / 280 + 4, 3) + .06);
       h += dag * ys(.03, .3, m) * iri * (14 + 150 * sirt + 16 * n1(x0 / 60, z0 / 60));
+      { const y = dag > .02 ? ys(36, 82, h) * Math.min(1, dag * 1.4) : 0; if (y > 0) { // yüksek dağ aşınmıştır: keskin sırtlar, sel yatakları, dişli tepeler. Etekler ve ovalar olduğu gibi kalır
+        const wx = 14 * n2(x0 / 130, z0 / 130), wz = 14 * n1(x0 / 130 + 7, z0 / 130), a = 1 - Math.abs(n3((x0 + wx) / 88 + 11, (z0 + wz) / 88)), b = 1 - Math.abs(n1((x0 + wz) / 39 + 3, (z0 + wx) / 39)), c = 1 - Math.abs(n2(x0 / 18, z0 / 18 + 5)); h += y * ((a * a * a - .42) * 46 + (b * b - .5) * 20 * a + (c * c - .5) * 8 * b); } }
       if (yanik) { const q = ys(0, .85, m); h += 150 * iri * Math.pow(q, 1.7) + 8 * n1(x0 / 40, z0 / 40) * q; if (m > .78) h -= (m - .78) * 420; }
       h += uc * (15 + 9 * n2(x0 / 120, z0 / 120)) * ys(.004, .024, m) * iri;
       if (kurak > .01) { // sekiler: düz tepeler, dik yamaçlar
@@ -220,7 +222,7 @@ export function* dunyaKur(tohum = 1453, bant = null) {
   // Köy meydanı ve yollar: evlerin önünden meydana, kıyıya ve uyanış taşlarına giden patikalar
   const boya = (x, z, r, kan, v) => { const a = Math.round((x + B / 2) / A), b = Math.round((z + B / 2) / A), n = Math.ceil((r + 5) / A) + 1; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const X = a + i, Z = b + j; if (X < 0 || Z < 0 || X > N || Z > N) continue; const d = Math.hypot(X * A - B / 2 - x, Z * A - B / 2 - z), k = (Z * V + X) * 4 + kan, q = 255 * Math.min(v, Math.max(0, .47 + ((kan === 3 ? r * .8 : r * .6) - d) / 9)); if (Q2[k] < q) Q2[k] = q; } };
   const patika = (x0, z0, x1, z1, r, v) => { const u = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(u / 2.5), kx = -(z1 - z0) / u, kz = (x1 - x0) / u; for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(t * Math.PI) * 7 * n2(x0 / 30 + t * 2, z0 / 30); boya(x0 + (x1 - x0) * t + kx * s, z0 + (z1 - z0) * t + kz * s, r, 2, v); } };
-  boya(koy[0] + 3, koy[1] + 2, 17, 2, .95); for (const [a, b, r] of KOY_TOPRAK) boya(koy[0] + a, koy[1] + b, r, 2, .95); for (const [a, b] of KOY_EV) patika(koy[0], koy[1], koy[0] + a * .82, koy[1] + b * .82, 4.6, .9); for (const [a, b, r] of KOY_TARLA) boya(koy[0] + a, koy[1] + b, r, 3, 1);
+  boya(koy[0] + 2.4, koy[1] + 1.2, 15.4, 2, .95); for (const [a, b, r] of KOY_TOPRAK) boya(koy[0] + a, koy[1] + b, r, 2, .95); for (const [a, b, , t] of KOY_EV) if (t < 2) boya(koy[0] + a, koy[1] + b, 4.8, 2, .9); for (const [a, b, , , ys_] of KOY_EV) if (!ys_) patika(koy[0], koy[1], koy[0] + a * .82, koy[1] + b * .82, 4.6, .9); for (const [a, b, r] of KOY_TARLA) boya(koy[0] + a, koy[1] + b, r, 3, 1);
   for (const [a, u] of [[2.1, 210], [3.9, 240], [5.6, 170], [.6, 150]]) patika(koy[0], koy[1], koy[0] + Math.cos(a) * u, koy[1] + Math.sin(a) * u, 4.2, .72);
 
   // Ağaçlar: tür başına [x, z, boy, dönüş]: servi, meşe, çam, zeytin, kavak, çalı, kuru

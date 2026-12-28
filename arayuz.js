@@ -1,18 +1,18 @@
 // Arayüz: yükleme, uyanış, karakter tasarımı, oyun ekranı, pencereler, harita kipi. Telefon, tablet ve bilgisayar aynı kodla çalışır.
-import { EK } from './temel.js?v=801c991d';
-import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=801c991d';
-import { sureY, isSureY, saatYaz } from './takvim.js?v=801c991d';
-import { icSesKur } from './icses.js?v=801c991d';
-import { tusKur } from './tus.js?v=801c991d';
-import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=801c991d';
-import { IMB } from './imece.js?v=801c991d';
-import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=801c991d';
+import { EK } from './temel.js?v=55cd969a';
+import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=55cd969a';
+import { sureY, isSureY, saatYaz } from './takvim.js?v=55cd969a';
+import { icSesKur } from './icses.js?v=55cd969a';
+import { tusKur } from './tus.js?v=55cd969a';
+import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=55cd969a';
+import { IMB } from './imece.js?v=55cd969a';
+import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=55cd969a';
 const GIYSI = GIYSI_.slice(0, TEMEL_RENK), SAC_T = SAC_R.slice(0, 8);
-import { haritaKur } from './haritaUI.js?v=801c991d';
-import { pazarPen } from './pazarpen.js?v=801c991d'; import { penKur } from './pencereler.js?v=801c991d';
-import { rehberKur } from './rehber.js?v=801c991d';
-import { ses } from './ses.js?v=801c991d';
-import { sozBak, adBak, SOZ_NE } from './soz.js?v=801c991d';
+import { haritaKur } from './haritaUI.js?v=55cd969a';
+import { pazarPen } from './pazarpen.js?v=55cd969a'; import { penKur } from './pencereler.js?v=55cd969a';
+import { rehberKur } from './rehber.js?v=55cd969a';
+import { ses } from './ses.js?v=55cd969a';
+import { sozBak, adBak, SOZ_NE } from './soz.js?v=55cd969a';
 const $ = q => document.querySelector(q), kis = (x, a, b) => x < a ? a : x > b ? b : x, yap = (h, ek) => { const d = document.createElement('div'); d.innerHTML = h; const c = d.firstElementChild; ek?.append(c); return c; }, rast = L => L[Math.floor(Math.random() * L.length)];
 const IPUCU = ['Ayak izin kırk dakika sonra silinir. İz bırakmadan kimse yürüyemez.', 'Yardımcına iş sırası ver, sonra çık. Sen yokken de çalışır.', 'Sis, ancak senin ayağın bastığı yerden kalkar.', 'Ay yirmi gündür, yıl on iki ay. Zaman sen yokken de akar.', 'Zanaatların yalnız ikisinde ustalaşırsın. Gerisi için komşu gerek.', 'Çok uzaklaşınca bütün adalar bir küre olur.', 'Burada savaş yok, parayla alınan güç de yok.', 'Yüz kişi bir ömür çalışsa elektriğe varamaz. Acele yok.', 'Tarif menüden açılmaz. Bilen birine selam ver, dost ol, öğren.', 'Baltasız ağaç kesilmez, kazmasız kaya kırılmaz. Önce aletini yap.', 'Köy ortak işlerle büyür. Verdiğin her taş yapıyı biraz daha yükseltir.', 'Kütük heybeye girmez. Omzuna al, yapının yanında iş tuşuna basılı tut.', 'Uzun kirişi iki kişi taşır. Yanındaki dostun öteki ucundan tutar.', 'Can dostları aynı dokumadan kuşak bağlar. Deseni ikinizin adı belirler.', 'Burada görev yok. Çağ yolu, bir sonraki çağa ne kaldığını söyler.', 'Uzağa azıkla gidilir: biraz yemek, bir testi su.', 'Koyunun yünü bir buçuk ayda yeniden uzar.', 'Eğilirken yürürsen eşya yerinde kalır.', 'Adını bilmediğin kişi Yabancı görünür. Selam ver, tanış.', 'Pazara astığın mal sen uyurken bile alıcı bulabilir.', 'Tohumu ektikten sonra sula, beş gün erken biçersin.'];
 

@@ -1,6 +1,6 @@
 // Oduncunun kütüğü: yarma takozu, üstündeki tomruk, vuruşta ikiye ayrılıp iki yana düşen parçalar, çevresinde birikmiş yarma odun
-import { THREE, KAT } from './temel.js?v=801c991d';
-import { Kalip, M, sil, bukum, sabitMesh } from './yapi.js?v=801c991d';
+import { THREE, KAT } from './temel.js?v=55cd969a';
+import { Kalip, M, sil, bukum, sabitMesh } from './yapi.js?v=55cd969a';
 const YUZ = { k: KAT.tahta, r: '#e9c793', o: .55 }, KAB = { k: KAT.mesekabuk, r: '#b9a184', o: .55, yum: 1 }, OZ = 6.28318;
 /** Yarım ya da çeyrek tomruk: kabuğu dışta, yarılan yüzü içte. a: açı payı, h: boy */
 function dilim(r, h, a, to) {

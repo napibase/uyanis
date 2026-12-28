@@ -1,5 +1,5 @@
 // Uyanış Adası: ortak ışık, gölge, gezegen eğriliği ve doku takımı.
-import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=801c991d';
+import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=55cd969a';
 THREE.ColorManagement.enabled = false;
 export { THREE };
 /** Ekranın eni ve boyu. Tarayıcıya her karede sorulmaz: her soru sayfa düzenini yeniden hesaplatır */
@@ -15,9 +15,9 @@ export const U = {
   uF: { value: new THREE.Vector2() }, uF0: { value: new THREE.Vector2() }, uCev: { value: new THREE.Matrix4() }, uPw: { value: new THREE.Vector4() }, uEg: { value: 0 }, uTer: { value: 0 }, uKarY: { value: 0 }, uIk: { value: null }, // odak, odağın penceredeki yeri, pencereden göze dönüş, pencere kayması (x) ve doku kayması (z, w), 1: gerçek küre, iklim rengi
   uR: { value: YARICAP }, uT: { value: 0 }, uN: { value: 0 }, uZ: { value: 20 }, uPx: { value: .001 }, uAb: { value: 1 }, uKam: { value: v3(0, 10, 10) },
   uL: { value: v3(.5, .6, .5).normalize() }, uGunR: { value: v3(3, 2.8, 2.5) }, uGokR: { value: v3(.4, .5, .7) }, uYerR: { value: v3(.25, .22, .18) }, uUfuk: { value: v3(.6, .7, .8) }, uUst: { value: v3(.2, .4, .8) }, uHale: { value: v3(1, .8, .5) }, uSis: { value: v3(.8, .85, .9) },
-  uPoz: { value: 1 }, uPusK: { value: .001 }, uPusA: { value: 1 }, uKure: { value: 0 }, uUzay: { value: 0 }, uHava: { value: new THREE.Vector4(.3, 0, 0, 0) }, // bulutluluk, yağmur, rüzgâr x, z
+  uPoz: { value: 1 }, uPusK: { value: .001 }, uPusA: { value: 1 }, uKure: { value: 0 }, uUzay: { value: 0 }, uHava: { value: new THREE.Vector4(.3, 0, 0, 0) }, /** yüzeylerin ıslaklığı ve çukurlarda biriken su */ uIslak: { value: new THREE.Vector2() }, /** geçen karenin rengi, derinliği, dünyadan o karenin ekranına geçiş; x: hazır mı, y ve z: derinliği metreye çeviren iki sayı */ uGecR: { value: null }, uGecD: { value: null }, uGecM: { value: new THREE.Matrix4() }, uGecA: { value: new THREE.Vector4() }, // bulutluluk, yağmur, rüzgâr x, z
   uOt: { value: null }, uLt: { value: null }, uE: { value: null }, uYer: { value: null }, uY1: { value: null }, uY2: { value: null }, uQ1: { value: null }, uQ2: { value: null }, uRenk: { value: null }, uYuzey: { value: null }, uYaprak: { value: null }, uYzR: { value: null }, uYzE: { value: null }, uGyD: { value: null },
-  uGolge: { value: null }, uGolgeO: { value: null }, uYerG: { value: null }, uYerU: { value: null }, uGM2: { value: new THREE.Matrix4() }, uSal: { value: new THREE.Vector4() }, uPis: { value: null }, uGM: { value: new THREE.Matrix4() }, uGB: { value: 1024 }, uGA: { value: 1 }, uGoz: { value: new THREE.Vector4(0, 1, 0, 0) }, uIsg: { value: 0 }, uLk: { value: new THREE.Vector2() }, uBen: { value: new THREE.Vector4(0, 0, 0, 0) }, uDus: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uKes: { value: new THREE.Vector4() }, uEv: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uEvK: { value: [new THREE.Vector2(), new THREE.Vector2()] }, // önü kapatan yapı: yer, yarı en ve boy | kesim yüksekliği, ne kadar açık
+  uGolge: { value: null }, uGolgeO: { value: null }, uYerG: { value: null }, uYerU: { value: null }, uGM2: { value: new THREE.Matrix4() }, uSal: { value: new THREE.Vector4() }, uPis: { value: null }, uGM: { value: new THREE.Matrix4() }, uGB: { value: 1024 }, uGA: { value: 1 }, /** gölge haritasında bir noktanın boyu, derinliğin payı olarak */ uGTx: { value: 1e-4 }, uGoz: { value: new THREE.Vector4(0, 1, 0, 0) }, uIsg: { value: 0 }, uLk: { value: new THREE.Vector2() }, uBen: { value: new THREE.Vector4(0, 0, 0, 0) }, uDus: { value: new THREE.Vector4(1e6, 0, 0, 0) }, uKes: { value: new THREE.Vector4() }, uEv: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uEvK: { value: [new THREE.Vector2(), new THREE.Vector2()] }, // önü kapatan yapı: yer, yarı en ve boy | kesim yüksekliği, ne kadar açık
   uAt: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -999, 0, 1)) }, uAtG: { value: 0 }, uTit: { value: 0 }, uMb: { value: 0 }, uKat: { value: new THREE.Vector4(0, 0, 0, 0) }, // harita katmanları
   uGs: { value: v3(.5, .6, .5).normalize() }, uKul: { value: 0 }, uGokT: { value: null }, uBulT: { value: null }, uBulR: { value: v3(1, 1, 1) }, uSisY: { value: new THREE.Vector4(0, .08, 0, 0) }, // güneşin gerçek yeri (gece ufkun altında), göğün dokusu, bulut, alçak sis (gözdeki yoğunluk, 1/boy)
 };
@@ -63,8 +63,19 @@ vec3 yerGolge(vec3 p){ if(uGA<.5) return vec3(1.,0.,1.); vec2 f=(uGM2*vec4(p,1.)
   float g=a.r; if(s.z<1.) g=min(g,oynayanG(s,1./uGB)); float m=smoothstep(0.,.17,kn); return vec3(mix(uz,g,m),a.g*m,mix(1.,a.b,m)); }
 #endif
 `, YERG_U = 'uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolgeO; uniform sampler2D uYerG,uYerU; uniform float uGA,uGB; uniform vec4 uSal;\n';
+/** Suya vuran görüntü: yansıyan ışın geçen karenin derinliğinde adım adım aranır, adımlar uzadıkça büyür. Bir şeye değmezse gök (g) görünür. e: ilk adım */
+export const YANSI = `
+uniform sampler2D uGecR; uniform highp sampler2D uGecD; uniform highp mat4 uGecM; uniform highp vec4 uGecA;
+vec3 yansi(vec3 p,vec3 r,vec3 g,float e){ if(uGecA.x<.5||r.y<.004) return g; vec4 a=uGecM*vec4(p,1.), b=uGecM*vec4(r,0.); vec2 B=vec2(textureSize(uGecD,0)), s=vec2(0.); float j=esik(), t=e, v=0., k=0.; bool var_=false;
+  for(int i=0;i<12;i++){ v=t*(1.+.45*j); vec4 c=a+b*v; if(c.w<.05) break; s=c.xy/c.w*.5+.5; if(s.x<=0.||s.x>=1.||s.y<=0.||s.y>=1.) break; k=c.w-uGecA.z/(texelFetch(uGecD,ivec2(s*B),0).r*2.-1.+uGecA.y); if(k>.02+.010*v&&k<.45+v*.55){ var_=true; break; } t*=1.45; }
+  if(!var_) return g; float d=v*.155; v-=d;
+  for(int i=0;i<4;i++){ vec4 c=a+b*v; s=c.xy/c.w*.5+.5; k=c.w-uGecA.z/(texelFetch(uGecD,ivec2(s*B),0).r*2.-1.+uGecA.y); d*=.5; v+=k>.02?-d:d; }
+  vec3 q=textureLod(uGecR,s,0.).rgb; q*=q; q/=max(vec3(1.)-q,vec3(.012))*uPoz; vec2 w=smoothstep(vec2(0.),vec2(.07),s)*smoothstep(vec2(0.),vec2(.07),1.-s); return mix(g,q,w.x*w.y); }
+/* yağmur damlasının suda açtığı halka: hücre başına bir damla, her damla yeni yere düşer */
+vec2 damla(vec2 p,float t){ vec2 i=floor(p), f=fract(p)-.5; float r=fract(sin(dot(i,vec2(127.1,311.7)))*437.585), u=t+r, n=floor(u); u-=n; vec2 m=(fract(sin(vec2(dot(i+n,vec2(12.98,78.23)),dot(i+n,vec2(39.34,11.13))))*437.585)-.5)*.5, d=f-m; float L=length(d), y=u*.46, w=sin((L-y)*60.)*smoothstep(.085,.0,abs(L-y))*(1.-u)*(1.-u); return d/max(L,.03)*w; }
+`;
 export const ISIK = SISN + `
-uniform mediump vec3 uGunR,uGokR,uYerR,uUfuk,uUst,uHale,uSis; uniform mediump float uKul; uniform float uPoz,uPusK,uPusA,uKure,uUzay,uGB,uGA,uAtG,uTit,uMb; uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolge,uGolgeO; uniform sampler2D uYerG,uYerU; uniform vec4 uSal,uAt[4],uGoz,uKat,uEv[2]; uniform vec2 uEvK[2]; uniform sampler2DArray uRenk,uYuzey; uniform sampler2D uYaprak;
+uniform mediump vec2 uIslak; uniform mediump vec3 uGunR,uGokR,uYerR,uUfuk,uUst,uHale,uSis; uniform mediump float uKul; uniform float uPoz,uPusK,uPusA,uKure,uUzay,uGB,uGA,uGTx,uAtG,uTit,uMb; uniform mat4 uGM,uGM2; uniform sampler2DShadow uGolge,uGolgeO; uniform sampler2D uYerG,uYerU; uniform vec4 uSal,uAt[4],uGoz,uKat,uEv[2]; uniform vec2 uEvK[2]; uniform sampler2DArray uRenk,uYuzey,uYaprak;
 mediump vec3 lin(mediump vec3 c){ return c*c*(c*.305+.695); }
 mediump vec3 ton(mediump vec3 c){ c=clamp(c*uPoz,vec3(0.),vec3(200.)); return sqrt(c/(c+1.)); } // ışık ekrana değil, parlağı da saklayan bir düzene yazılır; ekranın rengini son geçiş tablodan okur (renkduzen.webp)
 mediump float kenar(vec3 n,vec3 v){ mediump float k=1.-clamp(dot(n,v),0.,1.); k*=k; return k*k; } // yüzeyin kenarı. Eksiye düşen sayının üssü bazı telefonlarda siyah nokta basar
@@ -73,7 +84,7 @@ float golge(vec3 p,float ndl){
 #ifdef GOLGESIZ
   return 1.;
 #else
-  if(uGA<.5) return 1.; vec3 s=(uGM*vec4(p,1.)).xyz*.5+.5; vec2 k=min(s.xy,1.-s.xy); float kn=min(k.x,k.y); if(kn<=0.||s.z>1.) return 1.; s.z-=.0009+.0022*(1.-ndl); float t=1./uGB,r;
+  if(uGA<.5) return 1.; vec3 s=(uGM*vec4(p,1.)).xyz*.5+.5; vec2 k=min(s.xy,1.-s.xy); float kn=min(k.x,k.y); if(kn<=0.||s.z>1.) return 1.; s.z-=uGTx*(1.3+1.5*min(3.6,sqrt(max(0.,1.-ndl*ndl))/max(ndl,.16))); float t=1./uGB,r;
 #if defined(DUSUK)||defined(TEKG)
   r=texture(uGolge,s);
 #elif defined(TEL)
@@ -190,7 +201,7 @@ export async function dokulariYukle(R, boy, aniso, ilerle) {
   const kat = async (ad, n) => (window.ASTC && await sikiKatman(R, `./${ad}9.wasm`, boy, aniso)) || katmanli(`./${ad}.webp`, n, boy, aniso);
   const yari = boy < 1024 ? 2 : 1, kisi = async (ad, n, s, tk, tw, an) => (window.ASTC && await sikiKatman(R, `./${ad}9.wasm`, tk / yari, an)) || katmanliA(`./${ad}.webp`, n, s, tw / yari, an);
   const n = 30; let k = 0; const say = p => p.then(v => { ilerle(++k / 8); return v; });
-  [U.uRenk.value, U.uYuzey.value, U.uYaprak.value, U.uYzR.value, U.uYzE.value, U.uGyD.value, U.uOt.value, U.uLt.value] = await Promise.all([say(kat('renk', n)), say(kat('yuzey', n)), say(tekDoku('./yaprak.webp', Math.min(4, aniso))), say(kisi('kbas', 38, 8, 504, 512, 4)), say(kisi('kegim', 24, 8, 252, 256, 2)), say(kisi('kgiysi', 2, 2, 2040, 2048, aniso)), say(tekDoku('./ot.webp', 1)), say(duzenYukle())]);
+  [U.uRenk.value, U.uYuzey.value, U.uYaprak.value, U.uYzR.value, U.uYzE.value, U.uGyD.value, U.uOt.value, U.uLt.value] = await Promise.all([say(kat('renk', n)), say(kat('yuzey', n)), say(kisi('yaprak', 8, 4, 768, 512, Math.min(4, aniso))), say(kisi('kbas', 38, 8, 504, 512, 4)), say(kisi('kegim', 24, 8, 252, 256, 2)), say(kisi('kgiysi', 2, 2, 2040, 2048, aniso)), say(tekDoku('./ot.webp', 1)), say(duzenYukle())]);
 }
 /** Bir bölgenin verisini dokulara yazar. f: 0 ev, 1 gezen pencere. Dönen: etkinleşince U'ya takılacak dokular */
 export function bolgeDokulari(d) {
@@ -230,7 +241,7 @@ const KD = new Float64Array(16), KS = { fx: 0, fz: 0, hep: true, x: 0, z: 0, kx:
 /** Gözün gördüğü yarıçap: yerde yürürken ufuk uzakta, uzaklaştıkça adalar küreye sarılır */
 export const YC = { R: YARICAP }; export function yaricapKur(R) { if (R === YC.R) return; YC.R = R; EGR = .5 / R; U.uR.value = R; }
 /** m: izdüşüm x görüş (biraz geniş tutulur). fx, fz: gezegenin odağı. hep: uzak bakışta ayıklama yapılmaz. kx, kz: gözün odağa göre yeri */
-export function kadrajKur(m, fx, fz, hep, kx = 0, kz = 0) {
+export function kadrajKur(m, fx, fz, hep, kx = 0, kz = 0, ky = 0) { KS.y = ky;
   { const L = Math.hypot(kx, kz), k = L > 16 ? 16 / L : 1; KS.kx = kx * k; KS.kz = kz * k; KS.kk = 1 / Math.max(.01, KS.kx * KS.kx + KS.kz * KS.kz); KS.x = fx + kx; KS.z = fz + kz; U.uLk.value.set(KS.kx, KS.kz); }
   KS.fx = fx; KS.fz = fz; KS.hep = hep; if (hep) return; const e = m.elements; let i = 0;
   for (const [s, k] of [[1, 0], [-1, 0], [1, 1], [-1, 1]]) { const a = e[3] + s * e[k], b = e[7] + s * e[4 + k], c = e[11] + s * e[8 + k], d = e[15] + s * e[12 + k], L = 1 / Math.hypot(a, b, c); KD[i++] = a * L; KD[i++] = b * L; KD[i++] = c * L; KD[i++] = d * L; }
@@ -263,9 +274,13 @@ export class Suzgec {
 }
 /** Duran nesneler parça parça ayıklanır. a ekrana, b gölgeye çizilir. q: { v, s, L: [{ a, b, x, y, z, r }], hep } */
 export const sabitEkle = q => SABIT.add(q), sabitSil = q => SABIT.delete(q);
-export function ayiklaHepsi(yeni) { for (const s of SUZ) if (yeni || s.kirli) s.ayikla(); for (const q of SABIT) if (yeni || q.kirli) { q.kirli = false; for (const p of q.L) { if (p.a) p.a.visible = q.v && (q.hep || kadrajda(p.x, p.y, p.z, p.r)); if (p.b) p.b.visible = q.s && (q.hep || isikta(p.x, p.y, p.z, p.r)); } } }
+/** Yapının ince işçiliği (kiremit ağzı, püskül, pervaz) göze bu kadar metre yaklaşınca çizilir */
+export const INCE = { d: 30 };
+/** p.d: [uzak, her zaman, yakın] köşe sayıları; dizin bu sırayla durur, ikisi de tek parça çizilir */
+const inceMi = p => { const e = INCE.d + p.r + (p.yk ? 2 : 0), a = p.x - KS.x, b = p.z - KS.z, c = p.y - (KS.y || 0), y = !KS.hep && a * a + b * b + c * c < e * e; if (y === p.yk) return; p.yk = y; const [u, h, n] = p.d; y ? p.a.geometry.setDrawRange(u, h + n) : p.a.geometry.setDrawRange(0, u + h); };
+export function ayiklaHepsi(yeni) { for (const s of SUZ) if (yeni || s.kirli) s.ayikla(); for (const q of SABIT) if (yeni || q.kirli) { q.kirli = false; for (const p of q.L) { if (p.a) { p.a.visible = q.v && (q.hep || kadrajda(p.x, p.y, p.z, p.r)); if (p.d && p.a.visible) inceMi(p); } if (p.b) p.b.visible = q.s && (q.hep || isikta(p.x, p.y, p.z, p.r)); } } }
 /** Uzak gölge haritasına girecek yapılar: (x, z) çevresinde h metreye kadar. f çizer, sonra her şey eski hâline döner */
-export function uzakYapi(x, z, h, f) { const L = []; for (const q of SABIT) if (q.s && !q.hep) for (const p of q.L) if (p.b && Math.abs(p.x - x) < h + p.r && Math.abs(p.z - z) < h + p.r && !(q.u?.uDon.value.y > -9)) L.push(p.b, p.b.visible, p.b.layers.mask); for (let i = 0; i < L.length; i += 3) { L[i].visible = true; L[i].layers.mask = 8; } if (L.length) f(); for (let i = 0; i < L.length; i += 3) { L[i].visible = L[i + 1]; L[i].layers.mask = L[i + 2]; } }
+export function uzakYapi(x, z, h, f, bakis) { const L = []; for (const q of SABIT) if ((bakis ? q.va ?? q.v : q.s) && !q.hep) for (const p of q.L) if (p.b && Math.abs(p.x - x) < h + p.r && Math.abs(p.z - z) < h + p.r && !(q.u?.uDon.value.y > -9)) L.push(p.b, p.b.visible, p.b.layers.mask); for (let i = 0; i < L.length; i += 3) { L[i].visible = true; L[i].layers.mask = 8; } if (L.length) f(); for (let i = 0; i < L.length; i += 3) { L[i].visible = L[i + 1]; L[i].layers.mask = L[i + 2]; } }
 /** Aynı köşe verisini kullanan ikinci geometri: gölge ve uzak görünüş kendi örnek listesini tutar */
 export function ortakGeo(g) { const y = new THREE.InstancedBufferGeometry(); for (const k in g.attributes) if (k !== 'iA' && k !== 'iB') y.setAttribute(k, g.attributes[k]); y.setIndex(g.index); y.instanceCount = 0; return y; }
 

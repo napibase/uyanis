@@ -1,7 +1,7 @@
 // Toprağın sınanması, kaynakların azalıp dolması ve maden lekeleri: kuralları kaynak.js'ten alır, oyuna bağlar.
-import { DAMAR, damarKal, damarAl, yoreYuk, yoreEkle, donusSa, TOPRAK, SINAMA, toprakNe, sinamaNe, yorgunluk, tarlaVerim } from './kaynak.js?v=801c991d';
-import { gozNo, karis } from './pencere.js?v=801c991d';
-import { ESYA } from './veri.js?v=801c991d';
+import { DAMAR, damarKal, damarAl, yoreYuk, yoreEkle, donusSa, TOPRAK, SINAMA, toprakNe, sinamaNe, yorgunluk, tarlaVerim } from './kaynak.js?v=55cd969a';
+import { gozNo, karis } from './pencere.js?v=55cd969a';
+import { ESYA } from './veri.js?v=55cd969a';
 const yum = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export function toprakKur(o, A, ses) {
   const S = () => o.S, simdi = () => Date.now(), G = { kisiL: [], yer: null };
@@ -16,7 +16,7 @@ export function toprakKur(o, A, ses) {
   G.yoreAl = (x, z, n = 1) => { const y = S().yore ||= {}, k = G.yore(x, z); y[k] = yoreEkle(y[k], simdi(), n); const L = Object.keys(y); if (L.length > 220) for (const i of L) if (yoreYuk(y[i], simdi()) < .4) delete y[i]; return y[k][0]; };
   G.yoreYuk = (x, z) => yoreYuk(S()?.yore?.[G.yore(x, z)], simdi());
   // ---- toprak
-  G.ne = (x, z) => { const W = o.W, k = o.dugum(x, z), n = o.nemNe(x, z), K = W.K[k], kar = W.Q1[k * 4 + 2] / 255, tz = K === 6 && kar > .35; let tatli = W.TS[k]; return toprakNe({ ber: W.Q2[k * 4] / 255, nem: n, k: K, dag: W.Q2[k * 4 + 1] / 255, kar: tz ? 0 : kar, tuz: tz || !tatli && W.D[k] > -13 && !o.tatliMi(x, z) }); };
+  G.ne = (x, z) => { const W = o.W, k = o.dugum(x, z), n = o.nemNe(x, z), K = W.K[k], kar = W.Q1[k * 4 + 2] / 255, tz = K === 6 && kar > .35; let tatli = W.TS[k]; return toprakNe({ ber: (W.ber0?.get(k) ?? W.Q2[k * 4]) / 255, nem: n, k: K, dag: W.Q2[k * 4 + 1] / 255, kar: tz ? 0 : kar, tuz: tz || !tatli && W.D[k] > -13 && !o.tatliMi(x, z) }); };
   const no = (x, z) => goz(x, z, 192), kayit = (x, z) => S().toprak?.[no(x, z)];
   /** Bilinen: { tur, kesin, d } ya da null. İki ayrı sınama kesin söyler; tuzu tadınca tek sınama yeter */
   G.bilinen = (x, z) => { const r = kayit(x, z); if (!r) return null; const L = Object.keys(r.d); if (!L.length) return null; const t = G.ne(x, z); if (L.length > 1 || r.d.tat === 'tuzlu') return { tur: t, kesin: true, d: r.d }; return { tur: r.d[L[0]], kesin: false, d: r.d }; };

@@ -1,5 +1,5 @@
 // Gök: hesaplanmış hava renkleri (gok.wasm), güneşin ve ayın ışığı, kabarık bulutlar. Bütün ışık renkleri tek kaynaktan, güneşin yüksekliğinden çıkar.
-import { THREE, U, mal, ikili, indir } from './temel.js?v=801c991d';
+import { THREE, U, mal, ikili, indir } from './temel.js?v=55cd969a';
 const kar = (a, b, t) => a + (b - a) * t, kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 let n = 0, W = 16, H = 32, B = 17, T = null, L = null, son = [99, 99, 99, 0], bulT = null; const S = new Float32Array(16 * 32 * 3), px = new Uint16Array(16 * 32 * 4), yarim = THREE.DataUtils.toHalfFloat;
 /** Göğün tablosu ve bulut resmi. Tablo: 24 güneş yüksekliği, her birinde 16 (güneşe açı) x 32 (yükseklik) renk ve 17 ışık sayısı */
@@ -43,8 +43,9 @@ void main(){ vec3 d=normalize(vD); vec3 M=vec3(0.,-uR,0.)-uKam; float b=dot(M,d)
     // ince tüy bulut: yüksekte, akşam ışığını en son o bırakır
     float ci=texture(uRenk,vec3(vec2(q.x*.055+q.y*.02,q.y*.22)+uT*.0004,21.)).r*.6+texture(uRenk,vec3(vec2(q.x*.16,q.y*.55)-uT*.0006,21.)).g*.4; ci=smoothstep(.50-uHava.x*.16,.86-uHava.x*.1,ci)*(.42+.3*uHava.x)*smoothstep(.02,.22,y); c=mix(c,uBulR*(.115+.10*s8)+uGokR*.52,ci);
     if(al>.003){ float cr=cos(uT*.001005),sr=sin(uT*.001005); vec2 lx=vec2(cr*uL.x-sr*uL.z,cr*uL.z+sr*uL.x); vec3 w=vec3(lx.x,uL.y,lx.y); w*=w; vec3 l1=A.rgb*A.rgb, l2=Bz.rgb*Bz.rgb; float is=(lx.x>0.?l1.r:l1.g)*w.x+l1.b*w.y+(lx.y>0.?l2.r:l2.g)*w.z; is=is*is*.55+is*.62;
-      vec3 bc=uBulR*is*(.40+1.05*s8*s2*(1.-al*.75))+uGokR*(.62*l1.b+.34*l2.b+.10)+uYerR*l2.b*.14; bc=mix(c,bc,exp(-.0085/max(y,.004))); al*=1.-.45*uHava.x*uHava.x; c=mix(c,bc,al); dk*=1.-al; } dk*=1.-ci*.6;
-    if(uHava.x>.62){ float kr=smoothstep(.62,1.,uHava.x); float h=texture(uRenk,vec3(q*.21+uT*.0012,21.)).r*.6+g1*.4; c*=1.+(h-.5)*.75*kr*smoothstep(.02,.2,y); dk*=1.-kr; } }
+      vec3 bc=uBulR*is*(.40+1.05*s8*s2*(1.-al*.75))+uGokR*(.62*l1.b+.34*l2.b+.10)+uYerR*l2.b*.14; bc=mix(c,bc,exp(-.0085/max(y,.004))); al*=(1.-.45*uHava.x*uHava.x)*(1.-smoothstep(.62,.95,uHava.x)); c=mix(c,bc,al); dk*=1.-al; } dk*=1.-ci*.6;
+    if(uHava.x>.62){ float kr=smoothstep(.62,1.,uHava.x); vec2 q1=d.xz/(y+.22); float b1=textureLod(uRenk,vec3(q1*.030+uT*.0005,21.),3.2).r, b2=textureLod(uRenk,vec3(q1.yx*.085+.3+uT*.0009,21.),2.4).g, b3=textureLod(uRenk,vec3(q1*.24+uT*.0016,21.),1.6).b, b4=textureLod(uRenk,vec3(q1.yx*.66-uT*.0022,21.),1.).r, o=b1*.40+b2*.30+b3*.19+b4*.11; /* kat kat: büyük kabarmadan ince saçağa */
+      vec3 ort=mix(c,uGokR*vec3(.60,.61,.63),.62); ort*=mix(.60,1.26,smoothstep(.36,.64,o)); ort*=1.-.16*smoothstep(.50,.36,b3)*smoothstep(.0,.35,y); c=mix(c,ort,kr*smoothstep(.015,.17,y)); dk*=1.-kr; } }
   c+=dk; if(y<.0){ c=mix(c,uUfuk,min(1.,-y*14.)); }
   if(uUzay>0.){ vec3 s=vec3(.0025,.004,.010)+vec3(.85,.9,1.)*yl*.75; float a=en-uR, k=exp(-max(a,0.)/(uR*.026)), gn=smoothstep(-.35,.5,dot(normalize(uKam+d*max(b,0.)-vec3(0.,-uR,0.)),uL)); s+=mix(uUst,vec3(.45,.68,1.),.45)*k*(.12+1.05*gn)*step(0.,b); s+=uGunR*smoothstep(.9994,.9998,ld)*6.; c=mix(c,s,uUzay); }
   gl_FragColor=vec4(ton(c)+(esik()-.5)*.0022,0.); }`, { uIV: { value: new THREE.Matrix4() } }, { depthWrite: false }));

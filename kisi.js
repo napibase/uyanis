@@ -1,6 +1,6 @@
 // Kişinin bedeni: taranmış yüzler, bizim diktiğimiz ve kumaş gibi oturttuğumuz giysiler. Veriyi insan2/disa.py ile dokupaket.py üretir.
 // Köşe 28 bayt: yer (3 x 16 bit + gölge payı), dikme (3 x 8 bit + giysi sırası), resim yeri, dört kemik, dört ağırlık, kumaşın metresi.
-import { THREE, U, P4, N4, SON, ikili, indirJ } from './temel.js?v=801c991d';
+import { THREE, U, P4, N4, SON, ikili, indirJ } from './temel.js?v=55cd969a';
 export const NK = 21, NC = 25, KB_ = 28, OLC = 2.0479375 / 32767; // 21 beden kemiği; çizimde üst göz kapağı, iki göz ve eldeki alet eklenir
 export let KV = null, BIN = null; const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export async function kisiYukle() { const [j, b] = await Promise.all([indirJ('./kisi.json'), ikili('./kisi.wasm')]); BIN = b.slice(0); KV = j; KV.P = Object.fromEntries(j.parca.map(q => [q[0], q.slice(1)])); return j; }
@@ -121,7 +121,7 @@ void main(){ int zh=int(vZ+.5), z=zh>31?zh:zh-(zh/16)*16; float sf=zh>31?0.:floa
 #endif
     float kv=1.-max(dot(n,v),0.); c*=1.+kv*kv*.32; sp=z==4?.22:.02; gl=z==4?22.:8.; }
   float nl=dot(n,uL), g_=golge(vP,max(nl,.2))*vG; vec3 df=mix(vec3(max(nl,0.)),vec3(smoothstep(-.34,1.,nl),smoothstep(-.12,1.,nl)*.97,smoothstep(-.06,1.,nl)*.95)*1.02,sar); c=mix(c,vec3(.28,.27,.255),uKul*.34*smoothstep(.35,.95,n.y)); vec3 r=c*(uGunR*df*mix(g_,1.,sar*.06)*mix(ao,1.,.45)+mix(uYerR,uGokR,n.y*.5+.5)*ao+atesI(vP,n)); r+=uGunR*sp*pow(max(dot(n,h),0.),gl)*g_*.5; r+=uGokR*kenar(n,v)*.05*ao;
-  gl_FragColor=vec4(ton(pus(r,vP)),1.);
+  r*=1.-.20*uIslak.x*smoothstep(-.5,.6,n.y); r+=uGokR*kenar(n,v)*.10*uIslak.x*ao; gl_FragColor=vec4(ton(pus(r,vP)),1.);
 #endif
 }`;
 /** Kişinin her köşesinin önceki karede ekranın neresinde olduğu: kol, bacak ve etek sallanırken de kareler üst üste oturur. Görünen yüzeyin derinliğiyle karşılaştırılır, arkada kalan parça yazılmaz */

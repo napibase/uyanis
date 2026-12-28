@@ -1,8 +1,8 @@
 // İnsan: açık bir beden tabanından türettiğimiz kadın ve erkek, benzetimle dökülmüş giysiler, tel tel saç, gerçek hareketler.
-import { THREE, U, KAT, mal, golgeMal } from './temel.js?v=801c991d';
-import { YUZLER, yuzNo } from './kisi.js?v=801c991d';
-import { NK, NC, KV as VERI, BIN, KB_, kisiYukle, kisiGeo, basDuzen, gozKemik, aletKemik, IV, IF, HIV, HIF } from './kisi.js?v=801c991d';
-import { Kalip, M, kutu, sil, torna, kure, bukum } from './yapi.js?v=801c991d';
+import { THREE, U, KAT, mal, golgeMal } from './temel.js?v=55cd969a';
+import { YUZLER, yuzNo } from './kisi.js?v=55cd969a';
+import { NK, NC, KV as VERI, BIN, KB_, kisiYukle, kisiGeo, basDuzen, gozKemik, aletKemik, IV, IF, HIV, HIF } from './kisi.js?v=55cd969a';
+import { Kalip, M, kutu, sil, torna, kure, bukum } from './yapi.js?v=55cd969a';
 const KLIP = {}, kis = (x, a, b) => x < a ? a : x > b ? b : x;
 const kr = h => { const c = parseInt(h.slice(1), 16); return [c >> 16, c >> 8 & 255, c & 255]; };
 

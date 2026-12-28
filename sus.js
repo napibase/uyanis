@@ -1,6 +1,6 @@
 // Köyün ve kırın ayrıntısı: çamaşır ipi, kuruyan biber, kovan, bostan, balık ağı, saksılar; yerde gelincik, papatya, eğreltiotu, çakıl, kuru yaprak.
-import { RUZGAR, THREE, KAT, mal, golgeMal, SON } from './temel.js?v=801c991d';
-import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=801c991d';
+import { RUZGAR, THREE, KAT, mal, golgeMal, SON } from './temel.js?v=55cd969a';
+import { YAPI, M, kutu, sil, kure, torna, bukum, kaya, zar } from './yapi.js?v=55cd969a'; import * as I from './iscilik.js?v=55cd969a';
 /** Gerçek yaprak ışığın onda birini yansıtır: seçilen yeşil o koyuluğa iner */
 const yap = h => { const c = parseInt(h.slice(1), 16), L = [c >> 16, c >> 8 & 255, c & 255], g = (L[0] + L[1] + L[2]) / 3; return '#' + L.map(v => Math.round((v * .86 + g * .14) * .68).toString(16).padStart(2, '0')).join(''); };
 const AH = (r = '#8a6a4a', o = .8) => ({ k: KAT.tahta, r, o }), DAL = (r = '#b8a488', o = .5) => ({ k: KAT.mesekabuk, r, o }), BEZ = (r, o = .7) => ({ k: KAT.dokuma, r, o }), TOP = (r, o = .6) => ({ k: KAT.siva, r, o, yum: 1 }), YES = (r = '#7f9c4e', o = .5) => ({ k: KAT.kece, r: yap(r), o, yk: 1 }), CIC = (r, o = .2) => ({ k: KAT.kece, r, o, yk: 1 }), DUZ = (r, o = .3) => ({ k: KAT.kece, r, o });
@@ -34,7 +34,10 @@ Object.assign(YAPI, {
   /** Balık kurutma sırığı */
   balikas(K) { for (const x of [-.95, .95]) K.ekle(sil(.03, .04, 1.55, 6), DAL(), M(x, .76, 0)); K.ekle(bukum(sil(.02, .022, 2.2, 5), v => { [v.x, v.y] = [v.y, v.x]; }), DAL(), M(0, 1.50, 0)); for (let i = 0; i < 9; i++) { const x = -.80 + i * .20; K.ekle(bukum(kure(.10, 8, 6), v => { v.x *= .28; v.z *= .55; v.y *= 1.35; }), { k: KAT.demir, r: i % 3 ? '#c8d4d8' : '#b8a898', o: .3, yum: 1 }, M(x, 1.30, 0, i % 2 ? .3 : -.2)); K.ekle(new THREE.ConeGeometry(.045, .08, 4), { k: KAT.demir, r: '#aab6ba', o: .3 }, M(x, 1.43, 0)); } },
   /** Ağzı açık sandık: elma ya da soğan dolu */
-  kasa(K, r = '#c8402a') { for (const s of [-1, 1]) { K.ekle(kutu(.62, .30, .03), AH('#a88860'), M(0, .16, s * .22)); K.ekle(kutu(.03, .30, .42), AH('#9a7a54'), M(s * .30, .16, 0)); } K.ekle(kutu(.60, .02, .42), AH('#8a6a48'), M(0, .02, 0)); const s = zar(r.length * 7 + r.charCodeAt(2)); for (let i = 0; i < 14; i++) K.ekle(kure(.058 + s() * .012, 7, 5), TOP(i % 4 ? r : '#d8a83a', .3), M(-.21 + (i % 5) * .105, .27 + (i > 9 ? .08 : 0) + s() * .02, -.13 + Math.floor(i / 5) * .13)); },
+  /** Çıtadan kasa: içinde meyve, '#aab6ba' ise balık */
+  kasa(K, r = '#c8402a') { const s = zar(r.length * 7 + r.charCodeAt(2)); for (const q of [-1, 1]) { for (let j = 0; j < 3; j++) { K.ekle(kutu(.64, .082, .016), I.KALASY('#f2e2c8', 1.2), M(0, .065 + j * .102, q * .215, (s() - .5) * .02)); K.ekle(kutu(.016, .082, .40), I.KALASY('#e6d4b8', 1.2), M(q * .305, .065 + j * .102, 0, 0, (s() - .5) * .03)); } for (const x of [-1, 1]) K.ekle(kutu(.032, .33, .032), I.KIRIS('#f0e2ca', 1.4), M(x * .285, .165, q * .19)); } K.ekle(kutu(.60, .016, .42), I.KALASY('#d8c6a8', 1.2), M(0, .02, 0));
+    if (r === '#aab6ba') { for (let i = 0; i < 15; i++) { const g = kure(.05, 9, 6), u = s() * .5 - .25 + (i % 2 ? 0 : 3.14), x = (s() - .5) * .30, z = -.15 + (i % 5) * .075, y = .245 + Math.floor(i / 5) * .032; g.scale(2.35, .62, .80); K.ekle(g, TOP(['#8f9ca2', '#a9b4b6', '#7c8b94'][i % 3], .25), M(x, y, z, u, 0, (s() - .5) * .16)); const t = new THREE.ConeGeometry(.040, .062, 4); t.rotateZ(-1.5708); t.scale(1, .95, .28); K.ekle(t, TOP('#75838b', .25), M(x - Math.cos(u) * .128, y, z + Math.sin(u) * .128, u)); } return; }
+    for (let i = 0; i < 17; i++) K.ekle(kure(.056 + s() * .012, 9, 7), TOP(i % 4 ? r : '#d8a83a', .3), M(-.21 + (i % 5) * .105, .268 + (i > 9 ? .075 : 0) + (i > 14 ? .06 : 0) + s() * .02, -.13 + (Math.floor(i / 5) % 3) * .13)); },
   /** Dayanmış araba tekerleği */
   teker(K) { K.it(M(0, .56, 0, 0, -.24)); K.ekle(new THREE.TorusGeometry(.55, .045, 6, 20), AH('#7a5a3c')); K.ekle(bukum(sil(.09, .09, .16, 9), v => { [v.y, v.z] = [v.z, v.y]; }), AH('#5c4028')); for (let i = 0; i < 8; i++) K.ekle(kutu(.035, .48, .035), AH('#8a6a4a'), M(Math.sin(i * .785) * .30, Math.cos(i * .785) * .30, 0, 0, 0, -i * .785)); K.cek(); },
   /** Su testilerinin durduğu ayaklı raf */
@@ -76,8 +79,8 @@ export function evSus(EV, ko, bul) {
 
 // ---------- kelebekler: çiçeğin üstünde dolanan iki kanat ----------
 const KV = `attribute vec4 iA; varying vec3 vP,vC; varying float vG; void main(){ float t=uT*.62+iA.w*17., s=iA.w; vec3 m=iA.xyz+vec3(sin(t)*1.1+sin(t*2.3+s*9.)*.40, .50+.26*sin(t*1.7+s*5.)+.07*sin(uT*7.+s*40.), cos(t*.83)*1.1+cos(t*1.9)*.35);
-  float y=t*1.25+sin(t*1.1), k=.10+1.25*abs(sin(uT*(10.+4.*s)+s*50.)), c=cos(y), n=sin(y); vec3 l=vec3(position.x*cos(k),abs(position.x)*sin(k),position.z)*(1.5+.7*fract(s*7.)); l.xz=vec2(c*l.x+n*l.z,c*l.z-n*l.x);
-  float r=fract(s*13.7); vC=(r<.34?vec3(.92,.90,.80):r<.60?vec3(.95,.62,.10):r<.82?vec3(.28,.45,.86):vec3(.86,.30,.12))*(position.y>.5?.35:1.15); vG=gunesG(iA.xz); vP=bend(m+l); gl_Position=uN>.35||uHava.x>.86||uZ>34.?vec4(0.,0.,9.,1.):projectionMatrix*viewMatrix*vec4(vP,1.); }`;
+  float y=t*1.25+sin(t*1.1), k=.10+1.25*abs(sin(uT*(10.+4.*s)+s*50.)), c=cos(y), n=sin(y); vec3 l=vec3(position.x*cos(k),abs(position.x)*sin(k),position.z)*(.78+.34*fract(s*7.)); l.xz=vec2(c*l.x+n*l.z,c*l.z-n*l.x);
+  float r=fract(s*13.7); vC=(r<.34?vec3(.92,.90,.80):r<.60?vec3(.95,.62,.10):r<.82?vec3(.28,.45,.86):vec3(.86,.30,.12))*(position.y>.5?.22:length(position.xz)>.058?.30:1.05); vG=gunesG(iA.xz); vP=bend(m+l); gl_Position=uN>.35||uHava.x>.86||uZ>34.?vec4(0.,0.,9.,1.):projectionMatrix*viewMatrix*vec4(vP,1.); }`;
 export class Kelebek {
   constructor(sahne, en = 9) {
     const p = [], ix = []; for (const s of [-1, 1]) { const B = p.length / 3; for (const [x, z, u] of [[0, .012, 1], [.052, .062, 0], [.064, .022, 0], [.030, -.006, 0], [.044, -.044, 0], [.014, -.052, 0], [0, -.014, 1]]) p.push(s * x, u, z); for (const [a, b, c] of [[0, 1, 2], [0, 2, 3], [0, 3, 6], [3, 4, 5], [3, 5, 6]]) ix.push(B + a, B + b, B + c); }
@@ -99,10 +102,10 @@ const UF_ = `varying vec3 vP; varying vec2 vU; varying vec4 vB; varying float vG
 #ifdef GOLGE
   gl_FragColor=golgeYaz(0.);
 #else
-  vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); if(pencere(vP)||yakinda(vP)) discard; if(dot(n,uKam-vP)<0.) n=-n; vec2 q=vU*vB.xy; vec3 c=vB.z<.5?vec3(.80,.74,.60):vB.z<1.5?vec3(.52,.055,.032):vB.z<2.5?vec3(.055,.14,.34):vec3(.50,.045,.030);
+  vec3 n=normalize(cross(dFdx(vP),dFdy(vP))); if(pencere(vP)||yakinda(vP)) discard; if(dot(n,uKam-vP)<0.) n=-n; vec2 q=vU*vB.xy; vec3 c=vB.z<.5?vec3(.80,.74,.60):vB.z<1.5?vec3(.36,.040,.026):vB.z<2.5?vec3(.050,.115,.25):vec3(.34,.036,.024);
   if(vB.w<.5){ float k=min(min(vU.x,1.-vU.x)*vB.x,(1.-vU.y)*vB.y); if(vB.z<.5){ float r=abs(fract(q.y*3.1)-.5); if(k<.10||r<.05) c=mix(c,vec3(.48,.07,.05),.75); } else if(k>.05&&k<.075) c=vec3(.78,.70,.50); }
-  else { float k=min(min(vU.x,1.-vU.x)*vB.x,min(vU.y,1.-vU.y)*vB.y); if(k>.05&&k<.09) c=vec3(.74,.60,.30); vec2 m=(vU-vec2(.46,.5))*vB.xy; vec2 a=abs(m), b=abs(vec2(m.x+m.y,m.x-m.y))*.7071; float R=min(max(a.x,a.y),max(b.x,b.y)); if(R<.21) c=vec3(.80,.70,.46); if(length(m)<.105) c=vec3(.50,.045,.030); if(length(m)<.05) c=vec3(.80,.70,.46); }
-  c*=.90+.14*sin(q.x*330.)*sin(q.y*330.)*exp(-length(vP-uKam)*.35); float ndl=dot(n,uL), g=golge(vP,abs(ndl))*vG; vec3 r=isik(c,n,vP,g,.95)+c*uGunR*max(-ndl,0.)*g*.42; gl_FragColor=vec4(ton(pus(r,vP)),1.);
+  else { float k=min(min(vU.x,1.-vU.x)*vB.x,min(vU.y,1.-vU.y)*vB.y); if(k>.05&&k<.09) c=vec3(.74,.60,.30); vec2 m=(vU-vec2(.46,.5))*vB.xy; vec2 a=abs(m), b=abs(vec2(m.x+m.y,m.x-m.y))*.7071; float R=min(max(a.x,a.y),max(b.x,b.y)); if(R<.21) c=vec3(.62,.52,.33); if(length(m)<.105) c=vec3(.34,.036,.024); if(length(m)<.05) c=vec3(.62,.52,.33); }
+  c=mix(vec3(dot(c,vec3(.35,.5,.15))),c,.86); { vec3 dk_=lin(texture(uRenk,vec3(q*2.4,15.)).rgb), lk=texture(uRenk,vec3(q*.55+.2,21.)).rgb; c*=(.45+1.15*dot(dk_,vec3(.45,.4,.15))/.32*.55)*(.80+.34*lk.r); } c*=1.-.30*uIslak.x; float ndl=dot(n,uL), g=golge(vP,abs(ndl))*vG; vec3 r=isik(c,n,vP,g,.95)+c*uGunR*max(-ndl,0.)*g*.42; gl_FragColor=vec4(ton(pus(r,vP)),.6667);
 #endif
 }`;
 export class Kumas {

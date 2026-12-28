@@ -1,5 +1,5 @@
 // Köyün ortak işleri. Her iş malzeme ve çalışma ister, dolunca herkese bir şey açar. İstemci de sunucu da bu dosyayı kullanır.
-import { ESYA, TARIF, CAG } from './veri.js?v=801c991d';
+import { ESYA, TARIF, CAG } from './veri.js?v=55cd969a';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x;
 /** Bir işçi bir saatte ne çıkarır: emeğin gerçek ölçüsü */
 export const HIZ_S = { odun: 30, tas: 24, kil: 28, bugday: 36, balik: 20, komur: 18, bakir: 12, demir: 10, altin: 2 };
@@ -18,9 +18,9 @@ export const IMECE = [
   { id: 'oda', c: 0, gun: 3, ad: 'Köy odası', m: 'ev1', yer: [-20, 6, 1.25], r: 4.6, ver: { tas: 140, odun: 180, kil: 80, saz: 60 }, saat: 20, ac: 'Bilenler burada oturur, dersler yarı sürede biter.', nd: 'Bir şey öğrenmek isteyen, ustayı köyün bir ucundan öbürüne kovalıyor.', bt: 'Ustalar odada oturuyor, dersler yarı sürede bitiyor.' },
   // Köy çağı
   { id: 'degirmen', c: 1, gun: 6, ad: 'Yel değirmeni', m: 'degirmen', yer: [-24, -52, .43], r: 3.4, ist: 'degirmen', ver: { tas: 900, kereste: 260, bez: 24, ip: 60 }, saat: 160, ac: 'Unu üç kat hızlı öğütür, bir buğdaydan bir un çıkar.', nd: 'Un hâlâ elde, iki taş arasında öğütülüyor.', bt: 'Kanatlar dönüyor, un bollaştı.' },
-  { id: 'ev_kuzey', c: 1, gun: 9, ad: 'Taş evler', m: 'ev1', yer: [15, -19, -.45], ek: [[30, 17, -1.9]], r: 4.6, ver: { tas: 700, kereste: 220, tugla: 260 }, saat: 140, ac: 'Pazara üç ilan daha asılır.', nd: 'Beş aile hâlâ çadırda yatıyor.', bt: 'İki aile çadırdan çıktı, pazar canlandı.' },
+  { id: 'ev_kuzey', c: 1, gun: 9, ad: 'Taş evler', m: 'ev1', yer: [-13, 22, 2.5], ek: [[30, 17, -1.9]], r: 4.6, ver: { tas: 700, kereste: 220, tugla: 260 }, saat: 140, ac: 'Pazara üç ilan daha asılır.', nd: 'Beş aile hâlâ çadırda yatıyor.', bt: 'İki aile çadırdan çıktı, pazar canlandı.' },
   { id: 'hamam', c: 1, gun: 13, ad: 'Hamam', m: 'hamam', yer: [14, 27, -2.66], r: 4.4, ist: 'hamam', ver: { tas: 1100, tugla: 420, komur: 160, bakir: 40 }, saat: 220, ac: 'Yıkanan beş gün boyunca %10 fazla toplar.', nd: 'İşten dönen, denizde yıkanıp titriyor.', bt: 'Kubbeden buhar tütüyor.' },
-  { id: 'konak', c: 1, gun: 17, ad: 'Köy konağı', m: 'ev0', yer: [-5, -23, .12], r: 5, ver: { tas: 900, kereste: 420, tugla: 380, bez: 30 }, saat: 260, ac: 'Köyde iki kişi daha senden bir şey ister.', nd: 'Uzaktan gelen misafiri ağırlayacak yer yok.', bt: 'Konağın kapısı herkese açık.' },
+  { id: 'konak', c: 1, gun: 17, ad: 'Köy konağı', m: 'ev0', yer: [1.2, 28.6, 3.02], r: 5, ver: { tas: 900, kereste: 420, tugla: 380, bez: 30 }, saat: 260, ac: 'Köyde iki kişi daha senden bir şey ister.', nd: 'Uzaktan gelen misafiri ağırlayacak yer yok.', bt: 'Konağın kapısı herkese açık.' },
   { id: 'mektep', c: 1, gun: 21, ad: 'Mektep', m: 'mektep', yer: [20, 4, -1.45], r: 5, ver: { tas: 1000, kereste: 460, tugla: 460 }, saat: 280, ac: 'Dersler dört kat hızlı biter.', nd: 'Çocuklar harfleri kuma çiziyor.', bt: 'Mektebin zili çaldı.' },
   // Ocak çağı
   { id: 'galeri', c: 2, gun: 45, ad: 'Maden galerisi', ver: { tas: 6000, kereste: 3000, kulce: 300 }, saat: 2400, ac: 'Cevher iki kat hızlı çıkar.' }, { id: 'kervan', c: 2, gun: 70, ad: 'Kervansaray', ver: { tas: 9000, kereste: 2600, tugla: 6000 }, saat: 2600, ac: 'Uzak adalardan mal gelir.' }, { id: 'darphane', c: 2, gun: 90, ad: 'Darphane', ver: { tas: 5000, kulce: 700, bakir: 2500, altin: 60 }, saat: 3000, ac: 'Köy kendi parasını basar.' },

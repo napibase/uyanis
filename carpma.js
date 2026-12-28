@@ -7,7 +7,7 @@ const ALT = .30, UST = 1.65; // dizin altındaki taşa basılır, başın üstü
 export function kalipla(P, i0 = 0, i1 = P.length, zemin = () => 0, o = {}) {
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = i0; i < i1; i += 3) { const x = P[i], z = P[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } for (const [x, z, r] of o.disk || []) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r); }
   if (x1 < x0) return null; const X = Math.floor(x0 / GOZ) - 1, Z = Math.floor(z0 / GOZ) - 1, w = Math.floor(x1 / GOZ) + 2 - X, d = Math.floor(z1 / GOZ) + 2 - Z, dolu = new Uint8Array(w * d), tepe = new Float32Array(w * d).fill(YOK), taban = new Float32Array(w * d).fill(YOK), renk = o.renk ? new Uint32Array(w * d) : null; let tb = false;
-  for (let i = i0; i < i1; i += 9) {
+  for (let i = i0; i < i1; i += 9) { if (o.sn && o.sn[i / 9] & 1) continue; // ince işçilik çarpmaz
     const ax = P[i], ay = P[i + 1], az = P[i + 2], ux = P[i + 3] - ax, uy = P[i + 4] - ay, uz = P[i + 5] - az, vx = P[i + 6] - ax, vy = P[i + 7] - ay, vz = P[i + 8] - az, ny = uz * vx - ux * vz, nl = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx); if (nl < 1e-9) continue;
     const en = Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz)), k = Math.min(240, Math.max(1, Math.ceil(en / (GOZ * .55)))), yatik = Math.abs(ny) / nl > .55, ri = i / 3 * 4, rk = renk ? (o.renk[ri] << 16 | o.renk[ri + 1] << 8 | o.renk[ri + 2]) + o.renk[ri + 3] * 16777216 : 0;
     for (let a = 0; a <= k; a++) for (let b = 0; b <= k - a; b++) {
