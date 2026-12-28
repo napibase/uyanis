@@ -33,6 +33,8 @@ Adres: Cloudflare'in ücretsiz adresi (kullanıcı kararı), `uyanis.<hesap>.wor
 
 **Eski adres sayfası** (ayrı `eski-adres` dalı). `adsiz-ada-` altındaki `1`, `anahtar`, `ayar`, `miras` kayıtlarını okur, yeni adrese `#tasi=` ile gönderir. Eski kaydı silmez. Yeni adreste köy varsa oyun onun üstüne yazmaz (bugünkü kural).
 
+**Ana daldaki yönlendirme** (`yayin/yonlendir.mjs`, 28 Aralık'ta eklendi, kullanıcı kararı). GitHub Pages ayarına girmeden çevirmek için `index.html` başına, yalnız `napibase.github.io` üzerinde çalışan bir blok eklenir. Cloudflare kopyasına girmez. Oyunun güncellemesi `index.html`'i yeniden yazarsa silinir: `node yayin/yonlendir.mjs ekle` ile yeniden eklenir. Kalıcı yol, Pages kaynağını `eski-adres` dalına çevirmektir. Geri dönüş: `node yayin/yonlendir.mjs cikar`.
+
 ## Sıra
 1. Hazırlık betiği, ayar ve testler. Yerelde gerçek tarayıcıyla deneme.
 2. Kullanıcının onayıyla ana dala alma, panelde depoyu bağlama.

@@ -1,6 +1,6 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { test } from 'node:test'; import { execFileSync } from 'node:child_process'; import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, cp, writeFile, mkdir, truncate } from 'node:fs/promises'; import { tmpdir } from 'node:os'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
-import { hazirla, adresOku } from './hazirla.mjs';
+import { hazirla, adresOku } from './hazirla.mjs'; import { yonlendir, yonlendirmesiz } from './yonlendir.mjs';
 const KOK = dirname(dirname(fileURLToPath(import.meta.url))), ADRES = 'https://uyanis.ornek.workers.dev/', gecici = () => mkdtemp(join(tmpdir(), 'uyanis-'));
 const CEVRILEN = ['index.html', '404.html', 'uygulama.webmanifest'];
 /** Yalnız çevrilen üç dosyadan oluşan küçük bir oyun */
@@ -20,3 +20,6 @@ test('beklenen metin yoksa yayın durur', async () => { const k = await kucuk(),
 test('başka dosyada eski adres kalırsa yayın durur', async () => { const k = await kucuk(); await writeFile(join(k, 'yeni.js'), 'fetch("/uyanis/x.json")'); await assert.rejects(hazirla(k, await gecici(), ADRES), /yeni\.js/); });
 test('25 MiB üstü dosyada yayın durur', async () => { const k = await kucuk(), y = join(k, 'dev.wasm'); await writeFile(y, ''); await truncate(y, 25 * 1048576 + 1); await assert.rejects(hazirla(k, await gecici(), ADRES), /dev\.wasm/); });
 test('adres yazılmamış ya da bozuksa yayın durur', async () => { for (const a of ['', 'http://a.dev/', 'https://a.dev', 'https://a.dev/uyanis/']) { const k = await gecici(); await mkdir(join(k, 'yayin')); await writeFile(join(k, 'yayin/adres.json'), JSON.stringify({ adres: a })); await assert.rejects(adresOku(k), /adres\.json/, a); } });
+test('yönlendirme Cloudflare kopyasına girmez', async () => { const k = await kucuk(), y = join(k, 'index.html'), yalin = yonlendirmesiz(await readFile(y, 'utf8')), a = await gecici(), b = await gecici(); await writeFile(y, yalin); await hazirla(k, a, ADRES); await writeFile(y, yonlendir(yalin, ADRES)); await hazirla(k, b, ADRES); assert.ok((await readFile(join(a, 'index.html'))).equals(await readFile(join(b, 'index.html')))); });
+test('yönlendirme iki kez eklenmez, çıkarınca sayfa eski hâline döner', async () => { const yalin = yonlendirmesiz(await readFile(join(KOK, 'index.html'), 'utf8')), bir = yonlendir(yalin, ADRES); assert.notEqual(bir, yalin); assert.equal(yonlendir(bir, ADRES), bir); assert.equal(yonlendirmesiz(bir), yalin); });
+test('komut satırı yönlendirmeyi ekler ve çıkarır', async () => { const k = await kucuk(), y = join(k, 'index.html'), yalin = yonlendirmesiz(await readFile(y, 'utf8')); await writeFile(y, yalin); await cp(join(KOK, 'yayin'), join(k, 'yayin'), { recursive: true }); const is = a => execFileSync(process.execPath, [join(k, 'yayin/yonlendir.mjs'), a], { stdio: 'pipe' }); is('ekle'); assert.ok((await readFile(y, 'utf8')).includes('<!--yonlendir-->')); is('cikar'); assert.equal(await readFile(y, 'utf8'), yalin); });

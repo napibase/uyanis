@@ -3,6 +3,9 @@
 import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adresOku } from './adres.mjs';
+import { yonlendirmesiz } from './yonlendir.mjs';
+export { adresOku };
 
 const ESKI_KOK = 'https://napibase.github.io', ESKI = ESKI_KOK + '/uyanis/', DAHA_ESKI = 'https://napibaseceos.github.io';
 const DISARIDA = new Set(['docs', 'yayin', 'dist', 'dist-eski', 'node_modules', 'wrangler.jsonc', 'package.json', 'package-lock.json', 'README.md', 'CLAUDE.md']);
@@ -15,17 +18,11 @@ const cevriler = adres => ({
   'uygulama.webmanifest': [['"/uyanis/', '"/']],
 });
 
-export async function adresOku(kok) {
-  const { adres } = JSON.parse(await readFile(join(kok, 'yayin/adres.json'), 'utf8'));
-  if (!/^https:\/\/[a-z0-9.-]+\/$/.test(adres)) throw Error(`yayin/adres.json: adres "https://…/" biçiminde olmalı, şimdi "${adres}"`);
-  return adres;
-}
-
 export async function hazirla(kok, hedef, adres) {
   await rm(hedef, { recursive: true, force: true }); await mkdir(hedef, { recursive: true });
   for (const ad of await readdir(kok)) if (!ad.startsWith('.') && !DISARIDA.has(ad)) await cp(join(kok, ad), join(hedef, ad), { recursive: true });
   for (const [ad, liste] of Object.entries(cevriler(adres))) {
-    let y = await readFile(join(hedef, ad), 'utf8');
+    let y = yonlendirmesiz(await readFile(join(hedef, ad), 'utf8'));
     for (const [eski, yeni] of liste) { if (!y.includes(eski)) throw Error(`${ad}: beklenen metin yok: ${eski}`); y = y.replaceAll(eski, () => yeni); }
     await writeFile(join(hedef, ad), y);
   }
