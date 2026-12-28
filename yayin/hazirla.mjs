@@ -41,7 +41,16 @@ export async function hazirla(kok, hedef, adres) {
   return n;
 }
 
+/** Eski adresin yerine konacak sayfa: GitHub Pages'in eski-adres dalına gider. Alt sayfalar da aynı yere yönlenir. */
+export async function eskiSayfa(kok, hedef, adres) {
+  const y = (await readFile(join(kok, 'yayin/eski-adres.html'), 'utf8')).replaceAll('__YENI_ADRES__', () => adres);
+  await rm(hedef, { recursive: true, force: true }); await mkdir(hedef, { recursive: true });
+  for (const ad of ['index.html', '404.html']) await writeFile(join(hedef, ad), y);
+  await writeFile(join(hedef, '.nojekyll'), '');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const kok = dirname(dirname(fileURLToPath(import.meta.url))), adres = await adresOku(kok);
   console.log(`${await hazirla(kok, join(kok, 'dist'), adres)} dosya hazır: ${adres}`);
+  await eskiSayfa(kok, join(kok, 'dist-eski'), adres);
 }
