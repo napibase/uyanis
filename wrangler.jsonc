@@ -1,0 +1,7 @@
+{
+  // Uyanış Adası'nın Cloudflare yayını. dist/ klasörünü yayin/hazirla.mjs üretir.
+  "name": "uyanis",
+  "compatibility_date": "2026-12-17",
+  "build": { "command": "node yayin/hazirla.mjs" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}
