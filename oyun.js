@@ -1,31 +1,31 @@
 // Uyanış Adası: oyunun çekirdeği. Dünya dunya.js'te üretilir; doga, yapi ve insan çizer; arayuz ekranları açar; burada yaşanır.
-import { renkDuzen, THREE, EK, U, DB, YARICAP, YC, yaricapKur, KR, odakKur, egri, egriN, altindaki, KAT, dokulariYukle, bolgeDokulari, dokuTak, indir, kaliteTanim, kadrajKur, kadrajda, isikKur, ayiklaHepsi, esinti, ruzG } from './temel.js?v=55cd969a';
-import { gunIsigi, gokKur, gokYukle, gokKul } from './gok.js?v=55cd969a';
-import { gpuAc } from './wgpu.js?v=55cd969a';
-import { araziYakin, araziUzak, araziPisir, denizKur, bulutKur, Parcacik, Yer, TEMAS, IZ, HALKA, HEDEF, DALGA, DAMLA, Yagmur, Ot } from './doga.js?v=55cd969a'; import { Golge } from './golge.js?v=55cd969a'; import { Kure, kureRenk } from './kure.js?v=55cd969a'; import * as GZ from './gezegen.js?v=55cd969a'; import { gezginKur } from './gezgin.js?v=55cd969a'; import { yarim } from './pencere.js?v=55cd969a'; import { toprakKur } from './toprak.js?v=55cd969a'; import { DAMAR } from './kaynak.js?v=55cd969a'; import { Son } from './son.js?v=55cd969a'; import { aoPis } from './ao.js?v=55cd969a'; import { Orman, agacYukle } from './agac.js?v=55cd969a';
-import { Kalip, M, YAPI, UZAK, KAYNAK, sabitMesh, Kume, Cubuk, Ekin, kaya, zar as zarY, kutu, sil, bukum } from './yapi.js?v=55cd969a';
-import { Isaret } from './isaret.js?v=55cd969a';
-import { SUS, CICEK, CAMASIR, susSec, evSus, Kelebek, Kumas } from './sus.js?v=55cd969a';
-import { ALET as ELDEKI, aletVar, tasinir, Insan, insanYukle, kayit, SECENEK, yuzNo } from './insan.js?v=55cd969a';
-import { Yarma, takozCiz } from './yarma.js?v=55cd969a';
-import * as KT from './carpma.js?v=55cd969a';
-import { dunyaKur, V, N, A, B, ADALAR, YERLER, KOY_EV, KOY_TARLA, tatliSu } from './dunya.js?v=55cd969a';
-import { Hayvanlar, hayvanYukle, yerBul, HAYVAN } from './hayvan.js?v=55cd969a';
-import { ESYA, ZANAAT, basamak, TARIF, KURULUM, NISAN, SAKIN, ALET, SART, EL_HIZ, EL_IS, SOZ_IS, IS, YERDE, YER_AD, yerUyar, hash } from './veri.js?v=55cd969a';
-import { SIR } from './sir.js?v=55cd969a';
-import { gemiNe, MASAL, MASAL_ARA, gunNo, istekL, sakinIlanL } from './gun.js?v=55cd969a';
-import { hareketNet, HEP } from './hareket.js?v=55cd969a';
-import { IMECE, IMB, koyHal, emekS, isEmek, temizIm, temizBt } from './imece.js?v=55cd969a';
-import * as BD from './beden.js?v=55cd969a';
-import { govdeKur } from './govde.js?v=55cd969a'; import * as PR from './parca.js?v=55cd969a'; import { obaKur } from './oba.js?v=55cd969a'; import { avKur } from './av.js?v=55cd969a'; import { GUMUS_P } from './para.js?v=55cd969a'; import { pazarKur, PAZAR_YER } from './pazar.js?v=55cd969a'; import { temizOba, CIZ_EN } from './cag.js?v=55cd969a'; import { Santiye, parcaKalip } from './parca3d.js?v=55cd969a'; import { santiyeKur, santiyeTemiz, SANTIYE_EN } from './santiye.js?v=55cd969a'; import { dostlukKur } from './dostluk.js?v=55cd969a';
-import { Kurtlar } from './kurt.js?v=55cd969a';
-import { arayuzKur } from './arayuz.js?v=55cd969a';
-import { ses } from './ses.js?v=55cd969a';
-import { ortakKur, ortak, temizMal } from './ortak.js?v=55cd969a';
-import { sozBak, adSuz, yaziSuz, hizKur, SOZ_NE, HAZIR } from './soz.js?v=55cd969a';
-import { iye as iyeA, kuc } from './simge.js?v=55cd969a';
-import { sureY, isSureY, SAAT_, GUN, AY_, SABAH, tarih, tarihY } from './takvim.js?v=55cd969a';
-import { GARIP, GARIP_B, LOKMA, YAR_SN, YAR_YER, YAR_SIRA, yarFiil, yarYeni, yarTemiz, yarAlet, aletsiz, yarIsle, yarDurum, yarHak } from './yardimci.js?v=55cd969a';
+import { renkDuzen, THREE, EK, U, DB, YARICAP, YC, yaricapKur, KR, odakKur, egri, egriN, altindaki, KAT, dokulariYukle, bolgeDokulari, dokuTak, indir, kaliteTanim, kadrajKur, kadrajda, isikKur, ayiklaHepsi, esinti, ruzG } from './temel.js?v=4cd6bd46';
+import { gunIsigi, gokKur, gokYukle, gokKul } from './gok.js?v=4cd6bd46';
+import { gpuAc } from './wgpu.js?v=4cd6bd46';
+import { araziYakin, araziUzak, araziPisir, denizKur, bulutKur, Parcacik, Yer, TEMAS, IZ, HALKA, HEDEF, DALGA, DAMLA, Yagmur, Ot } from './doga.js?v=4cd6bd46'; import { Golge } from './golge.js?v=4cd6bd46'; import { Kure, kureRenk } from './kure.js?v=4cd6bd46'; import * as GZ from './gezegen.js?v=4cd6bd46'; import { gezginKur } from './gezgin.js?v=4cd6bd46'; import { yarim } from './pencere.js?v=4cd6bd46'; import { toprakKur } from './toprak.js?v=4cd6bd46'; import { DAMAR } from './kaynak.js?v=4cd6bd46'; import { Son } from './son.js?v=4cd6bd46'; import { aoPis } from './ao.js?v=4cd6bd46'; import { Orman, agacYukle } from './agac.js?v=4cd6bd46';
+import { Kalip, M, YAPI, UZAK, KAYNAK, sabitMesh, Kume, Cubuk, Ekin, kaya, zar as zarY, kutu, sil, bukum } from './yapi.js?v=4cd6bd46';
+import { Isaret } from './isaret.js?v=4cd6bd46';
+import { SUS, CICEK, CAMASIR, susSec, evSus, Kelebek, Kumas } from './sus.js?v=4cd6bd46';
+import { ALET as ELDEKI, aletVar, tasinir, Insan, insanYukle, kayit, SECENEK, yuzNo } from './insan.js?v=4cd6bd46';
+import { Yarma, takozCiz } from './yarma.js?v=4cd6bd46';
+import * as KT from './carpma.js?v=4cd6bd46';
+import { dunyaKur, V, N, A, B, ADALAR, YERLER, KOY_EV, KOY_TARLA, tatliSu } from './dunya.js?v=4cd6bd46';
+import { Hayvanlar, hayvanYukle, yerBul, HAYVAN } from './hayvan.js?v=4cd6bd46';
+import { ESYA, ZANAAT, basamak, TARIF, KURULUM, NISAN, SAKIN, ALET, SART, EL_HIZ, EL_IS, SOZ_IS, IS, YERDE, YER_AD, yerUyar, hash } from './veri.js?v=4cd6bd46';
+import { SIR } from './sir.js?v=4cd6bd46';
+import { gemiNe, MASAL, MASAL_ARA, gunNo, istekL, sakinIlanL } from './gun.js?v=4cd6bd46';
+import { hareketNet, HEP } from './hareket.js?v=4cd6bd46';
+import { IMECE, IMB, koyHal, emekS, isEmek, temizIm, temizBt } from './imece.js?v=4cd6bd46';
+import * as BD from './beden.js?v=4cd6bd46';
+import { govdeKur } from './govde.js?v=4cd6bd46'; import * as PR from './parca.js?v=4cd6bd46'; import { obaKur } from './oba.js?v=4cd6bd46'; import { avKur } from './av.js?v=4cd6bd46'; import { GUMUS_P } from './para.js?v=4cd6bd46'; import { pazarKur, PAZAR_YER } from './pazar.js?v=4cd6bd46'; import { temizOba, CIZ_EN } from './cag.js?v=4cd6bd46'; import { Santiye, parcaKalip } from './parca3d.js?v=4cd6bd46'; import { santiyeKur, santiyeTemiz, SANTIYE_EN } from './santiye.js?v=4cd6bd46'; import { dostlukKur } from './dostluk.js?v=4cd6bd46';
+import { Kurtlar } from './kurt.js?v=4cd6bd46';
+import { arayuzKur } from './arayuz.js?v=4cd6bd46';
+import { ses } from './ses.js?v=4cd6bd46';
+import { ortakKur, ortak, temizMal } from './ortak.js?v=4cd6bd46';
+import { sozBak, adSuz, yaziSuz, hizKur, SOZ_NE, HAZIR } from './soz.js?v=4cd6bd46';
+import { iye as iyeA, kuc } from './simge.js?v=4cd6bd46';
+import { sureY, isSureY, SAAT_, GUN, AY_, SABAH, tarih, tarihY } from './takvim.js?v=4cd6bd46';
+import { GARIP, GARIP_B, LOKMA, YAR_SN, YAR_YER, YAR_SIRA, yarFiil, yarYeni, yarTemiz, yarAlet, aletsiz, yarIsle, yarDurum, yarHak } from './yardimci.js?v=4cd6bd46';
 
 export const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const bekle = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s), donusFark = (a, b) => { const f = a - b; return Math.atan2(Math.sin(f), Math.cos(f)); };
@@ -35,6 +35,8 @@ const DOKUNMATIK = matchMedia('(pointer:coarse)').matches;
 
 // ---------- kayıt ----------
 const ANAHTAR = 'adsiz-ada-1'; let S = null;
+/** Bu tarayıcıdaki köyün yerine sunucudaki geçecekse buradakinin son hâli ayrı bir adda saklanır */
+const koyYedek = y => { try { localStorage.setItem('adsiz-ada-yedek', JSON.stringify(y)); } catch { } };
 const gorYeni = () => ({ c: 'e', sac: 'kisa', sacR: 1, sakal: 'kisa', ten: 1, giysi: 0, desen: 1, baslik: 'yok', kesim: 2, gozR: 0 });
 const temiz = g => { const y = gorYeni(); if (!g || typeof g !== 'object') return y; const s = (k, l) => { if (l.includes(g[k])) y[k] = g[k]; }; s('c', ['k', 'e']); for (const k of ['sac', 'sakal', 'baslik']) s(k, SECENEK[k].map(q => q[0])); for (const [k, m] of [['sacR', 8], ['ten', 5], ['giysi', 13], ['desen', 9], ['kesim', 2], ['gozR', 4]]) if (Number.isInteger(g[k]) && g[k] >= 0 && g[k] <= m) y[k] = g[k]; if (y.c === 'e' && y.kesim === 0) y.kesim = 2; if (g.sirt === 'kufe') y.sirt = 'kufe'; y.yuz = Number.isInteger(g.yuz) && g.yuz >= 0 && g.yuz < SECENEK.yuz[y.c] ? g.yuz : yuzNo(y); return y; };
 const bosDurum = () => ({ v: 2, gorS: 3, kapS: 1, basladi: 1, gor: gorYeni(), ad: 'Adsız', unvan: '', x: 0, z: 0, env: {}, kus: { el: null, bas: null, sirt: null }, omur: {}, kusak: [null, null, null, null, null, null, null, null], can: BD.canYeni(), bed: BD.bedenYeni(), uyZ: 0, hun: {}, usta: [], is: null, uret: [], yapi: [], kese: 0, eko: null, isaret: [], tas: null, koy: 0, oy: null, koyB: {}, alinan: {}, nisan: ['uyanan'], tan: {}, dostS: 2, ist: { yol: 0, topla: 0, selam: 0, takas: 0, katki: 0, enyuk: 0, gun: 0 }, adalar: [0], hunerim: [], gunluk: [], ayar: {}, mal: {}, binek: 0, zam0: 0, sun: null, oylar: {}, asili: {}, bekI: null, bekA: null, alP: [], bil: [], ders: null, dost: {}, dostZ: {}, kirk: {}, acik: [], im: {}, bt: [], boh: [], yg: [], omuz: null, yapiS: 3, takip: null, istG: { g: 0, a: [] }, hamam: 0, sir: [], sus: {}, kes: {}, yar: {}, sozB: 0, masal: [0, 0], gemi: { n: 0, a: [] }, t: Date.now(), dogum: Date.now() });
@@ -68,7 +70,8 @@ async function yukleKayit() {
   let y = null; try { y = JSON.parse(localStorage.getItem(ANAHTAR)); } catch { } const h = window.claude?.hot?.data?.S; if (h && (!y || h.t > y.t)) y = h;
   const b = await ortakKur(3200); if (b.tur === 'sunucu' && !b.ben) { // köye henüz ulaşılamadı ya da kapı kapalı: karakter bu tarayıcıdaysa onunla sürer, değilse köy beklenir
     if (!y && b.eski) while (!b.ben && !b.uzakBit) await bekle(250); if (!b.ben) { if (y) b.yerel = y.t || 1; return y && (y.v === 1 || y.v === 2) && y.gor ? tasi(y) : null; }
-  } try { const d = b.kayit && await Promise.race([b.kayit.al(), bekle(3000)]); if (d && (!y || d.t > y.t || b.tur === 'sunucu' && y.sun !== b.ben)) y = d; else if (b.tur === 'sunucu' && y && y.sun !== b.ben) y = null; } catch { }
+  } try { const d = b.kayit && await Promise.race([b.kayit.al(), bekle(3000)]); const yabanci = b.tur === 'sunucu' && y && y.sun !== b.ben; // bu tarayıcıdaki köy henüz bu karaktere bağlı değil
+    if (d && (!y || d.t > y.t || yabanci)) { if (yabanci) koyYedek(y); y = d; } else if (yabanci && y.sun) { koyYedek(y); y = null; } } catch { } // hiç bağlanmamış köy (sun boş) olduğu gibi sürer ve bu karakterin olur
   return y && (y.v === 1 || y.v === 2) && y.gor ? tasi(y) : null;
 }
 
@@ -102,7 +105,7 @@ function uret(ilerle) {
       else if (e.p) ilerle(e.p); else if (e.w) { e.w.iz = e.iz; e.w.hazir = e.hazir; ilerle(1); son(e.w); }
       else if (e.yok) { const n = kis((navigator.hardwareConcurrency || 4) - 1, 2, 4); for (let i = 1; i < n; i++) try { const y = isci(); y.onerror = () => { y.terminate(); yard.delete(y); if (y.bant) { sira.push(y.bant); if (!ana.bant) ver(ana); } }; yard.add(y); ver(y); } catch { break; } ver(ana); }
     };
-    const isci = () => { const w = new Worker(new URL('./isci.js?v=55cd969a', import.meta.url), { type: 'module' }); w.onmessage = e => al(w, e.data); return w; };
+    const isci = () => { const w = new Worker(new URL('./isci.js?v=4cd6bd46', import.meta.url), { type: 'module' }); w.onmessage = e => al(w, e.data); return w; };
     try { ana = isci(); ana.onerror = yedek; ana.postMessage({ tohum: TOHUM }); setTimeout(() => { if (!canli) yedek(); }, 6000); } catch { yedek(); }
   });
 }
@@ -149,7 +152,7 @@ function golgeKur(n) { (GL ??= new Golge(R, { golgeS, parcalar: () => yakin.valu
 
 // ---------- sahne ----------
 /** Gezegen işçisi: açılışta veriyi açar, sonra yeni pencereleri hazırlar */
-let kure = null, gzI = null; const gzB = new Map(); let gzNo = 0; const gzV = new Promise((tamam, olmaz) => { try { gzI = new Worker(new URL('./gezisci.js?v=55cd969a', import.meta.url), { type: 'module' }); gzI.onmessage = e => { const d = e.data; if (d.kure) tamam(d.kure); else if (d.no) { gzB.get(d.no)?.(d); gzB.delete(d.no); } else if (d.hata) olmaz(Error(d.hata)); }; gzI.onerror = e => olmaz(Error(e.message || 'gezegen işçisi')); indir('./gezegen.wasm').then(b => { const k = b.slice(0); gzI.postMessage({ veri: k }, [k]); }, olmaz); } catch (e) { olmaz(e); } });
+let kure = null, gzI = null; const gzB = new Map(); let gzNo = 0; const gzV = new Promise((tamam, olmaz) => { try { gzI = new Worker(new URL('./gezisci.js?v=4cd6bd46', import.meta.url), { type: 'module' }); gzI.onmessage = e => { const d = e.data; if (d.kure) tamam(d.kure); else if (d.no) { gzB.get(d.no)?.(d); gzB.delete(d.no); } else if (d.hata) olmaz(Error(d.hata)); }; gzI.onerror = e => olmaz(Error(e.message || 'gezegen işçisi')); indir('./gezegen.wasm').then(b => { const k = b.slice(0); gzI.postMessage({ veri: k }, [k]); }, olmaz); } catch (e) { olmaz(e); } });
 let evPis, yarma, kutukK, R, sahne, golgeS, kam, gok, deniz, bulut, orman, ot, sis, duman, alev, kivilcim, temas, iz, halka, hedefI, dalga, ekin, uzakP = [], yakin = new Map(), kaynak = {}, yerde = {}, sus = {}, kelebek, kumas, isaretC, kayalar, gemiler, gemiB, gemiT, kuslar, yagmurC, sicra, ben = null, koyM = null, A_ = null, sandalM = null;
 const KB_ = 128, PN = KB_ / A;
 function araziGeo(i0, j0, n, adim, etek, f = 0, V_ = null) { const ko = f && !V_ ? VV : 0, xo = f ? FO : 0;
@@ -1334,7 +1337,7 @@ const komsuSil = L => { yapiM = yapiM.filter(m => { if (!m.komsu || !L.has(m.kom
 /** Köye sonradan bağlanıldı. Karakter bu arada başka cihazda ilerlemişse sayfa onunla yeniden açılır, eski hal yeniyi ezmez */
 function gecBagli(b) {
   const t = b.yerel, d = b.ilkKayit; if (!b.ben) return false; if (!t) { if (b.tur === 'sunucu') S.sun = b.ben; return false; } b.yerel = 0; if (!d || d.t <= t + 3000 && (!S.sun || S.sun === b.ben)) { S.sun = b.ben; return false; }
-  let n = 0; try { n = +sessionStorage.getItem('ada-yenile') || 0; sessionStorage.setItem('ada-yenile', n + 1); } catch { } if (n > 1) return false; b.baska = true; try { localStorage.removeItem(ANAHTAR); } catch { } A_.bildir('Köye bağlandın, karakterin geliyor.', '', 4000); setTimeout(() => location.reload(), 900); return true;
+  let n = 0; try { n = +sessionStorage.getItem('ada-yenile') || 0; sessionStorage.setItem('ada-yenile', n + 1); } catch { } if (n > 1) return false; b.baska = true; if (S.sun !== b.ben) koyYedek(S); try { localStorage.removeItem(ANAHTAR); } catch { } A_.bildir('Köye bağlandın, karakterin geliyor.', '', 4000); setTimeout(() => location.reload(), 900); return true;
 }
 function ortakBasla() {
   const b = ortak(); if (!b || ortakB === b) { if (b) { komsuEv(); kartAdim(true); } return; } ortakB = b; if (gecBagli(b)) return; S.sun = b.tur === 'sunucu' ? b.ben || S.sun : S.sun; let ez = 0;
@@ -1714,7 +1717,7 @@ async function basla_() {
     R = new THREE.WebGLRenderer({ canvas: tv, context: gl || undefined, antialias: false }); }
   R.outputColorSpace = THREE.LinearSRGBColorSpace; R.autoClear = false; R.info.autoReset = true; tuvalBagla(); kaliteSec(AY.kalite, true); A_.uygula();
   const an = () => Math.round(performance.now() / 100) / 10, evre = HZ.evre = [an()], ol = i => v => { evre[i] = an(); return v; }; const ky = yukleKayit().then(ol(4)); A_.ilerleme(.02, 'Adalar yükseliyor'); let d = 0, u = 0; const yaz = m => A_.ilerleme(.02 + u * .5 + d * .14, m); const aniso = Math.min(DOKUNMATIK ? [1, 2, 3, 4][kartGuc()] : 8, R.capabilities.getMaxAnisotropy()); const [w] = await Promise.all([uret(p => { u = p; yaz(p > .74 ? 'Ormanlar büyüyor' : p > .6 ? 'Kıyılar çiziliyor' : 'Adalar yükseliyor'); }).then(ol(1)), dokulariYukle(R, KQ.doku, aniso, p => { d = p; yaz('Taş, toprak, kabuk yükleniyor'); }).then(ol(2)), gokYukle()]); W = w; koyYesil(); evre[6] = +!!w.hazir; await sahneKur(p => A_.ilerleme(.66 + p * .27, p > .7 ? 'Köy kuruluyor' : 'Ağaçlar dikiliyor')); A_.dunyaHazir(); ol(3)();
-  A_.ilerleme(.94, 'Karakterin çağrılıyor'); const bk = setTimeout(() => A_.ilerleme(.94, 'Köye ulaşılamıyor, yeniden deneniyor'), 8000), y = await ky; clearTimeout(bk); A_.ilerleme(.95, 'Işık yakılıyor'); if (!hizOku() && y?.olc?.v === 3 && y.olc.k === kartAd && KADEME[y.olc.b] && y.olc.q?.[0] === AY.kalite) { HZ.onc = y.olc.b; HZ.den = performance.now(); kademeKur(Math.max(kdUst, y.olc.b)); } if (y) { const g = [+y.x || 0, +y.z || 0]; devamEt(y); if (Math.max(Math.abs(g[0]), Math.abs(g[1])) >= 1985) { A_.ilerleme(.955, 'Bulunduğun yer açılıyor'); try { await Promise.race([gezgin.git(g[0], g[1]), bekle(45000).then(() => { throw Error('süre doldu'); })]); } catch (e) { console.warn(e); } disariYer(); } } else uyanisBasla(); adim(.016); for (const m of [sis, iz, temas, halka, dalga, duman, alev, kivilcim, hedefI]) m.m.visible = true; bulut.visible = true; await isinma(); sonF[0] = 1e9; adim(.016); ciz(); await bekle(30); await kartOlc(); if (R.gpu && !oyun.dur && (R.hatalar.length || R.eksik.length)) { try { localStorage.setItem('adsiz-ada-gpu-hata', (R.hatalar[0] || 'eksik ' + R.eksik.length).slice(0, 200)); } catch { } gpuKapat(); return location.reload(); } ciz(); await bosOlc(); HZ.yuk = evre[5] = an(); A_.ilerleme(.98, 'Ada uyanıyor'); const ac_ = () => { if (asama === 'oyun' && C.z < 40) { C.z = Math.max(C.zh, 21); C.agir = U.uT.value + 2.6; C.yaw = C.yawh - .5; C.agirY = 1; } A_.ilerleme(1); HZ.bek = performance.now() + 6000; }; if (oyun.dur) ac_(); else { let iyi = 0, n = 0; const bak = ms => { iyi = ms - (bak.s ?? ms) < 55 ? iyi + 1 : 0; bak.s = ms; if (iyi > 14 || ++n > 150) ac_(); else requestAnimationFrame(bak); }; requestAnimationFrame(bak); } if (!oyun.dur) { son = performance.now(); requestAnimationFrame(dongu); }
+  A_.ilerleme(.94, 'Karakterin çağrılıyor'); const bk = setTimeout(() => A_.ilerleme(.94, 'Köye ulaşılamıyor, yeniden deneniyor'), 8000), y = await ky; clearTimeout(bk); A_.ilerleme(.95, 'Işık yakılıyor'); if (!hizOku() && y?.olc?.v === 3 && y.olc.k === kartAd && KADEME[y.olc.b] && y.olc.q?.[0] === AY.kalite) { HZ.onc = y.olc.b; HZ.den = performance.now(); kademeKur(Math.max(kdUst, y.olc.b)); } if (y) { const g = [+y.x || 0, +y.z || 0]; devamEt(y); if (Math.max(Math.abs(g[0]), Math.abs(g[1])) >= 1985) { A_.ilerleme(.955, 'Bulunduğun yer açılıyor'); try { await Promise.race([gezgin.git(g[0], g[1]), bekle(45000).then(() => { throw Error('süre doldu'); })]); } catch (e) { console.warn(e); } disariYer(); } } else uyanisBasla(); adim(.016); for (const m of [sis, iz, temas, halka, dalga, duman, alev, kivilcim, hedefI]) m.m.visible = true; bulut.visible = true; await isinma(); sonF[0] = 1e9; adim(.016); ciz(); A_.yukDur?.(true); await bekle(30); await kartOlc(); if (R.gpu && !oyun.dur && (R.hatalar.length || R.eksik.length)) { try { localStorage.setItem('adsiz-ada-gpu-hata', (R.hatalar[0] || 'eksik ' + R.eksik.length).slice(0, 200)); } catch { } gpuKapat(); return location.reload(); } ciz(); await bosOlc(); A_.yukDur?.(false); HZ.yuk = evre[5] = an(); A_.ilerleme(.98, 'Ada uyanıyor'); const ac_ = () => { if (asama === 'oyun' && C.z < 40) { C.z = Math.max(C.zh, 21); C.agir = U.uT.value + 2.6; C.yaw = C.yawh - .5; C.agirY = 1; } A_.ilerleme(1); HZ.bek = performance.now() + 6000; }; if (oyun.dur) ac_(); else { let iyi = 0, n = 0; const bak = ms => { iyi = ms - (bak.s ?? ms) < 55 ? iyi + 1 : 0; bak.s = ms; if (iyi > 14 || ++n > 150) ac_(); else requestAnimationFrame(bak); }; requestAnimationFrame(bak); } if (!oyun.dur) { son = performance.now(); requestAnimationFrame(dongu); }
 }
 addEventListener('visibilitychange', () => { if (document.hidden) { if (S) kartAdim(true); kaydet(true); ses.sus(true); } else { son = performance.now(); ses.sus(false); } }); addEventListener('pagehide', () => kaydet(true)); window.claude?.hot?.snapshot?.(() => { kaydet(); return { S: S?.basladi ? S : null }; });
 basla_().catch(e => { console.error(e); A_?.yukHata('Yükleme yarıda kaldı. Bağlantını yokla.'); });

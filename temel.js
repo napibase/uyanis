@@ -1,5 +1,5 @@
 // Uyanış Adası: ortak ışık, gölge, gezegen eğriliği ve doku takımı.
-import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=55cd969a';
+import * as THREE from './three.module.min.js?v=c8692da0'; import { GR, EV } from './gezegen.js?v=4cd6bd46';
 THREE.ColorManagement.enabled = false;
 export { THREE };
 /** Ekranın eni ve boyu. Tarayıcıya her karede sorulmaz: her soru sayfa düzenini yeniden hesaplatır */

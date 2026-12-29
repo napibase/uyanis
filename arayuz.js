@@ -1,18 +1,19 @@
 // Arayüz: yükleme, uyanış, karakter tasarımı, oyun ekranı, pencereler, harita kipi. Telefon, tablet ve bilgisayar aynı kodla çalışır.
-import { EK } from './temel.js?v=55cd969a';
-import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=55cd969a';
-import { sureY, isSureY, saatYaz } from './takvim.js?v=55cd969a';
-import { icSesKur } from './icses.js?v=55cd969a';
-import { tusKur } from './tus.js?v=55cd969a';
-import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=55cd969a';
-import { IMB } from './imece.js?v=55cd969a';
-import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=55cd969a';
+import { yukPay, yukDur, yukBitir } from './yukleme.js?v=4cd6bd46';
+import { EK } from './temel.js?v=4cd6bd46';
+import { s, e, ne, varE, varS, kac, sayi, uzakY, kuc, ye } from './simge.js?v=4cd6bd46';
+import { sureY, isSureY, saatYaz } from './takvim.js?v=4cd6bd46';
+import { icSesKur } from './icses.js?v=4cd6bd46';
+import { tusKur } from './tus.js?v=4cd6bd46';
+import { ESYA, ZANAAT, TARIF, KURULUM, CAG, SAKIN, YER_AD, yerUyar, BERBER_UCRET, TERZI_UCRET, ALET } from './veri.js?v=4cd6bd46';
+import { IMB } from './imece.js?v=4cd6bd46';
+import { SECENEK, TEN, SAC_R, GOZ_R, GIYSI as GIYSI_, TEMEL_RENK } from './insan.js?v=4cd6bd46';
 const GIYSI = GIYSI_.slice(0, TEMEL_RENK), SAC_T = SAC_R.slice(0, 8);
-import { haritaKur } from './haritaUI.js?v=55cd969a';
-import { pazarPen } from './pazarpen.js?v=55cd969a'; import { penKur } from './pencereler.js?v=55cd969a';
-import { rehberKur } from './rehber.js?v=55cd969a';
-import { ses } from './ses.js?v=55cd969a';
-import { sozBak, adBak, SOZ_NE } from './soz.js?v=55cd969a';
+import { haritaKur } from './haritaUI.js?v=4cd6bd46';
+import { pazarPen } from './pazarpen.js?v=4cd6bd46'; import { penKur } from './pencereler.js?v=4cd6bd46';
+import { rehberKur } from './rehber.js?v=4cd6bd46';
+import { ses } from './ses.js?v=4cd6bd46';
+import { sozBak, adBak, SOZ_NE } from './soz.js?v=4cd6bd46';
 const $ = q => document.querySelector(q), kis = (x, a, b) => x < a ? a : x > b ? b : x, yap = (h, ek) => { const d = document.createElement('div'); d.innerHTML = h; const c = d.firstElementChild; ek?.append(c); return c; }, rast = L => L[Math.floor(Math.random() * L.length)];
 const IPUCU = ['Ayak izin kırk dakika sonra silinir. İz bırakmadan kimse yürüyemez.', 'Yardımcına iş sırası ver, sonra çık. Sen yokken de çalışır.', 'Sis, ancak senin ayağın bastığı yerden kalkar.', 'Ay yirmi gündür, yıl on iki ay. Zaman sen yokken de akar.', 'Zanaatların yalnız ikisinde ustalaşırsın. Gerisi için komşu gerek.', 'Çok uzaklaşınca bütün adalar bir küre olur.', 'Burada savaş yok, parayla alınan güç de yok.', 'Yüz kişi bir ömür çalışsa elektriğe varamaz. Acele yok.', 'Tarif menüden açılmaz. Bilen birine selam ver, dost ol, öğren.', 'Baltasız ağaç kesilmez, kazmasız kaya kırılmaz. Önce aletini yap.', 'Köy ortak işlerle büyür. Verdiğin her taş yapıyı biraz daha yükseltir.', 'Kütük heybeye girmez. Omzuna al, yapının yanında iş tuşuna basılı tut.', 'Uzun kirişi iki kişi taşır. Yanındaki dostun öteki ucundan tutar.', 'Can dostları aynı dokumadan kuşak bağlar. Deseni ikinizin adı belirler.', 'Burada görev yok. Çağ yolu, bir sonraki çağa ne kaldığını söyler.', 'Uzağa azıkla gidilir: biraz yemek, bir testi su.', 'Koyunun yünü bir buçuk ayda yeniden uzar.', 'Eğilirken yürürsen eşya yerinde kalır.', 'Adını bilmediğin kişi Yabancı görünür. Selam ver, tanış.', 'Pazara astığın mal sen uyurken bile alıcı bulabilir.', 'Tohumu ektikten sonra sula, beş gün erken biçersin.'];
 
@@ -27,9 +28,9 @@ export function arayuzKur(o) {
   const ACIK = new Map(); let zz = 5;
 
   // ---------- yükleme ----------
-  const yuk = $('#yuk'), yi = yuk.querySelectorAll('.adaC path'), yd = yuk.querySelector('.du'), yip = yuk.querySelector('.ip'); let ipN = Math.floor(Math.random() * IPUCU.length); yip.textContent = IPUCU[ipN]; const ipZ = setInterval(() => { ipN = (ipN + 1) % IPUCU.length; yip.textContent = IPUCU[ipN]; }, 5200);
+  const yuk = $('#yuk'), yc = yuk.querySelector('#yukC i'), yd = yuk.querySelector('.du'), yip = yuk.querySelector('.ip'); let ipN = Math.floor(Math.random() * IPUCU.length); yip.textContent = IPUCU[ipN]; const ipZ = setInterval(() => { ipN = (ipN + 1) % IPUCU.length; yip.textContent = IPUCU[ipN]; }, 5200);
   A.yukHata = m => { clearInterval(ipZ); yd.textContent = m; yip.innerHTML = '<button class="dg ana">Yeniden dene</button>'; yip.firstChild.onclick = () => location.reload(); addEventListener('online', () => location.reload(), { once: true }); };
-  A.ilerleme = (p, m) => { yi.forEach((q, i) => q.classList.toggle('v', (i + .5) / yi.length <= p)); if (m) yd.textContent = m; if (p >= 1) { clearInterval(ipZ); yuk.classList.add('cik'); setTimeout(() => yuk.remove(), 1500); } };
+  A.ilerleme = (p, m) => { yc.style.transform = `scaleX(${p})`; yukPay(p); if (m) yd.textContent = m; if (p >= 1) { clearInterval(ipZ); yuk.classList.add('cik'); setTimeout(() => { yukBitir(); yuk.remove(); }, 1500); } }; A.yukDur = yukDur;
   A.dunyaHazir = () => { H.ciz(); H.sabitle(); }; A.bolge = () => { H.bolge(); nokKapat(); if (H.olc) H.olc = []; };
 
   // ---------- uyanış ----------

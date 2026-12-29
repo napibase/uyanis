@@ -1,7 +1,7 @@
 // Yapılar, eşyalar, kayalar. Hepsi ölçülü parçalardan kurulur; her yüz kendi yönünde doku alır.
-import { aoPis } from './ao.js?v=55cd969a';
-import * as I from './iscilik.js?v=55cd969a';
-import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=55cd969a';
+import { aoPis } from './ao.js?v=4cd6bd46';
+import * as I from './iscilik.js?v=4cd6bd46';
+import { RUZGAR, THREE, U, KAT, mal, golgeMal, SON, P4, N4, Suzgec, sabitEkle, sabitSil, ortakGeo } from './temel.js?v=4cd6bd46';
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), YUK = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E = new THREE.Euler();
 export const M = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(E.set(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 export const zar = t => { let s = t % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };

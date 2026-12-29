@@ -1,9 +1,9 @@
 // Pusula haritası, dünya üstündeki etiketler, harita kipinin araçları.
-import { EK } from './temel.js?v=55cd969a';
-import { s, e, kac, sayi, uzakY, iye } from './simge.js?v=55cd969a';
-import { KOY_EV, KOY_TARLA } from './dunya.js?v=55cd969a';
-import { IMB } from './imece.js?v=55cd969a';
-import { ESYA } from './veri.js?v=55cd969a'; import { EV, YER_AD, KUSAK_AD, YUZ_EKSEN, kureye, duze, yerAdi, yonu, yuzBul } from './gezegen.js?v=55cd969a'; import { TOPRAK } from './kaynak.js?v=55cd969a';
+import { EK } from './temel.js?v=4cd6bd46';
+import { s, e, kac, sayi, uzakY, iye } from './simge.js?v=4cd6bd46';
+import { KOY_EV, KOY_TARLA } from './dunya.js?v=4cd6bd46';
+import { IMB } from './imece.js?v=4cd6bd46';
+import { ESYA } from './veri.js?v=4cd6bd46'; import { EV, YER_AD, KUSAK_AD, YUZ_EKSEN, kureye, duze, yerAdi, yonu, yuzBul } from './gezegen.js?v=4cd6bd46'; import { TOPRAK } from './kaynak.js?v=4cd6bd46';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, kar = (a, b, t) => a + (b - a) * t, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export const KAYR = { kalay: '#a884c8', tuz: '#f6eee6', cakmak: '#e8e0d0', obsidyen: '#26262e', odun: '#7a5232', tas: '#c9c6bd', kil: '#d3734a', bugday: '#f0cd55', balik: '#8fd6f2', komur: '#1d1f24', bakir: '#35b79c', demir: '#b0552f', altin: '#ffd64a' };
 const TIP = ['Çayır', 'Çayır', 'Orman', 'Dağ', 'Kurak toprak', 'Yanık toprak', 'Karlık'];
