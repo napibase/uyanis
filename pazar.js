@@ -1,15 +1,15 @@
 // Pazar yeri: muhtarın tezgâhı, yere serilen sergiler, serginin başına gelen müşteriler, sikke basma ve taş döşeme.
 // Sayılar ve kurallar para.js'tedir; burada yürüyen, görünen ve kaydedilen taraf durur.
-import { ESYA, SAKIN, hash } from './veri.js?v=4cd6bd46';
-import * as PA from './para.js?v=4cd6bd46';
-import { BOYA, YUN } from './dokuma.js?v=4cd6bd46';
-import { iyelik, TASINAN } from './parca.js?v=4cd6bd46';
-import { sergiCiz, Yerli, tasYerleri, tasCiz } from './pazar3d.js?v=4cd6bd46';
-import { Kalip, M as M4, sabitMesh } from './yapi.js?v=4cd6bd46';
-import { Levha, levhaCiz, LEVHA_Y } from './parca3d.js?v=4cd6bd46';
-import { THREE } from './temel.js?v=4cd6bd46';
-import { tarih } from './takvim.js?v=4cd6bd46';
-import { kuc, iye } from './simge.js?v=4cd6bd46';
+import { ESYA, SAKIN, hash } from './veri.js?v=f6205b47';
+import * as PA from './para.js?v=f6205b47';
+import { BOYA, YUN } from './dokuma.js?v=f6205b47';
+import { iyelik, TASINAN } from './parca.js?v=f6205b47';
+import { sergiCiz, Yerli, tasYerleri, tasCiz } from './pazar3d.js?v=f6205b47';
+import { Kalip, M as M4, sabitMesh } from './yapi.js?v=f6205b47';
+import { Levha, levhaCiz, LEVHA_Y } from './parca3d.js?v=f6205b47';
+import { THREE } from './temel.js?v=f6205b47';
+import { tarih } from './takvim.js?v=f6205b47';
+import { kuc, iye } from './simge.js?v=f6205b47';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, hx = r => '#' + r.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 /** Köy meydanına göre yerler: [sağ, ileri, dönüş]. dev: muhtarın tezgâhı, ben: senin sergin, koy: günün üç köylüsü */
 export const PAZAR_YER = { dev: [-1.5, -7.7, 0], darp: [1.02, -7.35, -.35], ben: [3.05, -6.55, -.20], koy: [[-4.95, -6.65, .34], [-6.75, -4.55, .82], [5.3, -7.95, -.30]] };

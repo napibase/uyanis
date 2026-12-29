@@ -1,6 +1,6 @@
 // Yükleme sahnesini kendi iş parçacığında döndürür: oyun yüklenirken ana iş parçacığı dolu olsa da görüntü akar.
 // Gelen: {tur:'kur', tuval, w, h, dpr, dosya}, {tur:'boy', w, h, dpr}, {tur:'pay', p}, {tur:'dur', d}. Giden: hazir, olcu, hata.
-import { sahneKur } from './yuksahne.js?v=4cd6bd46';
+import { sahneKur } from './yuksahne.js?v=f6205b47';
 let S, w = 1, h = 1, p = 0, hedef = 0, z = 0, son = 0, dur = false, kes = 1, tavan = 2, say = 0, ort = 0, bekle = 0, iyi = 0, bild = 0, gun = 0;
 const yolla = m => self.postMessage(m), boy = () => S.boyut(w, h, kes);
 function don(t) {

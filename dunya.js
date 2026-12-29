@@ -42,6 +42,8 @@ export const KOY_EV = [[20, 4, -1.45, 0], [-20, 6, 1.25, 1], [-13, 22, 2.5, 1], 
 /** Köyde ayak basıla basıla çıplak kalmış yerler: oduncunun takozu. [x, z, yarıçap] */
 export const KOY_TOPRAK = [[3.8, -18.2, 3.4]];
 export const KOY_TARLA = [[-44, -6, 13], [-40, 22, 11], [6, -58, 12], [44, 6, 11]];
+/** Ortak dünya köysüzdür: ev, tarla ve yol kurulmaz, meydanda ağaç biter. Dünya kurulmadan önce sayfada ve işçide ayrı ayrı çağrılır. Listeler dunyaIz'e girdiği için iki dünya birbirinin saklanan kopyasını kullanmaz */
+export const koysuz = () => { KOY_EV.length = KOY_TOPRAK.length = KOY_TARLA.length = 0; };
 
 export function zar(tohum) {
   let s = tohum >>> 0;
@@ -222,15 +224,15 @@ export function* dunyaKur(tohum = 1453, bant = null) {
   // Köy meydanı ve yollar: evlerin önünden meydana, kıyıya ve uyanış taşlarına giden patikalar
   const boya = (x, z, r, kan, v) => { const a = Math.round((x + B / 2) / A), b = Math.round((z + B / 2) / A), n = Math.ceil((r + 5) / A) + 1; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const X = a + i, Z = b + j; if (X < 0 || Z < 0 || X > N || Z > N) continue; const d = Math.hypot(X * A - B / 2 - x, Z * A - B / 2 - z), k = (Z * V + X) * 4 + kan, q = 255 * Math.min(v, Math.max(0, .47 + ((kan === 3 ? r * .8 : r * .6) - d) / 9)); if (Q2[k] < q) Q2[k] = q; } };
   const patika = (x0, z0, x1, z1, r, v) => { const u = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(u / 2.5), kx = -(z1 - z0) / u, kz = (x1 - x0) / u; for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(t * Math.PI) * 7 * n2(x0 / 30 + t * 2, z0 / 30); boya(x0 + (x1 - x0) * t + kx * s, z0 + (z1 - z0) * t + kz * s, r, 2, v); } };
-  boya(koy[0] + 2.4, koy[1] + 1.2, 15.4, 2, .95); for (const [a, b, r] of KOY_TOPRAK) boya(koy[0] + a, koy[1] + b, r, 2, .95); for (const [a, b, , t] of KOY_EV) if (t < 2) boya(koy[0] + a, koy[1] + b, 4.8, 2, .9); for (const [a, b, , , ys_] of KOY_EV) if (!ys_) patika(koy[0], koy[1], koy[0] + a * .82, koy[1] + b * .82, 4.6, .9); for (const [a, b, r] of KOY_TARLA) boya(koy[0] + a, koy[1] + b, r, 3, 1);
-  for (const [a, u] of [[2.1, 210], [3.9, 240], [5.6, 170], [.6, 150]]) patika(koy[0], koy[1], koy[0] + Math.cos(a) * u, koy[1] + Math.sin(a) * u, 4.2, .72);
+  const bos = !KOY_EV.length; if (!bos) boya(koy[0] + 2.4, koy[1] + 1.2, 15.4, 2, .95); for (const [a, b, r] of KOY_TOPRAK) boya(koy[0] + a, koy[1] + b, r, 2, .95); for (const [a, b, , t] of KOY_EV) if (t < 2) boya(koy[0] + a, koy[1] + b, 4.8, 2, .9); for (const [a, b, , , ys_] of KOY_EV) if (!ys_) patika(koy[0], koy[1], koy[0] + a * .82, koy[1] + b * .82, 4.6, .9); for (const [a, b, r] of KOY_TARLA) boya(koy[0] + a, koy[1] + b, r, 3, 1);
+  if (!bos) for (const [a, u] of [[2.1, 210], [3.9, 240], [5.6, 170], [.6, 150]]) patika(koy[0], koy[1], koy[0] + Math.cos(a) * u, koy[1] + Math.sin(a) * u, 4.2, .72);
 
   // Ağaçlar: tür başına [x, z, boy, dönüş]: servi, meşe, çam, zeytin, kavak, çalı, kuru
   const rz = zar(tohum + 101), AG = [[], [], [], [], [], [], []];
   for (let j = 4; j < N - 4; j += 2) for (let i = 4; i < N - 4; i += 2) {
     const k = j * V + i, a0 = rz(), a1 = rz(), a2 = rz(), a3 = rz(), a4 = rz(), a5 = rz(); if (H[k] < 2.2) continue;
     const x = (i + a0 * 1.9) * A - B / 2, z = (j + a1 * 1.9) * A - B / 2, e = egim(k); if (e > .8) continue;
-    if (Math.hypot(x - koy[0], z - koy[1]) < 50 || Q2[k * 4 + 2] > 90 || Q2[k * 4 + 3] > 40) continue;
+    if (!bos && Math.hypot(x - koy[0], z - koy[1]) < 50 || Q2[k * 4 + 2] > 90 || Q2[k * 4 + 3] > 40) continue;
     const s = n3(x / 85, z / 85), t = T[k], su = D[k] > -16 && H[k] < 5; let p = 0, tur = 1;
     if (t === 2) { p = .60 + s * .5; tur = a2 < .52 ? 2 : a2 < .86 ? 1 : a2 < .92 ? 0 : 5; }
     else if (t === 1) { p = s > .2 ? .40 : .05; tur = su ? 4 : a2 < .24 ? 0 : a2 < .56 ? 1 : a2 < .74 ? 3 : a2 < .84 ? 4 : 5; }
@@ -272,6 +274,7 @@ export function* dunyaKur(tohum = 1453, bant = null) {
   // Başka kıyılarda yanan ateşler: küçük yerleşimler
   const YERLESIM = [[koy[0], koy[1], 0, 1]];
   for (let q = 1; q < 13; q++) { const o = ADALAR[q]; let en = null, ep = 1e9; for (let a = 0; a < 6.28; a += .1) for (let u = .1; u < .95; u += .06) { const x = o.x + Math.cos(a) * o.a * u, z = o.z + Math.sin(a) * o.b * u, i = Math.round((x + B / 2) / A), j = Math.round((z + B / 2) / A), k = j * V + i; if (i < 8 || j < 8 || i > N - 8 || j > N - 8 || H[k] < 3.2 || H[k] > 26 || D[k] > -18 || D[k] < -80) continue; let e = Math.abs(D[k] + 34) * .02; for (const [b, c] of [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, -3], [3, -3], [-3, 3]]) e += Math.abs(H[k + b + c * V] - H[k]) * .3; if (e < ep) { ep = e; en = [x, z]; } } if (en && ep < 6) { YERLESIM.push([en[0], en[1], q, 0]); boya(en[0], en[1], 13, 2, .85); } }
+  if (bos) YERLESIM.length = 1;
   for (let t = 0; t < 7; t++) { const o = [], q = AG[t]; for (let i = 0; i < q.length; i += 4) { let y = true; for (const s of YERLESIM) if (!s[3] && Math.hypot(s[0] - q[i], s[1] - q[i + 1]) < 24) { y = false; break; } if (y) o.push(q[i], q[i + 1], q[i + 2], q[i + 3]); } AG[t] = new Float32Array(o); }
 
   // Zirveler: haritada adı ve yüksekliği yazar

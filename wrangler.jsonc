@@ -1,7 +1,8 @@
 {
-  // Uyanış Adası'nın Cloudflare yayını. dist/ klasörünü yayin/hazirla.mjs üretir.
+  // Buradan yayın yapılmaz: canlı oyun ortak dünyanın sunucusuyla birlikte yayınlanır ve sunucu bu depoda değildir.
+  // Bu ayarla yayın yapmak sunucuyu kaldırır, ortak dünya kapanırdı. O yüzden komut bilerek durur. Adımlar CLAUDE.md içinde.
   "name": "uyanis",
   "compatibility_date": "2026-12-17",
-  "build": { "command": "node yayin/hazirla.mjs" },
+  "build": { "command": "echo 'DUR: bu depodan yayin yapilmaz, CLAUDE.md dosyasindaki adimlari izle.' && exit 1" },
   "assets": { "directory": "./dist", "not_found_handling": "404-page" }
 }

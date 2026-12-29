@@ -1,12 +1,12 @@
 // Şantiye: parça parça kurmanın oyundaki işleyişi. Omuzda kütük, kucakta taş, yerdeki yığın; saydam yapıya parça koyma, geri alma, vazgeçme, yıkma;
 // köylülerin yardımı, iki kişilik kiriş, yarım yapının siperi, evin levhası. Kurallar parca.js'te, biçimler parca3d.js'te.
-import { THREE } from './temel.js?v=4cd6bd46';
-import { Kume } from './yapi.js?v=4cd6bd46';
-import { ESYA } from './veri.js?v=4cd6bd46';
-import * as PR from './parca.js?v=4cd6bd46';
-import { Santiye, Levha, TASI3 } from './parca3d.js?v=4cd6bd46';
-import { DikitM } from './dikit.js?v=4cd6bd46';
-import { e, s, kuc } from './simge.js?v=4cd6bd46';
+import { THREE } from './temel.js?v=f6205b47';
+import { Kume } from './yapi.js?v=f6205b47';
+import { ESYA } from './veri.js?v=f6205b47';
+import * as PR from './parca.js?v=f6205b47';
+import { Santiye, Levha, TASI3 } from './parca3d.js?v=f6205b47';
+import { DikitM } from './dikit.js?v=f6205b47';
+import { e, s, kuc } from './simge.js?v=f6205b47';
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t, fark = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const KOY_SOZ = { kutuk: 'Kütüğü koy', iritas: 'Taşı yerleştir', kiris: 'Kirişi oturt', kapi: 'Kapıyı tak', tas: 'Taşı diz', dal: 'Dalı çat', saz: 'Sazı ört', ip: 'Bağla', kil: 'Kili sıva', kerpic: 'Kerpici ör', kereste: 'Keresteyi çak', tugla: 'Tuğlayı ör', odun: 'Odunu diz', bugday: 'Yığ' };
 const SES = { kutuk: 'odun', kiris: 'odun', kapi: 'odun', dal: 'odun', odun: 'odun', kereste: 'odun', iritas: 'tas', tas: 'tas', tugla: 'tas' };
@@ -145,7 +145,7 @@ export function santiyeKur(o, A, ses, sahne, golgeS) {
   /** Uzaktaki şantiyede yalnız hesap yürür */
   function ustaUzak(u, dt) { const q = u.q; if (!q || q.p === undefined || u.tur === 'eser') return; u.kr += dt; for (let i = 0; i < 40 && q.p !== undefined; i++) { const w = PR.siradaki(q.t, q.p).find(w => u.tur === 'tas' ? w.kisi : !w.kisi); if (!w) break; if (w.m === 'emek') { G.emekVer(q, w, u.kr * .5, u.ad); u.kr = 0; break; } const e_ = PR.parcaEmek(w.is || w.m); if (u.kr < e_) break; u.kr -= e_; G.oturdu(q, w, u.ad); } }
   /** İmeceye çağırabileceklerin: seninle ahbap olmuş, işini bırakabilecek köylüler */
-  G.imeceKim = q => { const uz = Math.hypot(q.x - o.W.koy[0], q.z - o.W.koy[1]); if (uz > 300) return { L: [], n: 'Burası köye uzak, köylüler gelmez.' }; if (o.saat() < 6 || o.saat() > 19.5) return { L: [], n: 'Gün ağarınca çağır, şimdi herkes evinde.' }; const L = o.sakin().filter(p => !p.usta && p.no !== 10 && o.tanisMi(p) && o.dostB(p.no) >= 1).sort((a, b) => o.dostB(b.no) - o.dostB(a.no)).slice(0, 3); return { L, n: L.length ? '' : 'İmeceye ahbabın gelir. Köylülerle tanış, dostluğunu artır.' }; };
+  G.imeceKim = q => { const uz = Math.hypot(q.x - o.W.koy[0], q.z - o.W.koy[1]); if (o.kapi.ortak) return { L: [], n: 'Ortak dünyada çağıracak kimse yok.' }; if (uz > 300) return { L: [], n: 'Burası köye uzak, köylüler gelmez.' }; if (o.saat() < 6 || o.saat() > 19.5) return { L: [], n: 'Gün ağarınca çağır, şimdi herkes evinde.' }; const L = o.sakin().filter(p => !p.usta && p.no !== 10 && o.tanisMi(p) && o.dostB(p.no) >= 1).sort((a, b) => o.dostB(b.no) - o.dostB(a.no)).slice(0, 3); return { L, n: L.length ? '' : 'İmeceye ahbabın gelir. Köylülerle tanış, dostluğunu artır.' }; };
   G.lokma = () => ['ekmek', 'kozbalik', 'omlet', 'peynir', 'kurubalik', 'corba'].reduce((t, k) => t + (S().env[k] || 0), 0);
   G.imece = q => { const { L, n } = G.imeceKim(q); if (S().imc) return A.bildir('Köylüler zaten bir yapında çalışıyor.'); if (!L.length) return A.bildir(n); if (G.lokma() < L.length) return A.bildir(`${L.length} kişiye birer lokma gerek: ekmek, közde balık, omlet ya da peynir.`); let k = L.length; for (const m of ['kurubalik', 'kozbalik', 'omlet', 'ekmek', 'peynir', 'corba']) while (k && S().env[m]) { o.harca({ [m]: 1 }); k--; } S().imc = { k: no(q), b: Date.now() + 144e4, L: L.map(p => p.no) }; imeceKur(); A.bildir(`${L.map(p => o.adi(p)).join(', ')} geliyor. Bir gün seninle çalışacaklar.`, '', 5200); o.gunluk(`${KB[q.t].ad} için imece kurdun.`); ses.nisan(); o.kaydet(); A.tazele(); };
   const imeceKur = () => { const I = S().imc; if (!I) return; const q = S().yapi.find(q => no(q) === I.k && q.p !== undefined); if (!q || Date.now() > I.b) return imeceBit(); for (const n of I.L) { const p = o.sakin().find(p => p.no === n); if (p && !p.usta) ustaEkle(p, q, 'koy'); } };

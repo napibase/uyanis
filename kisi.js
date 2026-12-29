@@ -1,6 +1,6 @@
 // Kişinin bedeni: taranmış yüzler, bizim diktiğimiz ve kumaş gibi oturttuğumuz giysiler. Veriyi insan2/disa.py ile dokupaket.py üretir.
 // Köşe 28 bayt: yer (3 x 16 bit + gölge payı), dikme (3 x 8 bit + giysi sırası), resim yeri, dört kemik, dört ağırlık, kumaşın metresi.
-import { THREE, U, P4, N4, SON, ikili, indirJ } from './temel.js?v=4cd6bd46';
+import { THREE, U, P4, N4, SON, ikili, indirJ } from './temel.js?v=f6205b47';
 export const NK = 21, NC = 25, KB_ = 28, OLC = 2.0479375 / 32767; // 21 beden kemiği; çizimde üst göz kapağı, iki göz ve eldeki alet eklenir
 export let KV = null, BIN = null; const kis = (x, a, b) => x < a ? a : x > b ? b : x, yum = (a, b, x) => { x = kis((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export async function kisiYukle() { const [j, b] = await Promise.all([indirJ('./kisi.json'), ikili('./kisi.wasm')]); BIN = b.slice(0); KV = j; KV.P = Object.fromEntries(j.parca.map(q => [q[0], q.slice(1)])); return j; }

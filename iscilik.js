@@ -1,7 +1,7 @@
 // İşçilik: örnek karelerdeki yapıların parçaları. Duvar ve köşe taşı, alaturka kiremit, saz dam, ahşap çatkı, pencere, kapı. Ölçüler metredir.
 // Sınıf (K.sn): 0 her zaman, 1 yalnız yakında, 2 yalnız uzakta, 5 yakında ve köşe gölgesi hesaplanmadan. Uzak biçim gölgeyi de düşürür.
-import { THREE, KAT } from './temel.js?v=4cd6bd46';
-import { M, zar, kutu, sil } from './yapi.js?v=4cd6bd46';
+import { THREE, KAT } from './temel.js?v=f6205b47';
+import { M, zar, kutu, sil } from './yapi.js?v=f6205b47';
 const { sin, cos, PI, min, max, abs, hypot, round, floor, ceil } = Math;
 export const TASD = (o = 2.35, r = '#ffffff') => ({ k: KAT.tasduvar, r, o }), MOLOZ = (o = 2.5, r = '#ffffff') => ({ k: KAT.moloz, r, o }), KESME = (r = '#ffffff', o = 1.25) => ({ k: KAT.kesme, r, o }), KIRIS = (r = '#ffffff', o = 1.15) => ({ k: KAT.kiris, r, o }), KIRISY = (r = '#ffffff', o = 1.15) => ({ k: KAT.kiris, r, o, d: 1 }), KALAS = (r = '#ffffff', o = 1.25) => ({ k: KAT.kalas, r, o }), KALASY = (r = '#ffffff', o = 1.25) => ({ k: KAT.kalas, r, o, d: 1 }), SAZL = (r = '#ffffff', o = 2.1) => ({ k: KAT.saz, r, o }), IC = { k: 31, r: '#07090c', o: 1 }, KARA = { k: KAT.kece, r: '#0b0908', o: 1 }, DEMIR = (r = '#4a4744') => ({ k: KAT.demir, r, o: .6 });
 /** f çalışırken konan her şey s sınıfındandır. Uzak biçimi isteyen yoksa hiç kurulmaz */

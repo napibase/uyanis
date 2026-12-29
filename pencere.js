@@ -1,6 +1,6 @@
 // Gezen pencere: gezegenin 4096 metrelik karesi, 4 metrelik ızgara. Her şeyin yeri kürenin sabit gözlerinden gelir: aynı ağaç hangi pencereden bakılırsa bakılsın aynı yerdedir.
-import { GN, GM, GR, EV, yon, yuzBul, kureye, duze, tasi, cevir, gYuk, gIklim, iklimPay, kusakNe, nokta, aralik } from './gezegen.js?v=4cd6bd46';
-import { yerPay, damarPay, payCek, agacSik, agacTur, COL } from './kaynak.js?v=4cd6bd46';
+import { GN, GM, GR, EV, yon, yuzBul, kureye, duze, tasi, cevir, gYuk, gIklim, iklimPay, kusakNe, nokta, aralik } from './gezegen.js?v=f6205b47';
+import { yerPay, damarPay, payCek, agacSik, agacTur, COL } from './kaynak.js?v=f6205b47';
 const B = 4096, N = 1024, V = 1025, A = 4, IK = 257, IA = 16; // IK: iklim ızgarası, 16 m
 const kis = (x, a, b) => x < a ? a : x > b ? b : x, ys = (a, b, x) => { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }, kar = (a, b, t) => a + (b - a) * t;
 /** Üç boyutlu gürültü: kürenin üstünde kesintisiz */

@@ -9,7 +9,7 @@ function duran(ne) { if (ne) console.info('Yükleme sahnesi: ' + ne); birak(); i
 function basla() {
   kap = document.querySelector('#yukS'); if (!kap) return; const c = document.createElement('canvas'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return duran(); try { if (sessionStorage.getItem(YARIM)) return duran('önceki yükleme yarıda kaldı'); sessionStorage.setItem(YARIM, 1); } catch { }
   if (!c.transferControlToOffscreen || !window.Worker) return duran('bu tarayıcıda yok');
-  try { kap.append(c); const t = c.transferControlToOffscreen(); w = new Worker(new URL('./yukisci.js?v=4cd6bd46', import.meta.url), { type: 'module' }); w.onerror = e => { e.preventDefault?.(); duran(e.message || 'iş parçacığı açılmadı'); };
+  try { kap.append(c); const t = c.transferControlToOffscreen(); w = new Worker(new URL('./yukisci.js?v=f6205b47', import.meta.url), { type: 'module' }); w.onerror = e => { e.preventDefault?.(); duran(e.message || 'iş parçacığı açılmadı'); };
     w.onmessage = ({ data: m }) => { if (m.tur === 'hazir') { c.classList.add('ac'); olc = { hazir: Math.round(performance.now()) }; } else if (m.tur === 'olcu') olc = { ...olc, ...m }; else if (m.tur === 'hata') duran(m.ne); };
     w.postMessage({ tur: 'kur', tuval: t, ...boy(), dosya: Object.fromEntries(DOSYA.map(a => [a, adres(a)])) }, [t]); addEventListener('resize', boyla); } catch (e) { duran(e.message); }
 }
